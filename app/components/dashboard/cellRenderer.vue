@@ -16,6 +16,13 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const dateFormat = inject<Ref<{ locale: string, timeZone: string }> | null>('crud:date-format', null)
+
+function formatCellTime(time: number) {
+  return dateFormat
+    ? new Date(time).toLocaleString(dateFormat.value.locale, { timeZone: dateFormat.value.timeZone, hour12: false })
+    : formatTime(time)
+}
 
 function resolveImageSrc(raw: string): string {
   if (/^https?:\/\//i.test(raw) || raw.startsWith('/') || raw.startsWith('data:')) return raw
@@ -73,7 +80,7 @@ function richTextPreview(v: unknown): string {
 const displayValue = computed(() => {
   const f = props.field
   // Apply the field's custom getter (if registered) before display.
-  let v = applyFieldGetter(f.getter, props.value)
+  const v = applyFieldGetter(f.getter, props.value)
   if (v === null || v === undefined || v === '') {
     return { kind: 'empty' as const }
   }
@@ -168,10 +175,12 @@ const displayValue = computed(() => {
       {{ displayValue.value }}
     </UBadge>
     <div v-else-if="displayValue.kind === 'tags'" class="flex flex-wrap gap-1">
-      <UBadge v-for="(tag, i) in displayValue.value" :key="i" size="xs" variant="subtle" :color="tagColor(tag, i)">{{ tag }}</UBadge>
+      <UBadge v-for="(tag, i) in displayValue.value" :key="i" size="xs" variant="subtle" :color="tagColor(tag, i)">
+        {{ tag }}
+      </UBadge>
     </div>
     <time v-else-if="displayValue.kind === 'date'" :datetime="(displayValue.value as Date).toISOString()" class="whitespace-nowrap text-sm">
-      {{ formatTime((displayValue.value as Date).getTime()) }}
+      {{ formatCellTime((displayValue.value as Date).getTime()) }}
     </time>
     <UTooltip
       v-else-if="displayValue.kind === 'image'"
@@ -237,16 +246,22 @@ const displayValue = computed(() => {
 
   <!-- detail variant: relaxed, no truncation -->
   <template v-else>
-    <div v-if="displayValue.kind === 'empty'" class="text-muted italic">-</div>
+    <div v-if="displayValue.kind === 'empty'" class="text-muted italic">
+      -
+    </div>
     <UBadge v-else-if="displayValue.kind === 'boolean'" :color="displayValue.value ? 'success' : 'neutral'" variant="soft">
       {{ displayValue.value ? t('dashboard.crud.booleanYes') : t('dashboard.crud.booleanNo') }}
     </UBadge>
-    <UBadge v-else-if="displayValue.kind === 'tag'" variant="soft" color="neutral">{{ displayValue.value }}</UBadge>
+    <UBadge v-else-if="displayValue.kind === 'tag'" variant="soft" color="neutral">
+      {{ displayValue.value }}
+    </UBadge>
     <div v-else-if="displayValue.kind === 'tags'" class="flex flex-wrap gap-1.5">
-      <UBadge v-for="(tag, i) in displayValue.value" :key="i" size="sm" variant="subtle" :color="tagColor(tag, i)">{{ tag }}</UBadge>
+      <UBadge v-for="(tag, i) in displayValue.value" :key="i" size="sm" variant="subtle" :color="tagColor(tag, i)">
+        {{ tag }}
+      </UBadge>
     </div>
     <time v-else-if="displayValue.kind === 'date'" :datetime="(displayValue.value as Date).toISOString()">
-      {{ formatTime((displayValue.value as Date).getTime()) }}
+      {{ formatCellTime((displayValue.value as Date).getTime()) }}
     </time>
     <UTooltip
       v-else-if="displayValue.kind === 'image'"
@@ -296,7 +311,9 @@ const displayValue = computed(() => {
       rel="noopener noreferrer"
       class="text-primary hover:underline break-all"
     >{{ displayValue.value }}</a>
-    <div v-else-if="displayValue.kind === 'text'" class="whitespace-pre-wrap break-words">{{ displayValue.value }}</div>
+    <div v-else-if="displayValue.kind === 'text'" class="whitespace-pre-wrap break-words">
+      {{ displayValue.value }}
+    </div>
     <div v-else-if="displayValue.kind === 'richEditor'" class="max-h-96 overflow-y-auto rounded border border-default p-3">
       <BaseUeditorRender v-if="displayValue.value" :json="displayValue.value" />
       <span v-else class="text-muted">-</span>

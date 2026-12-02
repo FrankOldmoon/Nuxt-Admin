@@ -63,6 +63,10 @@ export interface ResultViewComponentDescriptor {
   id: string
   /** Input field copied into the component's `query` prop (default: `query`/`q`). */
   queryKey?: string
+  /** Explicit allowlist of tool input fields copied to identically named props. */
+  inputProps?: string[]
+  /** Resolved fields from the result (or its first row), used when input omitted them. */
+  resultProps?: string[]
 }
 
 /**
@@ -72,6 +76,8 @@ export interface ResultViewComponentDescriptor {
 export interface ResultViewDescriptor {
   kind: 'table'
   columns: ResultColumnDescriptor[]
+  /** Named row array when the result also contains resolved query metadata. */
+  rowsKey?: string
   /** Maximum rows sent to the client (defaults to 20). */
   maxRows?: number
   /**
@@ -177,10 +183,13 @@ export function buildCapabilityResultTable(
   const view = capability?.resultView
   if (!view) return undefined
 
-  const rows = Array.isArray(value)
-    ? value
-    : value && typeof value === 'object'
-      ? [value]
+  const data = view.rowsKey && value && typeof value === 'object'
+    ? (value as Record<string, unknown>)[view.rowsKey]
+    : value
+  const rows = Array.isArray(data)
+    ? data
+    : data && typeof data === 'object'
+      ? [data]
       : []
   const maxRows = Math.min(Math.max(view.maxRows ?? 20, 1), 100)
 

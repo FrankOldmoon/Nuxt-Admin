@@ -44,6 +44,7 @@ import {
 import type { PgTableWithColumns, PgColumn } from 'drizzle-orm/pg-core'
 import { createError } from 'h3'
 import type { Database } from '~~/server/database'
+import type { PreparedWrite } from './crudMutation'
 import { writeAudit } from '~~/server/core/audit'
 import { applyReadPolicy, deniedWriteFields } from '~~/server/core/fieldPolicy'
 import { dataScopeDenialMessage, resolveTableDataScope } from '~~/server/core/dataScope'
@@ -63,6 +64,7 @@ async function loadManyToManyIds(
   meta: TableMeta,
   fieldKey: string,
   baseId: number | string,
+  executor: Pick<Database, 'select'> = db
 ): Promise<Array<number | string>> {
   const entries = m2mEntries(meta)
   const ent = entries.find(e => e.field.key === fieldKey)
@@ -74,17 +76,11 @@ async function loadManyToManyIds(
   const isLeftSide = ent.pivot.leftTable === meta.table
   const ourFk = isLeftSide ? ent.pivot.leftFkKey : ent.pivot.rightFkKey
   const otherFk = isLeftSide ? ent.pivot.rightFkKey : ent.pivot.leftFkKey
-  try {
-    const ourCol = col(pivotTbl, ourFk)
-    const otherCol = col(pivotTbl, otherFk) as PgColumn & { mapFromDriverValue?: (v: unknown) => unknown }
-    const rows = await db
-      .select({ other: otherCol })
-      .from(pivotTbl)
-      .where(eq(ourCol as any, baseId as any)) as Array<{ other: unknown }>
-    return rows.map(r => r.other as (number | string)).filter(v => v !== null && v !== undefined)
-  } catch {
-    return []
-  }
+  const ourCol = col(pivotTbl, ourFk)
+  const otherCol = col(pivotTbl, otherFk)
+  const rows = await executor.select({ other: otherCol }).from(pivotTbl)
+    .where(eq(ourCol, baseId))
+  return rows.map(row => row.other as number | string).filter(value => value != null)
 }
 
 /** After a row is inserted or updated, sync its many-to-many virtual fields
@@ -100,7 +96,11 @@ async function syncManyToManyPivots(
 ) {
   const entries = m2mEntries(meta)
   for (const ent of entries) {
+    if (!Object.hasOwn(payload, ent.field.key)) continue
     const rawIds = payload[ent.field.key]
+    if (!Array.isArray(rawIds) && rawIds != null) {
+      throw createError({ statusCode: 400, message: `Expected an array for ${ent.field.key}` })
+    }
     const ids: Array<number | string> = Array.isArray(rawIds)
       ? (rawIds as Array<number | string>).map(v => (typeof v === 'number' || typeof v === 'string' ? v : Number(v)))
         .filter(v => !Number.isNaN(v as number) && v !== '' && v !== null && v !== undefined)
@@ -242,6 +242,8 @@ function buildConditionExpr(
     return and(isNotNull(c), ne(c, f.type === 'json' ? sql`'[]'::jsonb` : ''))
   }
 
+  const numeric = f.type === 'number' || f.type === 'relation' || (f.type === 'select' && c.dataType === 'number')
+
   // --- between: value must be a 2-element [min,max] tuple ---
   if (op === 'between') {
     let min: unknown = raw
@@ -254,7 +256,7 @@ function buildConditionExpr(
       } catch { return undefined }
     }
     const cast = (x: unknown): unknown => {
-      if (f.type === 'number' || f.type === 'relation' || f.type === 'select') return Number(x as any)
+      if (numeric) return Number(x)
       return x
     }
     const mn = cast(min), mx = cast(max)
@@ -278,7 +280,7 @@ function buildConditionExpr(
   }
 
   // --- Numeric-like (number, relation, select) ops ---
-  if (f.type === 'number' || f.type === 'relation' || f.type === 'select') {
+  if (numeric) {
     if (Number.isNaN(num)) return undefined
     switch (op) {
       case 'eq': return eq(c, num)
@@ -340,7 +342,8 @@ function buildWhere(
     const likes = meta.features.search.map(k => {
       try { return ilike(col(tbl, k), `%${opts.search!}%`) } catch { return undefined }
     }).filter(Boolean) as any[]
-    if (likes.length) systemConditions.push(or(...likes))
+    const condition = getRegisteredTable(meta.table)?.searchCondition?.(opts.search) ?? or(...likes)
+    if (condition) systemConditions.push(condition)
   }
 
   // 2) Legacy simple filters — exact-match quick-select, treated as AND chain.
@@ -355,14 +358,11 @@ function buildWhere(
   // 3) Advanced user conditions chain respecting logic(AND/OR) ordering.
   //    Iterate conditions in order, building a left-associative tree:
   //      (((cond0 AND cond1) OR cond2) AND cond3) ...
-  const user = [...legacy, ...(opts.conditions ?? [])].map(c => buildConditionExpr(meta, tbl, c)).filter(Boolean) as any[]
-
-  let chain: any = undefined
-  for (let i = 0; i < user.length; i++) {
-    const expr = user[i]
-    if (i === 0) { chain = expr; continue }
-    const logic = (opts.conditions ?? [])[i - legacy.length]?.logic ?? 'AND'
-    chain = logic === 'OR' ? or(chain!, expr) : and(chain!, expr)
+  let chain: SQL | undefined
+  for (const condition of [...legacy, ...(opts.conditions ?? [])]) {
+    const expr = buildConditionExpr(meta, tbl, condition)
+    if (!expr) continue
+    chain = !chain ? expr : condition.logic === 'OR' ? or(chain, expr) : and(chain, expr)
   }
 
   // 4) Merge system AND user trees.  User-chain is always a single
@@ -453,7 +453,7 @@ export function toDataScopeActor(ctx: {
  * missing context, missing column mapping, unsupported scope, or `global`
  * without an explicit `*` / `global` permission.
  */
-async function buildDataScopeWhere(
+export async function buildDataScopeWhere(
   meta: TableMeta,
   tbl: PgTableWithColumns<any>,
   actor: DataScopeActor | undefined
@@ -660,7 +660,20 @@ export async function getById<T = Record<string, unknown>>(meta: TableMeta, id: 
   return hideUnreadableFields(meta, actor, row) as unknown as T
 }
 
-export async function insertRow(meta: TableMeta, payload: Record<string, unknown>, actor?: DataScopeActor): Promise<Record<string, unknown>> {
+type CrudRow = Record<string, unknown>
+
+async function withPivotValues(meta: TableMeta, row: CrudRow, tx: Pick<Database, 'select'>): Promise<CrudRow> {
+  for (const field of meta.fields.filter(f => f.type === 'many-to-many')) {
+    row[field.key] = await loadManyToManyIds(meta, field.key, row.id as number | string, tx)
+  }
+  return row
+}
+
+export async function insertRow(meta: TableMeta, payload: CrudRow, actor?: DataScopeActor): Promise<CrudRow> {
+  return db.transaction(await prepareInsertRow(meta, payload, actor))
+}
+
+export async function prepareInsertRow(meta: TableMeta, payload: CrudRow, actor?: DataScopeActor): Promise<PreparedWrite<CrudRow>> {
   const tbl = resolveTable(meta)
   // self data scope: force the owner column to the current user to prevent
   // creating data for others.
@@ -713,19 +726,16 @@ export async function insertRow(meta: TableMeta, payload: Record<string, unknown
   throwOnInvalid(meta, payload, 'create')
   await assertRelationScope(meta, payload, actor)
   await runTableValidator(meta.table, payload, { operation: 'create', actor })
-  const row = await db.transaction(async (tx) => {
+  return async (tx) => {
+    await getRegisteredTable(meta.table)?.validateWrite?.(payload, tx)
     const [inserted] = await tx.insert(tbl).values(castForDbInsert(meta, payload, new Date())).returning()
     if (!inserted) throw createError({ statusCode: 500, message: 'Failed to insert row' })
     if (meta.fields.some(f => f.type === 'many-to-many')) {
       await syncManyToManyPivots(meta, inserted.id as number | string, payload, 'insert', tx)
     }
     await writeCrudAudit(tx, 'create', meta, actor, inserted.id as number | string | undefined, null, inserted)
-    return inserted as Record<string, unknown>
-  })
-  if (row && row.id !== undefined && meta.fields.some(f => f.type === 'many-to-many')) {
-    return (await getById(meta, row.id as number | string, actor)) ?? row
+    return hideUnreadableFields(meta, actor, await withPivotValues(meta, inserted, tx))
   }
-  return row
 }
 
 /**
@@ -958,7 +968,11 @@ export async function seedTable(
   return ids
 }
 
-export async function updateRow(meta: TableMeta, id: number | string, payload: Record<string, unknown>, actor?: DataScopeActor): Promise<Record<string, unknown> | null> {
+export async function updateRow(meta: TableMeta, id: number | string, payload: CrudRow, actor?: DataScopeActor): Promise<CrudRow | null> {
+  return db.transaction(await prepareUpdateRow(meta, id, payload, actor))
+}
+
+export async function prepareUpdateRow(meta: TableMeta, id: number | string, payload: CrudRow, actor?: DataScopeActor, expectedUpdatedAt?: string): Promise<PreparedWrite<CrudRow | null>> {
   const tbl = resolveTable(meta)
   const idCol = col(tbl, 'id')
   // Context-owned columns can never be moved by the browser.
@@ -969,15 +983,26 @@ export async function updateRow(meta: TableMeta, id: number | string, payload: R
   throwOnInvalid(meta, payload, 'update')
   await assertRelationScope(meta, payload, actor)
   await runTableValidator(meta.table, payload, { operation: 'update', actor, recordId: id })
-  const now = new Date()
-  const set = castForDbUpdate(meta, payload, now)
-  const where = await applyDataScope(meta, tbl, actor, eq(idCol, id as any))
-  return await db.transaction(async (tx) => {
-    const [current] = await tx.select().from(tbl).where(where).limit(1)
+  const expected = expectedUpdatedAt === undefined ? undefined : Date.parse(expectedUpdatedAt)
+  if (expected !== undefined && !Number.isFinite(expected)) {
+    throw createError({ statusCode: 400, message: 'Invalid expected record timestamp' })
+  }
+  const active = meta.features.softDelete ? isNull(col(tbl, 'deletedAt')) : undefined
+  const where = await applyDataScope(meta, tbl, actor, and(eq(idCol, id), active))
+  return async (tx) => {
+    const [current] = await tx.select().from(tbl).where(where).limit(1).for('update')
     if (!current) return null
-
-    const before = { ...(current as Record<string, unknown>) }
-    await addVersionSnapshot(meta, tbl, idCol, id, set, now, tx)
+    const before = current as CrudRow
+    const stamp = before.updatedAt
+    const currentTime = stamp instanceof Date ? stamp.getTime() : typeof stamp === 'string' ? Date.parse(stamp) : undefined
+    if (expected !== undefined && expected !== currentTime) {
+      throw createError({ statusCode: 409, message: 'Record has changed since editing began', data: { code: 'STALE_RECORD' } })
+    }
+    const now = new Date(Math.max(Date.now(), (currentTime ?? 0) + 1))
+    const set = castForDbUpdate(meta, payload, now)
+    await getRegisteredTable(meta.table)?.validateWrite?.({ ...before, ...set }, tx)
+    if ('updatedAt' in before) set.updatedAt = now
+    addVersionSnapshot(meta, before, set, now)
     let after = before
     if (Object.keys(set).length > 0) {
       const [updated] = await tx.update(tbl).set(set).where(where).returning()
@@ -988,8 +1013,8 @@ export async function updateRow(meta: TableMeta, id: number | string, payload: R
       await syncManyToManyPivots(meta, id, payload, 'update', tx)
     }
     await writeCrudAudit(tx, 'update', meta, actor, id, before, after)
-    return after
-  })
+    return hideUnreadableFields(meta, actor, await withPivotValues(meta, after, tx))
+  }
 }
 
 /**
@@ -999,22 +1024,16 @@ export async function updateRow(meta: TableMeta, id: number | string, payload: R
  * column and capped at `max` (default 50), so an old item is never dropped from
  * history unless more than 50 versions accumulate.
  */
-async function addVersionSnapshot(
+function addVersionSnapshot(
   meta: TableMeta,
-  tbl: PgTableWithColumns<any>,
-  idCol: PgColumn,
-  id: number | string,
+  cur: CrudRow,
   set: Record<string, unknown>,
-  now: Date,
-  executor: any = db
-): Promise<void> {
+  now: Date
+): void {
   const cfg = meta.features?.versions
   if (!cfg || !cfg.fields?.length) return
   const changed = cfg.fields.filter(f => f in set)
   if (changed.length === 0) return
-  const rows = await executor.select().from(tbl).where(eq(idCol, id as any)).limit(1)
-  const cur = rows[0] as Record<string, unknown> | undefined
-  if (!cur) return
   const snapshot: Record<string, unknown> = { savedAt: now.toISOString() }
   for (const f of cfg.fields) snapshot[f] = cur[f] ?? null
   const existing = Array.isArray(cur.versions) ? (cur.versions as Record<string, unknown>[]) : []
@@ -1115,7 +1134,7 @@ export function castForDbInsert(meta: TableMeta, payload: Record<string, unknown
   }
 
   // ---- Passthrough fallback for custom-form tables ----
-  if (Object.keys(out).length === 0 && Object.keys(payload).length > 0) {
+  if (!meta.fields.some(f => f.showInForm && f.editable) && Object.keys(out).length === 0 && Object.keys(payload).length > 0) {
     // Build whitelist: any known meta field key + actual drizzle column names
     const whitelist = new Set<string>(meta.fields.map(f => f.key))
     try {
@@ -1229,96 +1248,50 @@ export function castForDbUpdate(meta: TableMeta, payload: Record<string, unknown
   return updated
 }
 
-export async function softDeleteRow(meta: TableMeta, id: number | string, actor?: DataScopeActor): Promise<number> {
-  if (!meta.features.softDelete) throw createError({ statusCode: 405, message: 'Table does not support soft delete' })
-  const tbl = resolveTable(meta)
-  const idCol = col(tbl, 'id')
-  const deletedAtCol = col(tbl, 'deletedAt')
-  const where = await applyDataScope(meta, tbl, actor, eq(idCol, id as any))
-  return await db.transaction(async (tx) => {
-    const [before] = await tx.select().from(tbl).where(where).limit(1)
-    if (!before) return 0
-    const [after] = await tx.update(tbl).set({ deletedAt: new Date() } as any).where(where).returning()
-    if (!after) return 0
-    await writeCrudAudit(tx, 'delete', meta, actor, id, before, after)
-    return 1
-  })
+export function softDeleteRow(meta: TableMeta, id: number | string, actor?: DataScopeActor) {
+  return applyBatch(meta, 'soft-delete', [id], actor)
 }
 
-export async function restoreRow(meta: TableMeta, id: number | string, actor?: DataScopeActor): Promise<number> {
-  if (!meta.features.softDelete) throw createError({ statusCode: 405, message: 'Table does not support soft delete' })
-  const tbl = resolveTable(meta)
-  const idCol = col(tbl, 'id')
-  const deletedAtCol = col(tbl, 'deletedAt')
-  const where = await applyDataScope(meta, tbl, actor, eq(idCol, id as any))
-  return await db.transaction(async (tx) => {
-    const [before] = await tx.select().from(tbl).where(where).limit(1)
-    if (!before) return 0
-    const [after] = await tx.update(tbl).set({ deletedAt: null } as any).where(where).returning()
-    if (!after) return 0
-    await writeCrudAudit(tx, 'restore', meta, actor, id, before, after)
-    return 1
-  })
+export function restoreRow(meta: TableMeta, id: number | string, actor?: DataScopeActor) {
+  return applyBatch(meta, 'restore', [id], actor)
 }
 
-export async function permanentDeleteRow(meta: TableMeta, id: number | string, actor?: DataScopeActor): Promise<number> {
-  const tbl = resolveTable(meta)
-  const idCol = col(tbl, 'id')
-  const where = await applyDataScope(meta, tbl, actor, eq(idCol, id as any))
-  return await db.transaction(async (tx) => {
-    const [before] = await tx.select().from(tbl).where(where).limit(1)
-    if (!before) return 0
-    const [deleted] = await tx.delete(tbl).where(where).returning()
-    if (!deleted) return 0
-    await writeCrudAudit(tx, 'permanent-delete', meta, actor, id, before, null)
-    return 1
-  })
+export function permanentDeleteRow(meta: TableMeta, id: number | string, actor?: DataScopeActor) {
+  return applyBatch(meta, 'permanent-delete', [id], actor)
 }
 
-export async function applyBatch(meta: TableMeta, action: 'soft-delete' | 'restore' | 'permanent-delete', ids: Array<number | string>, actor?: DataScopeActor): Promise<number> {
-  if (!ids.length) return 0
-  const tbl = resolveTable(meta)
-  const idCol = col(tbl, 'id')
-  const base = inArray(idCol, ids as any)
-  const where = await applyDataScope(meta, tbl, actor, base)
-  if (action === 'soft-delete') {
-    if (!meta.features.softDelete) throw createError({ statusCode: 405, message: 'Table does not support soft delete' })
-    // Verify the column exists; use the JS property name ('deletedAt') as the
-    // SET key — Drizzle expects JS property keys, NOT SQL column names (.name).
-    col(tbl, 'deletedAt')
-    return await db.transaction(async (tx) => {
-      const beforeRows = await tx.select().from(tbl).where(where)
-      const updatedRows = await tx.update(tbl).set({ deletedAt: new Date() } as any).where(where).returning()
-      for (let index = 0; index < updatedRows.length; index++) {
-        const row = updatedRows[index] as Record<string, unknown>
-        await writeCrudAudit(tx, 'delete', meta, actor, row.id as number | string, beforeRows[index], row)
-      }
-      return updatedRows.length
-    })
+type BatchOperation = 'soft-delete' | 'restore' | 'permanent-delete'
+
+export async function applyBatch(meta: TableMeta, action: BatchOperation, ids: Array<number | string>, actor?: DataScopeActor): Promise<number> {
+  return db.transaction(await prepareBatch(meta, action, ids, actor))
+}
+
+export async function prepareBatch(meta: TableMeta, action: BatchOperation, ids: Array<number | string>, actor?: DataScopeActor, expectedState?: 'active' | 'trashed'): Promise<PreparedWrite<number>> {
+  if (!meta.features.softDelete && action !== 'permanent-delete') {
+    throw createError({ statusCode: 405, message: 'Table does not support soft delete' })
   }
-  if (action === 'restore') {
-    if (!meta.features.softDelete) throw createError({ statusCode: 405, message: 'Table does not support soft delete' })
-    col(tbl, 'deletedAt')
-    return await db.transaction(async (tx) => {
-      const beforeRows = await tx.select().from(tbl).where(where)
-      const updatedRows = await tx.update(tbl).set({ deletedAt: null } as any).where(where).returning()
-      for (let index = 0; index < updatedRows.length; index++) {
-        const row = updatedRows[index] as Record<string, unknown>
-        await writeCrudAudit(tx, 'restore', meta, actor, row.id as number | string, beforeRows[index], row)
-      }
-      return updatedRows.length
-    })
-  }
-  // permanent-delete
-  return await db.transaction(async (tx) => {
-    const beforeRows = await tx.select().from(tbl).where(where)
-    const deletedRows = await tx.delete(tbl).where(where).returning()
-    for (let index = 0; index < deletedRows.length; index++) {
-      const row = deletedRows[index] as Record<string, unknown>
-      await writeCrudAudit(tx, 'permanent-delete', meta, actor, row.id as number | string, beforeRows[index], null)
+  const tbl = resolveTable(meta)
+  const idCol = col(tbl, 'id')
+  const deletedAt = meta.features.softDelete ? col(tbl, 'deletedAt') : undefined
+  const active = action === 'soft-delete' || (action === 'permanent-delete' && expectedState === 'active')
+  const state = deletedAt && (active ? isNull(deletedAt) : isNotNull(deletedAt))
+  const where = await applyDataScope(meta, tbl, actor, and(inArray(idCol, ids), state))
+  return async (tx) => {
+    // Lock in a consistent order so overlapping batches inspect the exact rows they change.
+    const before = await tx.select().from(tbl).where(where).orderBy(asc(idCol)).for('update')
+    if (!before.length) return 0
+    const records = new Map(before.map(row => [row.id as number | string, row]))
+    const lockedIds = inArray(idCol, [...records.keys()])
+    const changed = action === 'permanent-delete'
+      ? await tx.delete(tbl).where(lockedIds).returning()
+      : await tx.update(tbl).set({ deletedAt: action === 'restore' ? null : new Date() }).where(lockedIds).returning()
+    for (const row of changed) {
+      const id = row.id as number | string
+      await writeCrudAudit(tx, action === 'soft-delete' ? 'delete' : action, meta, actor, id,
+        records.get(id), action === 'permanent-delete' ? null : row)
     }
-    return deletedRows.length
-  })
+    return changed.length
+  }
 }
 
 /** Hard cap for relation dropdown option lists (prevents unbounded scans). */

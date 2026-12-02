@@ -120,6 +120,13 @@
       "when": 1794583213627,
       "tag": "0016_rate_limit_counters",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795653025365,
+      "tag": "0017_crud_mutation_receipts",
+      "breakpoints": true
     }
   ]
 }

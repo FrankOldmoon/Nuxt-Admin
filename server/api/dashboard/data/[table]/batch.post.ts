@@ -4,7 +4,8 @@ import { createError, getRouterParams, readBody } from 'h3'
 import { requireDashboardAccess, type TableAction } from '~~/server/utils/auth'
 import { getExposedTableMeta } from '~~/server/utils/dashboard/tables'
 import { getTableHandler } from '~~/server/utils/dashboard/tableOverrides'
-import { applyBatch, toDataScopeActor } from '~~/server/utils/dashboard/crudService'
+import { prepareBatch, toDataScopeActor } from '~~/server/utils/dashboard/crudService'
+import { runDashboardMutation } from '~~/server/utils/dashboard/crudMutation'
 import type { BatchAction } from '~/types/dashboard'
 
 export default defineEventHandler(async (event) => {
@@ -12,7 +13,7 @@ export default defineEventHandler(async (event) => {
   const handler = getTableHandler(params.table)
   if (handler?.batch) return handler.batch(event)
 
-  const body = (await readBody(event) ?? {}) as Partial<BatchAction>
+  const body = (await readBody(event) ?? {}) as Partial<BatchAction> & { expectedState?: 'active' | 'trashed' }
   const action = body.action
   if (!action || !['soft-delete', 'restore', 'permanent-delete'].includes(action)) {
     throw createError({ statusCode: 400, message: 'Invalid batch action' })
@@ -25,7 +26,21 @@ export default defineEventHandler(async (event) => {
   if (meta.custom) {
     throw createError({ statusCode: 405, message: `Custom table "${params.table}" not allowed via generic API` })
   }
-  const ids = Array.isArray(body.ids) ? body.ids : []
-  const affected = await applyBatch(meta, action, ids, toDataScopeActor(actor))
-  return { ok: true, action, affected }
+  const { expectedState } = body
+  if (expectedState !== undefined && (action !== 'permanent-delete' || !['active', 'trashed'].includes(expectedState) || (expectedState === 'trashed' && !meta.features.softDelete))) {
+    throw createError({ statusCode: 400, message: 'Invalid expected state for this batch action' })
+  }
+  const ids = body.ids
+  if (!Array.isArray(ids) || !ids.length || !ids.every(id => typeof id === 'string' || (typeof id === 'number' && Number.isSafeInteger(id)))) {
+    throw createError({ statusCode: 400, message: 'A non-empty list of record IDs is required' })
+  }
+  const scope = toDataScopeActor(actor)
+  if (!scope) throw createError({ statusCode: 403, message: 'A permission context is required' })
+  return runDashboardMutation(event, {
+    actor: scope, body, operation: JSON.stringify([action, meta.table]),
+    prepare: () => prepareBatch(meta, action, ids, scope, expectedState),
+    receipt: affected => ({ recordId: null, affected }),
+    result: affected => ({ ok: true, action, affected }),
+    replay: receipt => ({ ok: true, action, affected: receipt.affected ?? 0, committed: true, replayed: true })
+  })
 })

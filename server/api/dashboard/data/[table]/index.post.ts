@@ -3,7 +3,8 @@ import { createError, getRouterParams, readBody } from 'h3'
 import { requireDashboardAccess } from '~~/server/utils/auth'
 import { getExposedTableMeta } from '~~/server/utils/dashboard/tables'
 import { getTableHandler } from '~~/server/utils/dashboard/tableOverrides'
-import { insertRow, toDataScopeActor } from '~~/server/utils/dashboard/crudService'
+import { toDataScopeActor } from '~~/server/utils/dashboard/crudService'
+import { writeDashboardRecord } from '~~/server/utils/dashboard/writeDashboardRecord'
 
 export default defineEventHandler(async (event) => {
   const params = getRouterParams(event) as { table: string }
@@ -17,6 +18,5 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 405, message: `Custom table "${params.table}" not allowed via generic API` })
   }
   const body = await readBody<Record<string, unknown>>(event) ?? {}
-  const row = await insertRow(meta, body, toDataScopeActor(actor))
-  return { item: row }
+  return writeDashboardRecord(event, meta, toDataScopeActor(actor), body)
 })

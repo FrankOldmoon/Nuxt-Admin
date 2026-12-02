@@ -608,6 +608,27 @@
     "balanceHint": "Metered features use credits. Top up on the credits page; members also get a monthly allowance."
   },
   "chat": {
+    "component": {
+      "unavailable": "is not registered or is currently unavailable",
+      "versionMismatch": "has a version mismatch (component {componentVersion}, message {messageVersion})",
+      "failed": "Component rendering failed",
+      "renderError": "Component “{component}” could not be displayed: {error}",
+      "unavailableMessage": "Component “{component}” {reason}.",
+      "retry": "Retry",
+      "openApps": "Open in Apps"
+    },
+    "form": {
+      "title": "Confirm form",
+      "submit": "Submit",
+      "select": "Please select",
+      "enterId": "Enter an ID",
+      "yes": "Yes",
+      "required": "Please enter {field}",
+      "number": "{field} must be a number",
+      "min": "{field} must be at least {min}",
+      "max": "{field} must be at most {max}",
+      "pattern": "{field} has an invalid format"
+    },
     "title": "AI Assistant",
     "subtitle": "Files and classroom chores — just ask",
     "open": "Open AI assistant",
@@ -736,6 +757,10 @@
       "seoSuffix": "Dashboard"
     },
     "crud": {
+      "rangeFrom": "From",
+      "rangeTo": "To",
+      "rangeMin": "Min",
+      "rangeMax": "Max",
       "empty": "No data",
       "action": "Actions",
       "selectedCount": "{count} selected",
@@ -748,6 +773,11 @@
       "created": "Created {label}",
       "updateSuccess": "Updated successfully",
       "saveFailed": "Save failed",
+      "operationUnconfirmed": "The server result could not be confirmed. Check the result before making another change.",
+      "checkResult": "Check result",
+      "reviewedOutcome": "I checked the records",
+      "committedRefreshFailed": "Changes were saved. Refresh the list to see the latest records.",
+      "batchPartial": "{count} of {total} selected records changed.",
       "deleted": "Deleted",
       "deleteFailed": "Delete failed",
       "restored": "Restored",

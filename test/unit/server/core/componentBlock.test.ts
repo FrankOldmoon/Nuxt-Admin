@@ -3,6 +3,7 @@ import {
   buildComponentPrompt,
   buildResultComponentDirective,
   extractComponentBlock,
+  resolveToolResultComponent,
   type ComponentBlockRegistry
 } from '../../../../server/core/componentBlock'
 import { getComponentMetrics, resetComponentMetrics } from '../../../../server/core/componentMetrics'
@@ -14,6 +15,9 @@ const registry: ComponentBlockRegistry = {
     if (options?.version && options.version !== '1.0') throw new Error('version mismatch')
     if ('rows' in props) throw new Error('rows are not allowed')
     if (props.query !== undefined && typeof props.query !== 'string') throw new Error('invalid query')
+    for (const key of ['classId', 'studentId']) {
+      if (props[key] !== undefined && (typeof props[key] !== 'number' || !Number.isSafeInteger(props[key]) || props[key] <= 0)) throw new Error('invalid id')
+    }
   }
 }
 
@@ -147,5 +151,67 @@ describe('component block protocol', () => {
     )
     expect(directive).toBeUndefined()
     expect(getComponentMetrics().block_unknown_component).toBe(1)
+  })
+
+  const scopedCapability = {
+    resultView: {
+      kind: 'table' as const,
+      columns: [],
+      component: { id: 'sms.student-table', inputProps: ['query', 'classId', 'studentId'], resultProps: ['classId', 'date', 'session'] }
+    }
+  }
+  const lookup = (name: string) => name === 'students' ? scopedCapability : undefined
+
+  it('keeps only declared input filters and fills omitted defaults from the actual result', () => {
+    const directive = buildResultComponentDirective(scopedCapability, {
+      classId: 8, studentId: 42, query: '陈', rows: [{ name: '伪造学生' }], tenantId: 99
+    }, registry, [{ classId: 7, date: '2026-11-25', session: 'morning', secret: 'hidden' }])
+    expect(directive?.props).toEqual({ classId: 8, studentId: 42, query: '陈', date: '2026-11-25', session: 'morning' })
+    expect(buildResultComponentDirective(scopedCapability, { classId: -1 }, registry)).toBeUndefined()
+  })
+
+  it('preserves resolved defaults even when a result has no rows', () => {
+    expect(buildResultComponentDirective(scopedCapability, {}, registry, {
+      classId: 8, date: '2026-11-25', session: 'morning', rows: []
+    })?.props).toEqual({ classId: 8, date: '2026-11-25', session: 'morning' })
+  })
+
+  it.each([{}, { classId: 7 }, { classId: 8, studentId: 999 }])('repairs historical model props %j from successful tool arguments without mutation', (props) => {
+    const preferred = { component: 'sms.student-table', props }
+    const calls = [{ id: 'correct-scope', name: 'students', status: 'success', arguments: { classId: 8, studentId: 42 } }]
+    const before = structuredClone({ preferred, calls })
+    expect(resolveToolResultComponent(calls, lookup, registry, preferred)).toEqual({
+      component: 'sms.student-table', version: '1.0', props: { classId: 8, studentId: 42 }, sourceToolCallId: 'correct-scope'
+    })
+    expect({ preferred, calls }).toEqual(before)
+  })
+
+  it('uses a validated saved snapshot to retain resolved defaults across later reads', () => {
+    const snapshot = buildResultComponentDirective(scopedCapability, {}, registry, { classId: 8, date: '2026-11-25', session: 'morning' })!
+    expect(resolveToolResultComponent([
+      { id: 'snapshot', name: 'students', status: 'success', arguments: {}, component: snapshot }
+    ], lookup, registry)?.props).toEqual({ classId: 8, date: '2026-11-25', session: 'morning' })
+  })
+
+  it('recovers invalid saved snapshots and ignores denied or failed calls', () => {
+    expect(resolveToolResultComponent([
+      { id: 'ok', name: 'students', status: 'success', arguments: { classId: 8 }, component: { component: 'sms.student-table', version: 'broken', props: {} } },
+      { id: 'denied', name: 'students', status: 'denied', arguments: { classId: 7 } },
+      { id: 'failed', name: 'students', status: 'failure', arguments: { classId: 6 } }
+    ], lookup, registry)).toMatchObject({ props: { classId: 8 }, sourceToolCallId: 'ok' })
+  })
+
+  it('retains a validated model-only directive without claiming a tool source', () => {
+    const preferred = { component: 'sms.student-table', props: { query: '陈' }, sourceToolCallId: 'stale' }
+    expect(resolveToolResultComponent([], lookup, registry, preferred)).toEqual({ component: preferred.component, version: undefined, props: preferred.props })
+    expect(resolveToolResultComponent([], lookup, registry, { component: preferred.component, props: { rows: [] } })).toBeUndefined()
+    expect(resolveToolResultComponent([], lookup, registry, { component: 'unknown', props: {} })).toBeUndefined()
+  })
+
+  it('associates a dynamic table only with its latest successful source call', () => {
+    expect(resolveToolResultComponent([
+      { id: 'earlier', name: 'students', status: 'success', arguments: { classId: 7 } },
+      { id: 'latest', name: 'students', status: 'success', arguments: { classId: 8 } }
+    ], lookup, registry)).toMatchObject({ props: { classId: 8 }, sourceToolCallId: 'latest' })
   })
 })

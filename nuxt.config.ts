@@ -124,10 +124,8 @@ export default defineNuxtConfig({
       { code: 'ar', name: 'العربية', file: 'ar.json' }
     ],
     vueI18n: './i18n.config.ts',
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'i18n_locale',
-      redirectOn: 'root'
-    }
+    // Start in English; only an explicit URL or a saved user choice changes it.
+    // The shared language selector persists that choice for the school entry.
+    detectBrowserLanguage: false
   }
 })

@@ -8,6 +8,7 @@ const { stateMap, mockFetch, mockNavigate } = vi.hoisted(() => ({
   mockNavigate: vi.fn()
 }))
 
+mockNuxtImport('$fetch', () => mockFetch)
 mockNuxtImport('useState', () => (key: string, init?: unknown) => {
   if (!stateMap.has(key)) {
     stateMap.set(key, ref(typeof init === 'function' ? (init as () => unknown)() : init))
@@ -15,7 +16,7 @@ mockNuxtImport('useState', () => (key: string, init?: unknown) => {
   return stateMap.get(key)!
 })
 mockNuxtImport('useRequestFetch', () => () => mockFetch)
-mockNuxtImport('$fetch', () => mockFetch)
+mockNuxtImport('cRequest', () => mockFetch)
 mockNuxtImport('navigateTo', () => mockNavigate)
 
 import { useAuth } from '~/composables/useAuth'

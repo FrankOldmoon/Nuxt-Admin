@@ -19,6 +19,7 @@ import {
   sheetRowsToObjects,
   rowsToSheetRows,
   castForDbInsert,
+  castForDbUpdate,
   resolveContextColumns,
 } from '../../../server/utils/dashboard/crudService'
 import type { TableMeta, FieldMeta } from '~/types/dashboard'
@@ -132,6 +133,12 @@ describe('dashboard: crudService pure helpers', () => {
     // Row 2: user null → ''
     expect(sheet[1][3]).toBe('')
     expect(sheet[1][5]).toBe('false')
+  })
+
+  it('keeps hidden IDs and virtual relationships out of a partial update', () => {
+    const now = new Date('2026-11-26')
+    expect(castForDbUpdate(meta, { id: 99, createdAt: '2000-01-01', userIds: [] }, now)).toEqual({ updatedAt: now })
+    expect(castForDbUpdate(meta, { homepageUrl: null }, now)).toEqual({ homepageUrl: null, updatedAt: now })
   })
 
   it('castForDbInsert: coerces string values → typed DB values, and drops many-to-many virtual fields entirely', () => {

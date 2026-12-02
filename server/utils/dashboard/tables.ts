@@ -28,7 +28,7 @@
 // registered manually — the manual entry always wins over auto-discovery.
 
 import type { FieldMeta, TableMeta, FieldType } from '../../../app/types/dashboard'
-import { getTableColumns } from 'drizzle-orm'
+import { getTableColumns, type SQL } from 'drizzle-orm'
 import type { PgColumn, PgTableWithColumns } from 'drizzle-orm/pg-core'
 
 // -------------- per-table field lists --------------
@@ -691,7 +691,11 @@ const oauthClientsFields: FieldMeta[] = [
 ]
 
 export interface RegisteredTable {
+  /** Validate the final scoped record within the transaction that writes it. */
+  validateWrite?(row: Record<string, unknown>, tx: import('./crudMutation').CrudTransaction): Promise<void>
   meta: TableMeta
+  /** Interpret domain-specific search terms; undefined uses the configured text fields. */
+  searchCondition?(query: string): SQL | undefined
   /** Drizzle schema table handle — resolved from `schema[table]` at runtime */
   getTable(schema: Record<string, unknown>): unknown
 }
@@ -1455,6 +1459,8 @@ export const INTERNAL_TABLE_NAMES = new Set([
   'sessions',
   'auditLogs',
   'audit_logs',
+  'crudMutationReceipts',
+  'crud_mutation_receipts',
   'tenants',
   'organizations',
   'organizationMemberships',

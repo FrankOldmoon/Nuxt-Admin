@@ -12,6 +12,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   if (!user.value) {
-    return navigateTo(`/login?redirect=${encodeURIComponent(to.fullPath)}`)
+    const localePath = useLocalePath()
+    // Read the destination prefix: authentication can run before the current
+    // route's locale has finished switching.
+    const locale = to.path.match(/^\/(zh-CN|zh-TW|ja|ko|fr|es|de|ar)(?:\/|$)/)?.[1] ?? 'en'
+    return navigateTo(localePath({ path: '/login', query: { redirect: to.fullPath } }, locale as Parameters<typeof localePath>[1]))
   }
 })

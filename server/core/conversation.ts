@@ -4,6 +4,7 @@
  * persistence shapes in one place.
  */
 import type { CapabilityResultTable, FormDescriptor, PreviewResult } from './capability'
+import type { ComponentDirective } from './componentBlock'
 
 export type ConversationStatus = 'active' | 'archived'
 export type ConversationMessageRole = 'user' | 'assistant' | 'system'
@@ -46,6 +47,8 @@ export interface ToolCallCard {
   durationMs?: number
   /** Fixed table projection declared by the capability (read results). */
   table?: CapabilityResultTable
+  /** Validated live-data component, preserving the executed query scope. */
+  component?: ComponentDirective
 }
 
 /** Chat-rendered UI directives. The client never invents fields. */
@@ -74,6 +77,7 @@ export interface ChatApprovalUi {
 }
 
 export interface ChatResultUi {
+  recordId?: number
   kind: 'result'
   capabilityId: string
   title: string
@@ -91,6 +95,8 @@ export interface ChatComponentUi {
   component: string
   version?: string
   props: Record<string, unknown>
+  /** Only this tool's fixed table is replaced by the interactive component. */
+  sourceToolCallId?: string
 }
 
 export type ChatUi = ChatFormUi | ChatApprovalUi | ChatResultUi | ChatToolsUi | ChatComponentUi

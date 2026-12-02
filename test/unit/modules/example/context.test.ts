@@ -1,11 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ModuleForbiddenError, resolveModules, ToolRegistry } from '../../../../server/core/moduleSdk'
 import { parseEnabledModuleIds } from '../../../../server/core/moduleCatalog'
 import { MODULE_DEFINITIONS, resolveEnabledModuleIds } from '../../../../modules.catalog'
 import { canUseExample, requireOrganization } from '../../../../modules/example/server/context'
 
 describe('module catalog', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
   it('keeps the default list in the catalog and treats an empty value as disabled', () => {
+    vi.stubEnv('ENABLED_MODULES', undefined)
     expect(parseEnabledModuleIds(undefined)).toEqual([])
     expect(resolveEnabledModuleIds(undefined)).toEqual(['example'])
     expect(parseEnabledModuleIds('')).toEqual([])

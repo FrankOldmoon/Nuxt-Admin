@@ -1,3 +1,4 @@
+import { hashPassword } from '../utils/password'
 import { and, count, eq, inArray } from 'drizzle-orm'
 import type { Database } from './index'
 import {

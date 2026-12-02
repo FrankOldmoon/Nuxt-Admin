@@ -1,0 +1,32 @@
+[Unit]
+Description=SMS isolated chat turn
+
+[Service]
+Type=exec
+DynamicUser=yes
+User=sms-chat-agent
+RootDirectory=/var/lib/sms-chat-root
+BindReadOnlyPaths=/usr/bin/node /usr/lib /lib64
+WorkingDirectory=/app
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning /app/scripts/chat-worker/worker.ts
+StandardInput=socket
+StandardOutput=null
+StandardError=journal
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+ProcSubset=pid
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX
+SystemCallFilter=~connect bind listen mount ptrace process_vm_readv process_vm_writev io_uring_setup io_uring_enter io_uring_register
+SystemCallErrorNumber=EPERM
+RestrictSUIDSGID=yes
+LockPersonality=yes
+LimitCORE=0
+TasksMax=24
+MemoryMax=256M
+RuntimeMaxSec=11min

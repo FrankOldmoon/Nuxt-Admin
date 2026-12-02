@@ -27,6 +27,7 @@ export default defineEventHandler(async (event) => {
   }
 
   return await submitAgentDraft({
+    event,
     draftId,
     payload: body?.payload as Record<string, unknown> | undefined,
     actor: chatActorFrom(ctx),

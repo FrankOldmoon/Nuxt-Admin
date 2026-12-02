@@ -11,12 +11,14 @@ import type { H3Event } from 'h3'
 import { requireAdmin } from '~~/server/utils/auth'
 import { writeAudit } from '~~/server/core/audit'
 import { db } from '~~/server/database'
+import { roles, users } from '~~/server/database/schema'
+import { eq } from 'drizzle-orm'
+import { hashPassword } from '~~/server/utils/password'
 import { parsePagination, buildPagination } from '~~/server/utils/pagination'
 import {
   listUsersPaged, findUserById, findUserByEmail, findUserByUsername,
-  findRoleById, findRoleByName, createUser, updateUserProfile,
-  updateUserPassword, setUserActive, setUserRole, softDeleteUsers,
-  restoreUsers, permanentDeleteUsers, toPublicUser,
+  findRoleById, findRoleByName, createUser, softDeleteUsers,
+  restoreUsers, permanentDeleteUsers, toPublicUser
 } from '~~/server/utils/users'
 import type { PublicUser, RoleRow, UserFilters } from '~~/server/utils/users'
 import type { TableCrudHandler } from '../tableOverrides'
@@ -162,27 +164,17 @@ const handler: TableCrudHandler = {
       throw createError({ statusCode: 409, statusMessage: 'Conflict', message: 'Email already registered' })
     }
 
-    let roleId = body?.roleId
-    if (!roleId) {
-      const userRole = await findRoleByName('user')
-      if (!userRole) throw createError({ statusCode: 500, statusMessage: 'Internal Server Error', message: 'Default role not found' })
-      roleId = userRole.id
-    } else {
-      const r = await findRoleById(roleId)
-      if (!r) throw createError({ statusCode: 400, statusMessage: 'Bad Request', message: 'Invalid role id' })
-    }
-
-    const user = await createUser({ username, name, email, telephone, password, roleId })
-    const role = await findRoleById(roleId)
-    await writeAudit(db, {
-      actorUserId: ctx.user.id,
-      action: 'user.create',
-      resource: 'users',
-      recordId: user.id,
-      after: user,
-      source: 'dashboard-override'
-    }).catch(() => {})
-    return { item: toPublicUser(user, role) }
+    const role = body.roleId ? await findRoleById(body.roleId) : await findRoleByName('user')
+    if (!role) throw createError({ statusCode: body.roleId ? 400 : 500, message: body.roleId ? 'Invalid role id' : 'Default role not found' })
+    const passwordHash = hashPassword(password)
+    return db.transaction(async (tx) => {
+      const [user] = await tx.insert(users).values({ username, name, email, telephone, passwordHash, roleId: role.id, isActive: body.isActive }).returning()
+      if (!user) throw createError({ statusCode: 500, message: 'User creation failed' })
+      await writeAudit(tx, {
+        actorUserId: ctx.user.id, action: 'user.create', resource: 'users', recordId: user.id, after: user, source: 'dashboard-override'
+      })
+      return { item: toPublicUser(user, role) }
+    })
   },
 
   async update(event: H3Event) {
@@ -226,36 +218,25 @@ const handler: TableCrudHandler = {
         throw createError({ statusCode: 409, statusMessage: 'Conflict', message: 'Email already registered' })
       }
     }
-    if (username !== undefined || email !== undefined || name !== undefined || telephone !== undefined) {
-      await updateUserProfile(id, { username, name, email, telephone })
+    if (body.password !== undefined && (typeof body.password !== 'string' || body.password.length < 8)) {
+      throw createError({ statusCode: 400, message: 'Password must be at least 8 characters' })
     }
-    if (body.password !== undefined) {
-      if (body.password.length < 8) {
-        throw createError({ statusCode: 400, statusMessage: 'Bad Request', message: 'Password must be at least 8 characters' })
-      }
-      await updateUserPassword(id, body.password)
-    }
-    if (body.isActive !== undefined) {
-      await setUserActive(id, body.isActive)
-    }
-    if (body.roleId !== undefined) {
-      const role = await findRoleById(body.roleId)
-      if (!role) throw createError({ statusCode: 400, statusMessage: 'Bad Request', message: 'Invalid role id' })
-      await setUserRole(id, body.roleId)
-      void role
-    }
-
-    const updated = await findUserById(id)
-    await writeAudit(db, {
-      actorUserId: ctx.user.id,
-      action: body.roleId !== undefined && body.roleId !== existing.roleId ? 'user.role-change' : 'user.update',
-      resource: 'users',
-      recordId: id,
-      before: existing,
-      after: updated,
-      source: 'dashboard-override'
-    }).catch(() => {})
-    return { item: updated ? toPublicUser(updated, await resolveRole(updated)) : null }
+    const passwordHash = body.password === undefined ? undefined : hashPassword(body.password)
+    return db.transaction(async (tx) => {
+      const [before] = await tx.select().from(users).where(eq(users.id, id)).for('update')
+      if (!before || before.deletedAt) throw createError({ statusCode: 404, message: 'User not found' })
+      const [role] = await tx.select().from(roles).where(eq(roles.id, body.roleId ?? before.roleId))
+      if (!role) throw createError({ statusCode: 400, message: 'Invalid role id' })
+      const [updated] = await tx.update(users)
+        .set({ username, name, email, telephone, passwordHash, roleId: role.id, isActive: body.isActive, updatedAt: new Date() })
+        .where(eq(users.id, id)).returning()
+      if (!updated) throw createError({ statusCode: 404, message: 'User not found' })
+      await writeAudit(tx, {
+        actorUserId: ctx.user.id, action: role.id !== before.roleId ? 'user.role-change' : 'user.update',
+        resource: 'users', recordId: id, before, after: updated, source: 'dashboard-override'
+      })
+      return { item: toPublicUser(updated, role) }
+    })
   },
 
   async batch(event: H3Event) {

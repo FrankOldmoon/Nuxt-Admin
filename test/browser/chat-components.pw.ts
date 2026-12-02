@@ -20,20 +20,17 @@ test.describe('SMS chat components', () => {
       const login = await context.request.post('/api/auth/login', {
         data: { identifier: 'admin@example.com', password: 'Admin@123' }
       })
-      test.skip(!login.ok(), 'Login failed (CAPTCHA enabled?) — set E2E_SESSION_COOKIE to reuse a session.')
+      expect(login.ok(), 'Chat fixture admin should sign in').toBe(true)
     }
 
     await page.goto('/sms/chat')
-    await page.waitForLoadState('networkidle')
-    const newChat = page.getByRole('button', { name: /新建|新对话|New/ })
-    if (await newChat.count()) {
-      await newChat.first().click()
-      await page.waitForLoadState('networkidle')
-    }
-
-    const composer = page.getByPlaceholder(/描述你要查询或办理的事情/)
-    await composer.waitFor()
+    const composer = page.getByPlaceholder(/Describe what you need/i)
+    await page.waitForFunction(() => {
+      const app = document.getElementById('__nuxt') as (HTMLElement & { __vue_app__?: { config: { globalProperties: { $nuxt?: { isHydrating: boolean } } } } }) | null
+      return app?.__vue_app__?.config.globalProperties.$nuxt?.isHydrating === false
+    })
     await composer.fill('查询所有学生')
+    await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeEnabled()
     await composer.press('Enter')
     await expect(page.getByText('查询所有学生').first()).toBeVisible()
 
@@ -42,13 +39,19 @@ test.describe('SMS chat components', () => {
     await expect(table.getByText('Alice Chen')).toBeVisible()
 
     // Toolbar from the interactive component, not the static result card.
-    await expect(page.getByPlaceholder('搜索姓名或学号')).toBeVisible()
-    await expect(page.getByLabel('排序字段')).toBeVisible()
+    await expect(page.getByPlaceholder('Search by name or student number')).toBeVisible()
+    await expect(page.getByLabel('Sort field')).toBeVisible()
 
     await table.getByRole('button', { name: 'Alice Chen' }).click()
-    await expect(page.getByText('学生详情 · Alice Chen')).toBeVisible()
-    await expect(page.getByRole('button', { name: '编辑' })).toBeVisible()
-    // "用户 ID" only exists in the detail dialog for students.
-    await expect(page.getByText('用户 ID', { exact: true })).toBeVisible()
+    await expect(page).toHaveURL(/profile=students[.]\d+/)
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Alice Chen' })).toBeVisible()
+
+    const document = await context.request.get(page.url())
+    expect(document.ok()).toBe(true)
+    const profileHeading = await page.evaluate(html => {
+      const markup = new DOMParser().parseFromString(html, 'text/html')
+      return Array.from(markup.querySelectorAll('[role="dialog"] h2')).map(h => h.textContent?.trim())
+    }, await document.text())
+    expect(profileHeading).toContain('Alice Chen')
   })
 })

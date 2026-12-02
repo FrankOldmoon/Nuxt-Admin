@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { capabilityPermissionMatches } from './capability'
+import { capabilityPermissionMatches } from './capability.ts'
 import type { ModelUsage } from './modelGateway'
 import type { ToolDefinition, ToolRegistry } from './moduleSdk'
 
@@ -59,7 +59,7 @@ export interface AgentAuditEvent {
 
 export interface AgentLoopOptions {
   model: AgentModel
-  registry: ToolRegistry<unknown>
+  registry: { run(name: string, args: unknown, context: unknown, callId: string): Promise<unknown> }
   context: unknown
   messages: AgentMessage[]
   tools: AgentToolDescriptor[]
@@ -311,7 +311,7 @@ export async function runAgentLoop(options: AgentLoopOptions): Promise<AgentLoop
 
       const startedAt = Date.now()
       try {
-        const result = await options.registry.run(descriptor.name, args, options.context)
+        const result = await options.registry.run(descriptor.name, args, options.context, call.id)
         messages.push(toolMessage(call, result ?? null))
         await audit({
           toolId: descriptor.name,

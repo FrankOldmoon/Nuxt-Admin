@@ -1,8 +1,20 @@
 import type { PublicUser } from '~/types/auth'
 
 export function useAuth() {
+  const nuxtApp = useNuxtApp()
   const user = useState<PublicUser | null>('auth:user', () => null)
   const loading = useState<boolean>('auth:loading', () => false)
+
+  function clearPrivateData() {
+    nuxtApp.runWithContext(() => {
+      clearNuxtData(key => key.startsWith('sms:') || key.startsWith('agent:components'))
+      clearNuxtState(key => key.startsWith('sms:'))
+    })
+  }
+
+  function identity(value: PublicUser | null) {
+    return JSON.stringify([value?.id, value?.role?.id, value?.role?.name, [...(value?.role?.permissions ?? [])].sort()])
+  }
 
   const isLoggedIn = computed(() => !!user.value)
   const isAdmin = computed(() => user.value?.role?.name === 'admin')
@@ -16,12 +28,14 @@ export function useAuth() {
     try {
       // cRequest (via useRequestFetch) forwards cookies during SSR so /api/auth/me can read the session
       const data = await cRequest<{ user: PublicUser }>('/api/auth/me')
+      if (identity(user.value) !== identity(data.user)) clearPrivateData()
       user.value = data.user
       if (import.meta.dev) {
         console.log('[auth] session user:', data.user)
       }
       return data.user
     } catch {
+      clearPrivateData()
       user.value = null
       return null
     }
@@ -34,6 +48,7 @@ export function useAuth() {
         method: 'POST',
         body: { identifier, password, captchaId, captchaText }
       })
+      clearPrivateData()
       user.value = data.user
       return data.user
     } finally {
@@ -48,6 +63,7 @@ export function useAuth() {
         method: 'POST',
         body: { username, email, password }
       })
+      clearPrivateData()
       user.value = data.user
       return data.user
     } finally {
@@ -57,6 +73,7 @@ export function useAuth() {
 
   async function logout(): Promise<void> {
     await $fetch('/api/auth/logout', { method: 'POST' })
+    clearPrivateData()
     user.value = null
     await navigateTo('/')
   }
@@ -74,6 +91,7 @@ export function useAuth() {
       method: 'POST',
       body: { token, password }
     })
+    clearPrivateData()
     user.value = data.user
     return data.user
   }

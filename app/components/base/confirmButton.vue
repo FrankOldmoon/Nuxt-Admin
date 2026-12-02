@@ -5,7 +5,7 @@ type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
 const { t } = useI18n()
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   icon?: string
   color?: Color
   variant?: Variant
@@ -35,6 +35,7 @@ const emit = defineEmits<{
 const open = ref(false)
 
 function onConfirm() {
+  if (!open.value || props.disabled || props.loading) return
   emit('confirm')
   open.value = false
 }
@@ -73,6 +74,7 @@ function onConfirm() {
             :color="confirmColor"
             variant="soft"
             :label="confirmLabel || t('common.confirm')"
+            :disabled="disabled || loading"
             @click="onConfirm"
           />
         </div>
