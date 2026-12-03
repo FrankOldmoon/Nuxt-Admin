@@ -11,7 +11,9 @@
  * Per-field slots are forwarded to inner components with a matching name
  * (e.g. `#table-id`, `#form-name`, `#detail-description`, `#toolbar`, etc.).
  */
-import type { AdvancedFilterCondition, TableMetaWithOptions } from '~/types/dashboard'
+import type { AdvancedFilterCondition, BatchAction, TableMetaWithOptions } from '~/types/dashboard'
+import { createCrudMutation, isCrudOutcomeUnknown } from '~/utils/crudMutation'
+import { watch, onBeforeUnmount } from 'vue'
 
 type FormRef = Ref<any>
 
@@ -29,6 +31,11 @@ const props = withDefaults(defineProps<{
   allowImport?: boolean
   allowSeed?: boolean
   initialFilters?: Record<string, string>
+  showRecord?: (id: number) => void
+  initialDetailId?: number
+  /** Render the initial page of rows on the server and hydrate its payload. */
+  serverData?: boolean
+  submitDisabled?: boolean
 }>(), {
   transformPayload: undefined,
   apiBase: '/api/dashboard/data',
@@ -36,6 +43,7 @@ const props = withDefaults(defineProps<{
   compact: false,
   allowImport: true,
   allowSeed: true,
+  serverData: false,
   initialFilters: () => ({})
 })
 
@@ -49,8 +57,9 @@ const emit = defineEmits<{
   'saved': [payload: { mode: 'create' | 'update', item: Record<string, unknown> | null, response: unknown }]
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const toast = useToast()
+if (props.serverData) provide('crud:date-format', computed(() => ({ locale: locale.value === 'zh-CN' ? 'zh-CN' : 'en-GB', timeZone: 'Asia/Shanghai' })))
 const { fieldLabel, tableLabel } = useDashboardLabels()
 const { can } = usePermission()
 
@@ -103,22 +112,39 @@ const columnToggleItems = computed(() =>
 )
 
 const baseUrl = computed(() => `${props.apiBase.replace(/\/$/, '')}/${props.meta.table}`)
+const receipts = computed(() => props.meta.features.mutationReceipts === true && props.apiBase.replace(/\/$/, '') === '/api/dashboard/data')
 const {
-  data, pending, error: listError, page, pageSize, pagination, trashed, sort: sortState, setTrashed, setPage, setPageSize, setSort, refresh
+  initialRead, data, pending, current, error: listError, page, pageSize, pagination, trashed, sort: sortState, setTrashed, setPage, setPageSize, setSort, refresh
 } = usePagedResource<{ items: Record<string, unknown>[], pagination: any }>(
-  `dashboard:list:${props.meta.table}`,
+  `${props.serverData ? 'sms' : 'dashboard'}:list:${props.meta.table}`,
   baseUrl.value,
   filters,
   conditions,
-  sort
+  sort,
+  10,
+  { server: props.serverData }
 )
 const items = computed(() => (data.value as any)?.items ?? [])
 
-/** Quietly reload the current table data and toast a success hint. */
-function doRefresh() {
-  refresh(true)
-  toast.add({ title: t('common.refreshed'), color: 'primary' })
+async function reloadList(committed = false) {
+  try {
+    await refresh(true)
+    if (listError.value) throw listError.value
+    return true
+  } catch (error) {
+    toast.add({ title: committed ? t('dashboard.crud.committedRefreshFailed') : extractErrorMessage(error, t('dashboard.table.loadFailed')), color: 'warning' })
+    return false
+  }
 }
+
+async function doRefresh() {
+  if (await reloadList()) toast.add({ title: t('common.refreshed'), color: 'primary' })
+}
+
+// Removing the last row on the last page must leave pagination reachable.
+watch(pagination, (result) => {
+  if (result && current.value && result.page === page.value && page.value > result.totalPages) setPage(result.totalPages)
+})
 
 // --- Excel import / export UI ---
 const importOpen = ref(false)
@@ -132,16 +158,26 @@ async function runExport() {
 const seedOpen = ref(false)
 const seedCount = ref(10)
 const seeding = ref(false)
+const seedUnconfirmed = ref(false)
 
 async function runSeed() {
+  if (seeding.value || seedUnconfirmed.value) return
   try {
     seeding.value = true
-    const res = await cPost<{ ok: boolean, inserted: number }>(`${baseUrl.value}/seed`, { count: seedCount.value })
+    const res = await createCrudMutation().run<{ ok: boolean, inserted: number }>(cRequest, `${baseUrl.value}/seed`, {
+      method: 'POST', body: { count: seedCount.value }, receipts: false
+    })
     toast.add({ title: t('dashboard.crud.seedDone', { count: res.inserted }), color: 'success' })
     seedOpen.value = false
-    await refresh(true)
+    await reloadList(true)
   } catch (e) {
-    toast.add({ title: extractErrorMessage(e, t('dashboard.crud.seedFailed')), color: 'error' })
+    if (isCrudOutcomeUnknown(e)) {
+      seedUnconfirmed.value = true
+      toast.add({ title: t('dashboard.crud.operationUnconfirmed'), color: 'warning' })
+      await reloadList()
+    } else {
+      toast.add({ title: extractErrorMessage(e, t('dashboard.crud.seedFailed')), color: 'error' })
+    }
   } finally {
     seeding.value = false
   }
@@ -187,6 +223,13 @@ const editing = ref<Record<string, unknown> | null>(null)
 /** Typed as `any` to support custom form state shapes (e.g. QuestionFormState). */
 const form = ref<any>({})
 const saving = ref(false)
+const editLoading = ref(false)
+const unconfirmedForm = ref(false)
+const formMutation = createCrudMutation()
+let recordRead = 0
+onBeforeUnmount(() => {
+  recordRead++
+})
 const errorMsg = ref('')
 const fieldErrors = ref<Record<string, string>>({})
 
@@ -203,6 +246,14 @@ function initCreateForm() {
 }
 
 function openCreate() {
+  if (saving.value) return
+  if (unconfirmedForm.value) {
+    modalOpen.value = true
+    return
+  }
+  recordRead++
+  editLoading.value = false
+  formMutation.reset()
   modalMode.value = 'create'
   editing.value = null
   initCreateForm()
@@ -215,30 +266,50 @@ function openCreate() {
 }
 
 async function openEdit(row: Record<string, unknown>) {
+  if (saving.value || !current.value) return
+  if (unconfirmedForm.value || (modalOpen.value && editing.value?.id === row.id)) {
+    modalOpen.value = true
+    return
+  }
+  const read = ++recordRead
+  detailOpen.value = false
+  formMutation.reset()
   modalMode.value = 'update'
   editing.value = row
+  form.value = {}
   errorMsg.value = ''
   fieldErrors.value = {}
-  // Fetch the full record (includes many-to-many ids that the list API
-  // does not return) so the form can pre-select relation/m2m values.
-  let fullRow: Record<string, unknown> = { ...row }
-  try {
-    const id = row.id as number | string
-    const res = await cGet<{ item: Record<string, unknown> }>(`${baseUrl.value}/${id}`)
-    if (res?.item) fullRow = res.item
-  } catch { /* fall back to the list snapshot */ }
-  // Clear password fields — never pre-fill hashed passwords
-  for (const f of props.meta.fields) {
-    if (f.type === 'password') fullRow[f.key] = ''
-  }
-  form.value = fullRow
-  // Allow parent to override form state for fully custom forms (e.g. DB row → QuestionFormState)
-  // eslint-disable-next-line vue/no-ref-as-operand -- Preserve the same mutable Ref contract as before-create.
-  emit('before-edit', row, form)
+  editLoading.value = true
   modalOpen.value = true
+  try {
+    const fullRow = await readRecord(row)
+    if (read !== recordRead) return
+    for (const f of props.meta.fields) {
+      if (f.type === 'password') fullRow[f.key] = ''
+    }
+    editing.value = fullRow
+    form.value = structuredClone(fullRow)
+    // eslint-disable-next-line vue/no-ref-as-operand -- Preserve the mutable Ref hook.
+    emit('before-edit', row, form)
+  } catch (error) {
+    if (read !== recordRead) return
+    editing.value = null
+    errorMsg.value = extractErrorMessage(error, t('dashboard.table.loadFailed'))
+  } finally {
+    if (read === recordRead) editLoading.value = false
+  }
+}
+
+async function readRecord(row: Record<string, unknown>) {
+  const id = String(row.id)
+  const res = await cGet<{ item: Record<string, unknown> }>(`${baseUrl.value}/${encodeURIComponent(id)}`, undefined, { retry: 0, timeout: 15_000 })
+  if (!res?.item || String(res.item.id) !== id) throw new Error(t('dashboard.table.loadFailed'))
+  return res.item
 }
 
 async function save() {
+  if (saving.value || !modalOpen.value || editLoading.value || (unconfirmedForm.value && !receipts.value)) return
+  if (modalMode.value === 'update' && !editing.value) return
   try {
     saving.value = true
     errorMsg.value = ''
@@ -248,12 +319,12 @@ async function save() {
     if (props.transformPayload) {
       payload = props.transformPayload(form.value, modalMode.value, editing.value)
     } else {
-      payload = { ...form.value }
-      // Password drop only applies in default (no transformer) mode
-      if (editing.value) {
-        for (const f of props.meta.fields) {
-          if (f.type === 'password' && !payload[f.key]) delete payload[f.key]
-        }
+      payload = {}
+      for (const f of props.meta.fields) {
+        if (!f.showInForm || (editing.value && !f.editable) || !(f.key in form.value)) continue
+        const value = form.value[f.key]
+        if (editing.value && (JSON.stringify(value) === JSON.stringify(editing.value[f.key]) || (f.type === 'password' && !value))) continue
+        payload[f.key] = value
       }
     }
     // Apply each field's custom setter (if registered) so the form value is
@@ -270,92 +341,149 @@ async function save() {
       errorMsg.value = Object.values(errs).join('; ')
       return
     }
-    if (modalMode.value === 'create') {
-      const res = await cPost<{ item?: Record<string, unknown> }>(`${baseUrl.value}`, payload)
-      emit('saved', { mode: 'create', item: res?.item ?? null, response: res })
-      toast.add({ title: t('dashboard.crud.createSuccess'), color: 'success' })
-    } else if (editing.value) {
-      const id = editing.value.id as number | string
-      const res = await cPut<{ item?: Record<string, unknown> }>(`${baseUrl.value}/${id}`, payload)
-      emit('saved', { mode: 'update', item: res?.item ?? null, response: res })
-      toast.add({ title: t('dashboard.crud.updateSuccess'), color: 'success' })
+    const edit = modalMode.value === 'update'
+    if (edit && !Object.keys(payload).length) {
+      modalOpen.value = false
+      return
     }
+    const url = edit ? `${baseUrl.value}/${encodeURIComponent(String(editing.value!.id))}` : baseUrl.value
+    const stamp = edit && receipts.value ? editing.value?.updatedAt : undefined
+    const res = await formMutation.run<{ item?: Record<string, unknown> }>(cRequest, url, {
+      method: edit ? 'PUT' : 'POST', body: payload, receipts: receipts.value,
+      expectedUpdatedAt: typeof stamp === 'string' ? stamp : undefined
+    })
+    unconfirmedForm.value = false
     modalOpen.value = false
-    await refresh()
+    // Reflect confirmed edits immediately, even if refreshing the list fails.
+    // Preserve enriched list-only properties and projection/field restrictions.
+    if (edit && res?.item && current.value) {
+      const row = data.value?.items.find(row => String(row.id) === String(res.item?.id))
+      if (row) {
+        for (const key of Object.keys(payload)) {
+          if (Object.hasOwn(row, key) && Object.hasOwn(res.item, key)) row[key] = res.item[key]
+        }
+      }
+    }
+    emit('saved', { mode: modalMode.value, item: res?.item ?? null, response: res })
+    toast.add({ title: t(edit ? 'dashboard.crud.updateSuccess' : 'dashboard.crud.createSuccess'), color: 'success' })
+    await reloadList(true)
   } catch (e) {
-    errorMsg.value = extractErrorMessage(e, t('dashboard.crud.saveFailed'))
+    unconfirmedForm.value = isCrudOutcomeUnknown(e)
+    errorMsg.value = unconfirmedForm.value ? t('dashboard.crud.operationUnconfirmed') : extractErrorMessage(e, t('dashboard.crud.saveFailed'))
   } finally {
     saving.value = false
   }
 }
 
 function cancel() {
+  if (saving.value) return
+  recordRead++
+  editLoading.value = false
   modalOpen.value = false
+  if (unconfirmedForm.value) {
+    void reloadList()
+    return
+  }
+  editing.value = null
 }
 
 // --- Detail modal ---
 const detailOpen = ref(false)
 const detailItem = ref<Record<string, unknown> | null>(null)
 const detailLoading = ref(false)
+const detailError = ref('')
+let detailId: unknown
 
 async function openDetail(row: Record<string, unknown>) {
-  detailItem.value = row
+  if (!current.value || saving.value || modalOpen.value) return
+  if (props.showRecord) return props.showRecord(Number(row.id))
+  if (detailOpen.value && detailId === row.id) return
+  const read = ++recordRead
+  detailId = row.id
+  detailError.value = ''
+  detailItem.value = null
   detailOpen.value = true
-  const id = row.id as number | string
   detailLoading.value = true
   try {
-    const res = await cGet<{ item: Record<string, unknown> }>(`${baseUrl.value}/${id}`)
-    detailItem.value = res.item
-  } catch { /* fall back to the list snapshot */ } finally {
-    detailLoading.value = false
+    const fullRow = await readRecord(row)
+    if (read === recordRead) detailItem.value = fullRow
+  } catch (error) {
+    if (read === recordRead) detailError.value = extractErrorMessage(error, t('dashboard.table.loadFailed'))
+  } finally {
+    if (read === recordRead) detailLoading.value = false
   }
 }
 
-// --- Row actions (single row = batch with 1 id) ---
-async function softDeleteRow(row: Record<string, unknown>) {
-  const id = row.id as number | string
+onMounted(() => {
+  if (props.initialDetailId && Number.isSafeInteger(props.initialDetailId) && props.initialDetailId > 0) void openDetail({ id: props.initialDetailId })
+})
+
+const batchBusy = ref(false)
+const unconfirmedBatch = ref<BatchAction | null>(null)
+const batchMutation = createCrudMutation()
+const selectionVersion = ref(0)
+const actionsDisabled = computed(() => !current.value || batchBusy.value || !!unconfirmedBatch.value)
+const batchSuccess = { 'soft-delete': 'dashboard.crud.deleted', 'restore': 'dashboard.crud.restored', 'permanent-delete': 'dashboard.crud.permanentDeleted' }
+
+async function onBatchAction(action: BatchAction['action'], ids: BatchAction['ids']) {
+  if (actionsDisabled.value || !ids.length) return
+  batchMutation.reset()
+  const batch: BatchAction = { action, ids: [...new Set(ids)] }
+  if (action === 'permanent-delete' && receipts.value && props.meta.features.softDelete) {
+    batch.expectedState = trashed.value ? 'trashed' : 'active'
+  }
+  await runBatch(batch)
+}
+async function runBatch(batch: BatchAction) {
+  if (batchBusy.value) return
+  batchBusy.value = true
   try {
-    await cPost(`${baseUrl.value}/batch`, { action: 'soft-delete', ids: [id] })
-    toast.add({ title: t('dashboard.crud.deleted'), color: 'primary' })
-    await refresh()
-  } catch (e) {
-    toast.add({ title: extractErrorMessage(e, t('dashboard.crud.deleteFailed')), color: 'error' })
+    const res = await batchMutation.run<{ affected?: number }>(cRequest, `${baseUrl.value}/batch`, {
+      method: 'POST', body: { ...batch }, receipts: receipts.value
+    })
+    unconfirmedBatch.value = null
+    selectionVersion.value++
+    const count = res?.affected
+    const total = batch.ids.length
+    if (typeof count === 'number' && count !== total) {
+      toast.add({ title: t('dashboard.crud.batchPartial', { count, total }), color: 'warning' })
+    } else {
+      toast.add({ title: t(total === 1 ? batchSuccess[batch.action] : 'dashboard.crud.batchDone', { count: count ?? total }), color: 'success' })
+    }
+    await reloadList(true)
+  } catch (error) {
+    if (isCrudOutcomeUnknown(error)) {
+      unconfirmedBatch.value = batch
+      toast.add({ title: t('dashboard.crud.operationUnconfirmed'), color: 'warning' })
+      await reloadList()
+    } else {
+      unconfirmedBatch.value = null
+      toast.add({ title: extractErrorMessage(error, t('dashboard.crud.batchFailed')), color: 'error' })
+    }
+  } finally {
+    batchBusy.value = false
   }
 }
-async function restoreRow(row: Record<string, unknown>) {
-  const id = row.id as number | string
-  try {
-    await cPost(`${baseUrl.value}/batch`, { action: 'restore', ids: [id] })
-    toast.add({ title: t('dashboard.crud.restored'), color: 'success' })
-    await refresh()
-  } catch (e) {
-    toast.add({ title: extractErrorMessage(e, t('dashboard.crud.restoreFailed')), color: 'error' })
-  }
-}
-async function permanentDeleteRow(row: Record<string, unknown>) {
-  const id = row.id as number | string
-  try {
-    await cPost(`${baseUrl.value}/batch`, { action: 'permanent-delete', ids: [id] })
-    toast.add({ title: t('dashboard.crud.permanentDeleted'), color: 'error' })
-    await refresh()
-  } catch (e) {
-    toast.add({ title: extractErrorMessage(e, t('dashboard.crud.permanentDeleteFailed')), color: 'error' })
-  }
-}
-async function onBatchAction(action: 'soft-delete' | 'restore' | 'permanent-delete', ids: Array<string | number>) {
-  if (!ids.length) return
-  try {
-    await cPost(`${baseUrl.value}/batch`, { action, ids })
-    toast.add({ title: t('dashboard.crud.batchDone', { count: ids.length }), color: 'primary' })
-    await refresh()
-  } catch (e) {
-    toast.add({ title: extractErrorMessage(e, t('dashboard.crud.batchFailed')), color: 'error' })
+
+function finishReview() {
+  if (saving.value || batchBusy.value) return
+  if (unconfirmedBatch.value) {
+    unconfirmedBatch.value = null
+    batchMutation.reset()
+    selectionVersion.value++
+  } else {
+    unconfirmedForm.value = false
+    formMutation.reset()
+    editing.value = null
   }
 }
 
 const slots = useSlots()
 
 defineExpose({ refresh })
+
+// Keep the current Nuxt page visible until the destination's first rows (or read error) are ready.
+if (initialRead) await initialRead
 </script>
 
 <template>
@@ -372,6 +500,9 @@ defineExpose({ refresh })
       <template #header-actions>
         <slot
           name="toolbar"
+          :filters="filters"
+          :conditions="conditions"
+          :sort="sort"
           :refresh="doRefresh"
           :trashed="trashed"
           :open-create="openCreate"
@@ -401,7 +532,7 @@ defineExpose({ refresh })
               variant="ghost"
               color="success"
               :label="t('dashboard.crud.seed')"
-              @click="seedOpen = true"
+              @click="seedUnconfirmed = false; seedOpen = true"
             />
             <UButton
               v-if="allowImport && can(meta, 'create')"
@@ -506,11 +637,14 @@ defineExpose({ refresh })
       :page="page"
       :page-size="pageSize"
       :sort="sortState"
+      :actions-disabled="actionsDisabled"
+      :selection-version="selectionVersion"
+      :selection-scope="JSON.stringify([filters, conditions, trashed])"
       @detail="openDetail"
       @edit="openEdit"
-      @delete="softDeleteRow"
-      @restore="restoreRow"
-      @permanent-delete="permanentDeleteRow"
+      @delete="(row) => onBatchAction('soft-delete', [row.id as string | number])"
+      @restore="(row) => onBatchAction('restore', [row.id as string | number])"
+      @permanent-delete="(row) => onBatchAction('permanent-delete', [row.id as string | number])"
       @batch-action="onBatchAction"
       @update:page="setPage"
       @update:page-size="setPageSize"
@@ -534,12 +668,35 @@ defineExpose({ refresh })
       </template>
     </DashboardCrudTable>
 
+    <div
+      v-if="unconfirmedBatch || (unconfirmedForm && !modalOpen)"
+      class="mt-3 flex flex-wrap items-center gap-2"
+    >
+      <span role="status">{{ t('dashboard.crud.operationUnconfirmed') }}</span>
+      <UButton
+        v-if="receipts"
+        :label="t('dashboard.crud.checkResult')"
+        :loading="batchBusy"
+        @click="unconfirmedBatch ? runBatch(unconfirmedBatch) : modalOpen = true"
+      />
+      <UButton
+        variant="outline"
+        :disabled="batchBusy || saving || !current"
+        :label="t('dashboard.crud.reviewedOutcome')"
+        @click="finishReview"
+      />
+    </div>
     <DashboardCrudFormModal
       :modal-open="modalOpen"
       :modal-title="modalMode === 'create' ? t('dashboard.crud.createLabel', { name: tableLabel(meta.table, meta.label) }) : t('dashboard.crud.editLabel', { name: tableLabel(meta.table, meta.label) })"
       :saving="saving"
+      :submit-disabled="submitDisabled"
+      :loading="editLoading"
+      :can-save="modalMode === 'create' || !!editing"
+      :unconfirmed="unconfirmedForm"
+      :can-recheck="receipts"
       :error-msg="errorMsg"
-      @update:modal-open="(v) => { modalOpen = v; if (!v) { editing = null } }"
+      @update:modal-open="(v) => { if (!v) cancel() }"
       @save="save"
       @cancel="cancel"
     >
@@ -589,12 +746,17 @@ defineExpose({ refresh })
     <DashboardCrudDetailModal
       :detail-open="detailOpen"
       :detail-title="t('dashboard.crud.detailLabel', { name: tableLabel(meta.table, meta.label) })"
-      @update:detail-open="(v) => { detailOpen = v; if (!v) { detailItem = null } }"
+      @update:detail-open="(v) => { detailOpen = v; if (!v) { recordRead++; detailItem = null } }"
     >
       <template #detail>
         <!-- Full detail override slot: when provided, completely replaces DashboardCrudDetail -->
+        <UAlert
+          v-if="detailError"
+          color="error"
+          :description="detailError"
+        />
         <slot
-          v-if="slots['detail-override']"
+          v-else-if="slots['detail-override']"
           name="detail-override"
           :item="detailItem"
           :loading="detailLoading"
@@ -636,13 +798,16 @@ defineExpose({ refresh })
       :meta="meta"
       :api-base="apiBase"
       @imported="refresh"
+      @unconfirmed="reloadList()"
     />
 
     <!-- Seed modal: insert N generated rows -->
     <UModal
       :open="seedOpen"
+      :close="!seeding"
+      :dismissible="!seeding"
       :title="t('dashboard.crud.seedTitle', { name: tableLabel(meta.table, meta.label) })"
-      @update:open="seedOpen = $event"
+      @update:open="!seeding && (seedOpen = $event)"
     >
       <template #body>
         <div class="space-y-4">
@@ -667,11 +832,13 @@ defineExpose({ refresh })
             color="neutral"
             variant="ghost"
             :label="t('common.cancel')"
+            :disabled="seeding"
             @click="seedOpen = false"
           />
           <UButton
             color="success"
             :label="t('dashboard.crud.seed')"
+            :disabled="seeding || seedUnconfirmed"
             :loading="seeding"
             @click="runSeed"
           />

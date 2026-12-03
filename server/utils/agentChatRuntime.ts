@@ -6,14 +6,13 @@
  */
 import { randomUUID } from 'node:crypto'
 import type { AuthContext } from '../core/authContext'
-import {
-  runAgentLoop,
-  type AgentAuditEvent,
-  type AgentLoopResult,
-  type AgentMessage,
-  type AgentModel,
-  type AgentToolCall,
-  type AgentToolDescriptor
+import type {
+  AgentAuditEvent,
+  AgentLoopResult,
+  AgentMessage,
+  AgentModel,
+  AgentToolCall,
+  AgentToolDescriptor
 } from '../core/agent'
 import type { ApprovalCall } from '../core/agentApproval'
 import type { Database } from '../database'
@@ -40,12 +39,13 @@ import type {
   ToolCallCard
 } from '../core/conversation'
 import { asChatUi, asToolCallCards } from '../core/conversation'
-import { buildComponentPrompt, buildResultComponentDirective, extractComponentBlock } from '../core/componentBlock'
+import { buildComponentPrompt, buildResultComponentDirective, extractComponentBlock, resolveToolResultComponent } from '../core/componentBlock'
 import type { ComponentDirective } from '../core/componentBlock'
 import type { agentConversations, agentMessages } from '../database/schema'
 import { writeAudit } from '../core/audit'
 import { db } from '../database'
 import { moduleTools, moduleUi } from './moduleRuntime'
+import { runWorkerTurn } from './chatWorkerClient'
 import {
   addAgentMessage,
   createAgentApproval,
@@ -102,12 +102,20 @@ export function serializeConversation(row: ConversationRow): ConversationSummary
 }
 
 export function serializeMessage(row: MessageRow): StoredMessage {
+  const toolCalls = asToolCallCards(row.toolCalls)
+  let ui = asChatUi(row.ui)
+  if (row.role === 'assistant' && (!ui || ui.kind === 'component')) {
+    // Repair historical empty/incorrect props from the recorded successful
+    // tool arguments. This changes only the response, never the stored message.
+    const directive = resolveToolResultComponent(toolCalls ?? [], getCapability, moduleUi, ui ?? undefined)
+    ui = directive ? { kind: 'component', ...directive } : null
+  }
   return {
     id: row.id,
     role: row.role as StoredMessage['role'],
     content: row.content,
-    toolCalls: asToolCallCards(row.toolCalls),
-    ui: asChatUi(row.ui),
+    toolCalls,
+    ui,
     executionId: row.executionId,
     createdAt: new Date(row.createdAt).toISOString()
   }
@@ -166,7 +174,12 @@ export function createChatModel(options: ChatModelOptions) {
 
 /** System prompt for a chat turn (base safety + module prompts + components). */
 export function chatSystemMessage(actor: ChatActor): AgentMessage {
-  const components = moduleUi.list().map(component => ({ id: component.id, label: component.label }))
+  const components = moduleUi.list().map(component => ({
+    id: component.id,
+    label: component.label,
+    description: component.description,
+    propsHint: component.propsHint
+  }))
   const componentSection = buildComponentPrompt(components)
   const content = componentSection
     ? `${buildChatSystemPrompt(actor)}\n\n${componentSection}`
@@ -228,7 +241,12 @@ export function collectToolCards(messages: AgentMessage[]): ToolCallCard[] {
         error,
         // Read capabilities declare their own fixed table; the model cannot
         // invent columns or extra fields.
-        ...(!error ? { table: buildCapabilityResultTable(capability, payload) } : {})
+        ...(!error
+          ? {
+              table: buildCapabilityResultTable(capability, payload),
+              component: buildResultComponentDirective(capability, parseJson(call.function.arguments), moduleUi, payload)
+            }
+          : {})
       })
     }
   }
@@ -250,7 +268,7 @@ export function defaultComponentDirective(messages: AgentMessage[]): ComponentDi
       if (!capability?.resultView?.component) continue
       const toolMessage = messages.find(item => item.role === 'tool' && item.tool_call_id === call.id)
       if (!toolMessage || errorOf(parseJson(toolMessage.content))) continue
-      const directive = buildResultComponentDirective(capability, parseJson(call.function.arguments), moduleUi)
+      const directive = buildResultComponentDirective(capability, parseJson(call.function.arguments), moduleUi, parseJson(toolMessage.content))
       if (directive) return directive
     }
   }
@@ -303,7 +321,7 @@ export async function finalizeChatResult(options: FinalizeChatOptions): Promise<
     // model omits it, the read capability's default component is attached.
     const extraction = extractComponentBlock(result.content, moduleUi)
     const content = extraction.content.trim() || '已完成。'
-    const directive = extraction.directive ?? defaultComponentDirective(result.messages)
+    const directive = resolveToolResultComponent(toolCalls, getCapability, moduleUi, extraction.directive)
     const componentUi: ChatUi | undefined = directive
       ? { kind: 'component', ...directive }
       : undefined
@@ -394,7 +412,7 @@ interface MaterializeFormOptions {
   toolCalls: ToolCallCard[]
 }
 
-async function materializeForm(options: MaterializeFormOptions): Promise<ChatResponse | null> {
+export async function materializeForm(options: MaterializeFormOptions): Promise<ChatResponse | null> {
   for (const call of options.pending) {
     const capability = getCapability(call.function.name)
     if (!capability?.form) continue
@@ -501,6 +519,7 @@ async function failForCapability(
 
 /** Persist an assistant reply produced without a model turn (draft submit). */
 export async function persistDirectResult(input: {
+  recordId?: number
   conversationId: number
   executionId: number
   content: string
@@ -511,6 +530,7 @@ export async function persistDirectResult(input: {
 }): Promise<ChatResponse> {
   const ui: ChatUi = {
     kind: 'result',
+    recordId: input.recordId,
     capabilityId: input.capabilityId,
     title: input.capabilityTitle,
     summary: input.summary
@@ -592,21 +612,10 @@ export async function runChatLoop(input: {
   confirmations?: { approved?: ReadonlySet<string>, rejected?: ReadonlySet<string> }
   source: string
 }): Promise<AgentLoopResult> {
-  return await runAgentLoop({
-    model: input.model,
-    registry: moduleTools as never,
-    context: input.actor,
-    messages: input.messages,
-    tools: input.tools,
-    pendingCalls: input.pendingCalls,
-    confirmations: input.confirmations,
-    maxRounds: 8,
-    maxToolCalls: 24,
-    audit: createAgentAudit({
-      executionId: input.executionId,
-      actor: input.actor,
-      recordActor: input.recordActor,
-      source: input.source
-    })
+  const allowed = new Set(chatTools(input.actor).map(tool => tool.name))
+  return runWorkerTurn({
+    ...input, tools: input.tools.filter(tool => allowed.has(tool.name)),
+    execute: (name, args) => moduleTools.run(name, args, input.actor),
+    audit: createAgentAudit(input)
   })
 }

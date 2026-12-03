@@ -1,15 +1,13 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
+import contributions from './test/config/vitest-contributions.config.mjs'
 import { defineVitestConfig } from '@nuxt/test-utils/config'
 
 // `modules/tools` is an optional, independently cloned Nuxt layer (see .gitignore).
 // Its tests live in this repo, so only run them when the layer is present.
 const hasToolsModule = existsSync(resolve(process.cwd(), 'modules/tools'))
 
-// The default project runs pure-function unit tests in the node environment (files under test/** excluding test/nuxt/).
-// defineVitestConfig automatically creates an additional project named "nuxt",
-// using the Nuxt runtime environment, matching only {test,tests}/nuxt/**.* files (composables / component tests).
-export default defineVitestConfig({
+const nuxtConfig = defineVitestConfig({
   test: {
     globals: true,
     environment: 'node',
@@ -55,3 +53,13 @@ export default defineVitestConfig({
     }
   }
 })
+
+export default async function () {
+  const config = await nuxtConfig()
+  const [nuxt, node] = config.test.projects
+  const nestedNuxtTests = 'test/nuxt/**/*.{test,spec}.{ts,js,mjs}'
+  nuxt.test.include.push(nestedNuxtTests)
+  node.test.exclude.push(nestedNuxtTests, ...contributions.test.include)
+  config.test.projects.push({ ...contributions, test: { ...contributions.test, name: 'contributions' } })
+  return config
+}

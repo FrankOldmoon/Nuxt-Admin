@@ -23,29 +23,31 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  SMS_MODULE_REF: ${{ vars.SMS_MODULE_REF || 'd11987422e6b1877f727d08ad4cbf280d72f8328' }}
+
 jobs:
   validate:
     name: Validate
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/nuxt_ai
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/nuxt_ai_ci
       SESSION_SECRET: ci-session-secret-not-for-production
       NUXT_PUBLIC_SITE_URL: http://localhost:3000
+      ENABLED_MODULES: example,sms
       BLOG_ENABLED: 'true'
-      # Pin the independently-cloned SMS layer; override via repo variable.
-      SMS_MODULE_REF: ${{ vars.SMS_MODULE_REF || 'v2026.11.14' }}
     services:
       postgres:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: nuxt_ai
+          POSTGRES_DB: nuxt_ai_ci
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d nuxt_ai"
+          --health-cmd "pg_isready -U postgres -d nuxt_ai_ci"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
@@ -125,6 +127,9 @@ jobs:
       - name: Apply database migrations
         run: pnpm db:migrate:release
 
+      - name: Seed test database
+        run: pnpm exec tsx test/setup/seed-ci.ts
+
       - name: Tests (unit + integration + e2e, real PostgreSQL)
         run: pnpm test
 
@@ -140,10 +145,9 @@ jobs:
       # catalog but is not mounted as a layer.
       ENABLED_MODULES: ''
       BLOG_ENABLED: 'false'
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/nuxt_ai
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/nuxt_ai_ci
       SESSION_SECRET: ci-session-secret-not-for-production
       NUXT_PUBLIC_SITE_URL: http://localhost:3000
-      SMS_MODULE_REF: ${{ vars.SMS_MODULE_REF || 'v2026.11.14' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -176,14 +180,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/nuxt_ai
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/nuxt_ai_ci
       SESSION_SECRET: ci-session-secret-not-for-production
       NUXT_PUBLIC_SITE_URL: http://localhost:3000
       BLOG_ENABLED: 'false'
       # SMS layer + seeded demo accounts are required by the role flows.
       ENABLED_MODULES: example,sms
       SEED_SMS_DEMO_USERS: 'true'
-      SMS_MODULE_REF: ${{ vars.SMS_MODULE_REF || 'v2026.11.14' }}
+      SMS_CHAT_SOCKET: /tmp/sms-chat-ci.sock
+      LLM_API_KEY: ci-test-fixture
+      LLM_BASE_URL: http://127.0.0.1:3032/v1
       E2E_BASE_URL: http://localhost:3000
     services:
       postgres:
@@ -191,11 +197,11 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: nuxt_ai
+          POSTGRES_DB: nuxt_ai_ci
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d nuxt_ai"
+          --health-cmd "pg_isready -U postgres -d nuxt_ai_ci"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
@@ -229,23 +235,39 @@ jobs:
       - name: Apply database migrations
         run: pnpm db:migrate:release
 
-      # Use the dev server so NODE_ENV stays development and demo users seed.
+      - name: Seed test database
+        run: pnpm exec tsx test/setup/seed-ci.ts
+
+      - name: Start Chat test services
+        run: |
+          systemd-socket-activate --accept --inetd --listen="$SMS_CHAT_SOCKET" env -i "$(command -v node)" --experimental-strip-types scripts/chat-worker/worker.ts > /tmp/chat-worker.log 2>&1 &
+          node test/browser/model-fixture.mjs > /tmp/chat-model.log 2>&1 &
+
+      - name: Build browser test app
+        run: pnpm build
+
       - name: Start app
         run: |
-          pnpm dev > /tmp/sms-dev.log 2>&1 &
-          for i in $(seq 1 60); do
-            if curl -sf http://localhost:3000/api/health > /dev/null; then
+          node .output/server/index.mjs > /tmp/sms-dev.log 2>&1 &
+          app_pid=$!
+          deadline=$((SECONDS + 240))
+          while (( SECONDS < deadline )) && kill -0 "$app_pid" 2>/dev/null; do
+            if curl --connect-timeout 2 --max-time 5 -fsS http://localhost:3000/api/health > /dev/null; then
               echo "app is ready"
               exit 0
             fi
             sleep 2
           done
-          echo "app failed to start"
-          cat /tmp/sms-dev.log
+          echo "::error::App exited or did not become ready within four minutes"
+          tail -n 200 /tmp/sms-dev.log
           exit 1
 
       - name: Run Playwright
         run: pnpm test:browser
+
+      - name: Show application diagnostics
+        if: failure()
+        run: tail -n 60 /tmp/{sms-dev,chat-worker,chat-model}.log || true
 
       - name: Upload Playwright artifacts
         if: failure()

@@ -1,0 +1,14 @@
+[Unit]
+Description=SMS Chat private per-turn API
+
+[Socket]
+ListenStream=/run/sms-chat-worker.sock
+SocketUser=root
+SocketGroup=nuxtsms
+SocketMode=0660
+Accept=yes
+MaxConnections=24
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

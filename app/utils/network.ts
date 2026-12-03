@@ -21,8 +21,8 @@ export function cRequest<T = unknown>(url: string, options?: RequestOptions): Pr
 
 // --- Convenience verbs ---
 
-export function cGet<T = unknown>(url: string, query?: Record<string, unknown>): Promise<T> {
-  return cRequest<T>(url, { method: 'GET', query })
+export function cGet<T = unknown>(url: string, query?: Record<string, unknown>, options?: { retry?: number, timeout?: number }): Promise<T> {
+  return cRequest<T>(url, { ...options, method: 'GET', query })
 }
 
 export function cPost<T = unknown>(url: string, body?: Record<string, unknown> | null): Promise<T> {

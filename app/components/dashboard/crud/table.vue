@@ -19,6 +19,9 @@ const props = defineProps<{
   items: Record<string, unknown>[]
   visibleFields: FieldMeta[]
   pending?: boolean
+  actionsDisabled?: boolean
+  selectionScope?: string
+  selectionVersion?: number
   trashed?: boolean
   pagination?: import('~/types/pagination').PaginationMeta | null
   page?: number
@@ -45,7 +48,7 @@ const { fieldLabel } = useDashboardLabels()
 const { can } = usePermission()
 const slots = useSlots()
 const { selectedIds, toggleItem, toggleAll, isSelected, isAllSelected, isSomeSelected, hasSelection, clear } = useCrudSelection<number | string>()
-watch(() => props.trashed, () => clear())
+watch(() => [props.trashed, props.selectionScope, props.selectionVersion], () => clear(), { flush: 'sync' })
 
 // Resolve auto-imported components for use in render functions
 const CellRenderer = resolveComponent('DashboardCellRenderer')
@@ -87,6 +90,7 @@ function idOf(item: Record<string, unknown>): number | string {
 const selectableItems = computed(() => props.items as unknown as { id: number | string }[])
 
 function emitBatch(action: 'soft-delete' | 'restore' | 'permanent-delete') {
+  if (props.actionsDisabled) return
   emit('batchAction', action, [...selectedIds.value])
 }
 
@@ -105,11 +109,13 @@ const columns = computed<TableColumn<Row>[]>(() => {
     meta: { class: { th: 'text-left', td: 'text-left' } },
     header: () => h(UCheckbox, {
       'modelValue': isAllSelected(selectableItems.value),
+      'disabled': props.actionsDisabled,
       'indeterminate': isSomeSelected(selectableItems.value),
       'onUpdate:modelValue': () => toggleAll(selectableItems.value)
     }),
     cell: ({ row }) => h(UCheckbox, {
       'modelValue': isSelected(idOf(row.original)),
+      'disabled': props.actionsDisabled,
       'onUpdate:modelValue': () => toggleItem(idOf(row.original))
     })
   })
@@ -155,6 +161,8 @@ const columns = computed<TableColumn<Row>[]>(() => {
         permissions: props.meta.permissions,
         mode: props.trashed ? 'trashed' : 'active',
         showDetail: props.meta.features.detail !== false,
+        softDelete: props.meta.features.softDelete,
+        disabled: props.actionsDisabled,
         onDetail: () => emit('detail', row.original),
         onEdit: () => emit('edit', row.original),
         onDelete: () => emit('delete', row.original),
@@ -200,6 +208,7 @@ function getRowId(row: Record<string, unknown>): string {
       <template v-if="!trashed">
         <BaseConfirmButton
           v-if="meta.features.softDelete && can(meta, 'delete')"
+          :disabled="actionsDisabled"
           :label="t('dashboard.crud.batchDelete')"
           :confirm-label="t('dashboard.crud.batchDeleteConfirm')"
           color="warning"
@@ -209,6 +218,7 @@ function getRowId(row: Record<string, unknown>): string {
         />
         <BaseConfirmButton
           v-if="can(meta, 'delete')"
+          :disabled="actionsDisabled"
           :label="t('dashboard.crud.permanentDelete')"
           :confirm-label="t('dashboard.crud.permanentDeleteConfirm')"
           color="error"
@@ -220,6 +230,7 @@ function getRowId(row: Record<string, unknown>): string {
       <template v-else>
         <UButton
           v-if="can(meta, 'update')"
+          :disabled="actionsDisabled"
           size="xs"
           variant="solid"
           color="success"
@@ -229,6 +240,7 @@ function getRowId(row: Record<string, unknown>): string {
         </UButton>
         <BaseConfirmButton
           v-if="can(meta, 'delete')"
+          :disabled="actionsDisabled"
           :label="t('dashboard.crud.permanentDelete')"
           :confirm-label="t('dashboard.crud.permanentDeleteConfirm')"
           color="error"
@@ -242,7 +254,7 @@ function getRowId(row: Record<string, unknown>): string {
 
   <UCard>
     <div
-      v-if="pending"
+      v-if="pending && items.length === 0"
       class="py-12 text-center text-muted"
     >
       {{ t('common.loading') }}
@@ -264,6 +276,8 @@ function getRowId(row: Record<string, unknown>): string {
       <UTable
         v-model:column-pinning="columnPinning"
         v-model:sorting="sorting"
+        :aria-busy="pending"
+        :loading="pending"
         :data="items"
         :columns="columns"
         :sorting-options="{ manualSorting: true }"

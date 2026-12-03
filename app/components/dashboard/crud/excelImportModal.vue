@@ -6,6 +6,7 @@
  * `${apiBase}/${meta.table}/import`.
  */
 import type { TableMetaWithOptions } from '~/types/dashboard'
+import { createCrudMutation, isCrudOutcomeUnknown } from '~/utils/crudMutation'
 
 const props = withDefaults(defineProps<{
   meta: TableMetaWithOptions
@@ -19,6 +20,7 @@ const toast = useToast()
 const open = defineModel<boolean>('open', { default: false })
 
 const importing = ref(false)
+const importUnconfirmed = ref(false)
 
 interface ImportResult {
   total: number
@@ -67,6 +69,7 @@ const { sheetContainer, getRows, reset } = useUniverSheet(
 )
 
 async function runImport() {
+  if (importing.value || importUnconfirmed.value || importResult.value?.succeeded) return
   const rows = getRows()
   if (rows.length === 0) {
     toast.add({ title: t('dashboard.excel.noRows'), color: 'error' })
@@ -76,7 +79,9 @@ async function runImport() {
   importResult.value = null
   try {
     const url = `${props.apiBase.replace(/\/$/, '')}/${props.meta.table}/import`
-    const res = await cPost<ImportResult>(url, { rows })
+    const res = await createCrudMutation().run<ImportResult>(cRequest, url, {
+      method: 'POST', body: { rows }, receipts: false
+    })
     importResult.value = res
     const msgKey = res.failed > 0 ? 'dashboard.excel.importResultWarn' : 'dashboard.excel.importResultOk'
     toast.add({
@@ -85,17 +90,24 @@ async function runImport() {
     })
     if (res.succeeded > 0) emit('imported')
   } catch (e: unknown) {
-    toast.add({ title: extractErrorMessage(e, t('dashboard.excel.importFailed')), color: 'error' })
+    if (isCrudOutcomeUnknown(e)) {
+      importUnconfirmed.value = true
+      toast.add({ title: t('dashboard.crud.operationUnconfirmed'), color: 'warning' })
+      emit('unconfirmed')
+    } else {
+      toast.add({ title: extractErrorMessage(e, t('dashboard.excel.importFailed')), color: 'error' })
+    }
   } finally {
     importing.value = false
   }
 }
 
-const emit = defineEmits<{ imported: [] }>()
+const emit = defineEmits<{ imported: [], unconfirmed: [] }>()
 
 watch(open, (v) => {
   if (!v) {
     importResult.value = null
+    importUnconfirmed.value = false
     return
   }
   importResult.value = null
@@ -107,10 +119,13 @@ watch(open, (v) => {
 
 <template>
   <UModal
-    v-model:open="open"
+    :open="open"
+    :dismissible="!importing"
+    :close="!importing"
     :title="t('dashboard.excel.importTitle', { name: meta.label })"
     :description="t('dashboard.excel.importSubtitle')"
     fullscreen
+    @update:open="!importing && (open = $event)"
   >
     <template #body>
       <div
@@ -158,12 +173,14 @@ watch(open, (v) => {
           <UButton
             variant="ghost"
             :label="t('common.close')"
+            :disabled="importing"
             @click="open = false"
           />
           <UButton
             icon="i-lucide-upload"
             :label="t('dashboard.excel.importSubmit')"
             :loading="importing"
+            :disabled="importing || importUnconfirmed || !!importResult?.succeeded"
             @click="runImport"
           />
         </div>

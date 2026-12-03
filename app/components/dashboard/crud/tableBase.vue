@@ -20,7 +20,7 @@ const emit = defineEmits<{
 <template>
   <UCard>
     <div
-      v-if="pending"
+      v-if="pending && !hasItems"
       class="py-12 text-center text-muted"
     >
       {{ loadingText }}
@@ -31,7 +31,10 @@ const emit = defineEmits<{
     >
       {{ emptyText }}
     </div>
-    <div v-else>
+    <div
+      v-else
+      :aria-busy="pending"
+    >
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>

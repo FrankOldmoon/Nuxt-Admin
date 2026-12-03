@@ -36,6 +36,7 @@ import {
 } from './agentChatRuntime'
 
 export interface SubmitDraftInput {
+  event?: import('h3').H3Event
   draftId: number
   payload?: Record<string, unknown>
   actor: ChatActor
@@ -117,7 +118,8 @@ export async function submitAgentDraft(input: SubmitDraftInput): Promise<ChatRes
 
   const callId = `draft-${draft.id}`
   try {
-    const result = await moduleTools.run(capability.id, payload, input.actor)
+    const executionActor = { ...input.actor, confirmedDraft: input.event ? { event: input.event, id: draft.id } : undefined }
+    const result = await moduleTools.run(capability.id, payload, executionActor)
     const summary = summarizeCapabilityResult(capability, result)
 
     await recordAgentToolCall({
@@ -149,6 +151,7 @@ export async function submitAgentDraft(input: SubmitDraftInput): Promise<ChatRes
       summary,
       capabilityId: capability.id,
       capabilityTitle: capability.title,
+      recordId: result && typeof result === 'object' && 'recordId' in result && typeof result.recordId === 'number' ? result.recordId : undefined,
       toolCalls: cards
     })
   } catch (error) {

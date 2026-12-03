@@ -222,7 +222,7 @@ const hasCustomSlot = !!useSlots().default
         variant="ghost"
         color="neutral"
         class="shrink-0"
-        aria-label="筛选"
+        :aria-label="t('common.filters')"
         @click="showFilters = !showFilters"
       >
         <UIcon name="i-lucide-sliders-horizontal" />
@@ -323,7 +323,7 @@ const hasCustomSlot = !!useSlots().default
                 :model-value="String(betweenMin(row))"
                 :type="(fieldByKey(row.field)?.type === 'number' || fieldByKey(row.field)?.type === 'relation' || fieldByKey(row.field)?.type === 'select') ? 'number' : fieldByKey(row.field)?.type === 'date' ? 'date' : fieldByKey(row.field)?.type === 'datetime' ? 'datetime-local' : 'text'"
                 size="xs"
-                :placeholder="fieldByKey(row.field)?.type === 'date' || fieldByKey(row.field)?.type === 'datetime' ? 'From' : 'Min'"
+                :placeholder="fieldByKey(row.field)?.type === 'date' || fieldByKey(row.field)?.type === 'datetime' ? t('dashboard.crud.rangeFrom') : t('dashboard.crud.rangeMin')"
                 class="flex-1 min-w-0"
                 @update:model-value="v => updateBetween(i, 0, v ?? '')"
               />
@@ -332,7 +332,7 @@ const hasCustomSlot = !!useSlots().default
                 :model-value="String(betweenMax(row))"
                 :type="(fieldByKey(row.field)?.type === 'number' || fieldByKey(row.field)?.type === 'relation' || fieldByKey(row.field)?.type === 'select') ? 'number' : fieldByKey(row.field)?.type === 'date' ? 'date' : fieldByKey(row.field)?.type === 'datetime' ? 'datetime-local' : 'text'"
                 size="xs"
-                :placeholder="fieldByKey(row.field)?.type === 'date' || fieldByKey(row.field)?.type === 'datetime' ? 'To' : 'Max'"
+                :placeholder="fieldByKey(row.field)?.type === 'date' || fieldByKey(row.field)?.type === 'datetime' ? t('dashboard.crud.rangeTo') : t('dashboard.crud.rangeMax')"
                 class="flex-1 min-w-0"
                 @update:model-value="v => updateBetween(i, 1, v ?? '')"
               />

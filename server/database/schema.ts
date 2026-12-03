@@ -87,6 +87,19 @@ export const auditLogs = pgTable(
   })
 )
 
+/** Durable result of one dashboard write. Only identifiers and counts are retained. */
+export const crudMutationReceipts = pgTable(
+  'crud_mutation_receipts',
+  {
+    operationKey: varchar('operation_key', { length: 64 }).primaryKey(),
+    requestHash: varchar('request_hash', { length: 64 }).notNull(),
+    recordId: jsonb('record_id').$type<number | string>(),
+    affected: integer('affected'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+  },
+  table => ({ createdIdx: index('crud_mutation_receipts_created_idx').on(table.createdAt) })
+)
+
 /**
  * Persisted lifecycle state per build-time module. Migration history lives in
  * `__module_migrations`; this table records install/activate/failure status so

@@ -26,7 +26,6 @@ import type { PublicUser } from '~/types/auth'
 import {
   describeAgentTools,
   extractUiDirective,
-  runAgentLoop,
   type AgentAuditEvent,
   type AgentLoopResult,
   type AgentMessage,
@@ -47,7 +46,8 @@ import {
   startAgentExecution,
   updateAgentExecutionMetadata
 } from '~~/server/utils/agentStore'
-import { runLlmChatSync, runLlmChatTurn } from '~~/server/utils/llm'
+import { runLlmChatTurn } from '~~/server/utils/llm'
+import { runWorkerTurn } from '~~/server/utils/chatWorkerClient'
 
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
@@ -242,12 +242,11 @@ export default defineEventHandler(async (event) => {
 
       let result: AgentLoopResult
       try {
-        result = await runAgentLoop({
+        result = await runWorkerTurn({
           model,
-          registry: moduleTools as never,
-          context: actor,
+          execute: (name, args) => moduleTools.run(name, args, actor),
           messages: suspended.messages,
-          tools: suspended.tools ?? tools,
+          tools: (suspended.tools ?? tools).filter(saved => tools.some(current => current.name === saved.name)),
           pendingCalls: calls,
           confirmations: {
             approved: new Set(approved ? ids : []),
@@ -265,23 +264,9 @@ export default defineEventHandler(async (event) => {
       return await finalize(result)
     }
 
-    // 3b. No registered tools → keep the original plain completion path.
-    if (tools.length === 0) {
-      const content = await runLlmChatSync({
-        messages: body.messages,
-        model: body.model,
-        temperature: body.temperature,
-        maxTokens: body.maxTokens
-      })
-      executionClosed = true
-      await finishAgentExecution(executionId, { status: 'completed', modelId: body.model ?? null })
-      return { content, status: 'completed', toolCalls: 0 }
-    }
-
-    const result = await runAgentLoop({
+    const result = await runWorkerTurn({
       model,
-      registry: moduleTools as never,
-      context: actor,
+      execute: (name, args) => moduleTools.run(name, args, actor),
       messages: body.messages.map(message => ({ role: message.role, content: message.content })),
       tools,
       audit

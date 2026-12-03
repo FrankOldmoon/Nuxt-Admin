@@ -608,6 +608,27 @@
     "balanceHint": "按次消耗积分；可在积分页自助充值，会员每月还有赠额。"
   },
   "chat": {
+    "component": {
+      "unavailable": "未注册或当前不可用",
+      "versionMismatch": "版本不匹配（组件 {componentVersion}，消息 {messageVersion}）",
+      "failed": "组件渲染失败",
+      "renderError": "组件「{component}」渲染失败：{error}",
+      "unavailableMessage": "组件「{component}」{reason}。",
+      "retry": "重试",
+      "openApps": "在 Apps 中打开"
+    },
+    "form": {
+      "title": "表单确认",
+      "submit": "提交",
+      "select": "请选择",
+      "enterId": "请输入 ID",
+      "yes": "是",
+      "required": "请填写{field}",
+      "number": "{field}必须是数字",
+      "min": "{field}不能小于 {min}",
+      "max": "{field}不能大于 {max}",
+      "pattern": "{field}格式不正确"
+    },
     "title": "AI 助手",
     "subtitle": "文件处理、课堂杂活，直接说",
     "open": "打开 AI 助手",
@@ -736,6 +757,10 @@
       "seoSuffix": "管理台"
     },
     "crud": {
+      "rangeFrom": "从",
+      "rangeTo": "至",
+      "rangeMin": "最小值",
+      "rangeMax": "最大值",
       "empty": "暂无数据",
       "action": "操作",
       "selectedCount": "已选 {count} 项",
@@ -748,6 +773,11 @@
       "created": "已创建 {label}",
       "updateSuccess": "更新成功",
       "saveFailed": "保存失败",
+      "operationUnconfirmed": "暂时无法确认服务器是否已处理。请先核对结果，再进行其他更改。",
+      "checkResult": "核对结果",
+      "reviewedOutcome": "我已核对记录",
+      "committedRefreshFailed": "更改已保存。请刷新列表查看最新记录。",
+      "batchPartial": "已更改所选 {total} 条中的 {count} 条。",
       "deleted": "已删除",
       "deleteFailed": "删除失败",
       "restored": "已恢复",

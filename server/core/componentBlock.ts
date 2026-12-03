@@ -112,13 +112,14 @@ export function extractComponentBlock(
 
 /**
  * Default component declared by a read capability. Props are derived from the
- * tool input (query/limit only), then validated exactly like a model block —
+ * capability-owned input allowlist, then validated exactly like a model block —
  * invalid props mean no component rather than an unvalidated render.
  */
 export function buildResultComponentDirective(
   capability: { resultView?: ResultViewDescriptor } | undefined,
   input: unknown,
-  registry: ComponentBlockRegistry
+  registry: ComponentBlockRegistry,
+  result?: unknown
 ): ComponentDirective | undefined {
   const descriptor = capability?.resultView?.component
   if (!descriptor) return undefined
@@ -131,9 +132,21 @@ export function buildResultComponentDirective(
 
   const props: Record<string, unknown> = {}
   if (isPlainObject(input)) {
-    const query = input[descriptor.queryKey ?? 'query'] ?? input.q
-    if (typeof query === 'string' && query.trim()) props.query = query.trim()
-    if (typeof input.limit === 'number' && Number.isSafeInteger(input.limit)) props.limit = input.limit
+    if (descriptor.inputProps) {
+      for (const key of descriptor.inputProps) {
+        if (Object.hasOwn(input, key) && input[key] !== undefined) props[key] = input[key]
+      }
+    } else {
+      const query = input[descriptor.queryKey ?? 'query'] ?? input.q
+      if (typeof query === 'string' && query.trim()) props.query = query.trim()
+      if (typeof input.limit === 'number' && Number.isSafeInteger(input.limit)) props.limit = input.limit
+    }
+  }
+  const resolved = Array.isArray(result) ? result[0] : result
+  if (isPlainObject(resolved)) {
+    for (const key of descriptor.resultProps ?? []) {
+      if (props[key] === undefined && Object.hasOwn(resolved, key)) props[key] = resolved[key]
+    }
   }
 
   try {
@@ -145,6 +158,56 @@ export function buildResultComponentDirective(
 
   recordComponentMetric('default_component_attached', descriptor.id)
   return { component: descriptor.id, version: registered.version, props }
+}
+
+export interface ComponentToolResult {
+  id?: string
+  name: string
+  status: string
+  arguments?: unknown
+  /** Snapshot created from validated tool input and its resolved result. */
+  component?: ComponentDirective
+}
+
+/** Use executed tool filters as the authority, including when repairing old messages. */
+export function resolveToolResultComponent(
+  calls: ComponentToolResult[],
+  lookup: (name: string) => { resultView?: ResultViewDescriptor } | undefined,
+  registry: ComponentBlockRegistry,
+  preferred?: ComponentDirective
+): (ComponentDirective & { sourceToolCallId?: string }) | undefined {
+  let fallback: (ComponentDirective & { sourceToolCallId?: string }) | undefined
+  for (let index = calls.length - 1; index >= 0; index--) {
+    const call = calls[index]!
+    if (!isPlainObject(call) || call.status !== 'success') continue
+    const capability = lookup(call.name)
+    const descriptor = capability?.resultView?.component
+    if (!descriptor) continue
+    let directive: ComponentDirective | undefined
+    const saved = call.component
+    if (saved?.component === descriptor.id && isPlainObject(saved.props)) {
+      try {
+        if (registry.get(saved.component)) {
+          registry.validateProps?.(saved.component, saved.props, { version: saved.version })
+          directive = saved
+        }
+      } catch { /* Recover older snapshots from the executed arguments below. */ }
+    }
+    directive ??= buildResultComponentDirective(capability, call.arguments, registry)
+    if (!directive) continue
+    const scoped = { ...directive, ...(call.id ? { sourceToolCallId: call.id } : {}) }
+    fallback ??= scoped
+    if (preferred?.component === directive.component) return scoped
+  }
+  if (fallback) return fallback
+  if (preferred) {
+    try {
+      if (!registry.get(preferred.component) || !isPlainObject(preferred.props)) return undefined
+      registry.validateProps?.(preferred.component, preferred.props, { version: preferred.version })
+      return { component: preferred.component, version: preferred.version, props: preferred.props }
+    } catch { /* Invalid historical directives are not rendered. */ }
+  }
+  return undefined
 }
 
 /** Prompt section listing the components the model may reference. */

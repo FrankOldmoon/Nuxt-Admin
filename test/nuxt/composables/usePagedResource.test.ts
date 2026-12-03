@@ -2,16 +2,9 @@ import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ref } from 'vue'
 
-const { mockFetch, watchCallbacks } = vi.hoisted(() => ({
-  mockFetch: vi.fn(),
-  watchCallbacks: [] as Array<() => void>
-}))
-
-mockNuxtImport('watch', () => (_source: unknown, cb: () => void) => {
-  watchCallbacks.push(cb)
-})
-mockNuxtImport('onMounted', () => (_cb: () => void) => {})
+const { mockFetch } = vi.hoisted(() => ({ mockFetch: vi.fn() }))
 mockNuxtImport('$fetch', () => mockFetch)
+mockNuxtImport('onMounted', () => () => {})
 
 import { usePagedResource } from '~/composables/usePagedResource'
 
@@ -23,7 +16,6 @@ const pageResp = {
 describe('usePagedResource', () => {
   beforeEach(() => {
     mockFetch.mockReset()
-    watchCallbacks.length = 0
   })
 
   it('initial pagination state is page 1, 10 per page, not trashed', () => {
@@ -40,8 +32,7 @@ describe('usePagedResource', () => {
     const r = usePagedResource('users:list', '/api/users', filters)
     r.setTrashed(true)
     r.setPage(2)
-    // trigger the watch callback (pagination/filter state change) -> internal load() re-requests
-    watchCallbacks[0]!()
+
     await vi.waitFor(() => {
       expect(mockFetch).toHaveBeenLastCalledWith(
         '/api/users?page=2&pageSize=10&trashed=true&q=admin',
@@ -59,29 +50,28 @@ describe('usePagedResource', () => {
     expect(r.page.value).toBe(5)
   })
 
-  it('setPageSize updates the page size and keeps the page unchanged', () => {
+  it('setPageSize updates the page size and resets the page', () => {
     const r = usePagedResource('users:list', '/api/users', ref<Record<string, string>>({}))
     r.setPage(3)
     r.setPageSize(50)
     expect(r.pageSize.value).toBe(50)
-    expect(r.page.value).toBe(3)
+    expect(r.page.value).toBe(1)
   })
 
-  it('reloads when filters change and keeps the page unchanged', async () => {
+  it('reloads when filters change and resets the page', async () => {
     mockFetch.mockResolvedValue(pageResp)
     const filters = ref<Record<string, string>>({})
     const r = usePagedResource('users:list', '/api/users', filters)
     r.setPage(4)
     expect(r.page.value).toBe(4)
-    // trigger the watch callback (deep watch catches the change) -> reload
-    expect(watchCallbacks).toHaveLength(1)
-    watchCallbacks[0]!()
+    filters.value.q = 'new'
+
     await vi.waitFor(() => {
       expect(mockFetch).toHaveBeenLastCalledWith(
-        '/api/users?page=4&pageSize=10',
+        '/api/users?page=1&pageSize=10&q=new',
         { method: 'GET', credentials: 'include' }
       )
     })
-    expect(r.page.value).toBe(4)
+    expect(r.page.value).toBe(1)
   })
 })

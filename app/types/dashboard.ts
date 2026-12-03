@@ -120,6 +120,8 @@ export type FieldPolicyRule =
   }
 
 export interface TableFeatures {
+  /** Standard create, update and batch routes support atomic mutation receipts. */
+  mutationReceipts?: boolean
   /** Soft-delete support via `deletedAt` column */
   softDelete: boolean
   /** List of text column keys to use for the `?search=` filter */
@@ -245,6 +247,7 @@ export interface TableMetaWithOptions extends TableMeta {
 export interface BatchAction {
   action: 'soft-delete' | 'restore' | 'permanent-delete'
   ids: Array<number | string>
+  expectedState?: 'active' | 'trashed'
 }
 
 /** Allowed filter operators.  Each FieldType exposes a subset of these. */

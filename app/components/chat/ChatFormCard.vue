@@ -8,6 +8,8 @@
  */
 import type { FormDescriptor, FormFieldDescriptor } from '~~/server/core/capability'
 
+const { t } = useI18n()
+
 const props = defineProps<{
   schema: FormDescriptor
   initial?: Record<string, unknown>
@@ -22,7 +24,8 @@ const emit = defineEmits<{
 }>()
 
 const values = reactive<Record<string, unknown>>({})
-const errors = reactive<Record<string, string>>({})
+type ValidationError = '' | 'required' | 'number' | 'min' | 'max' | 'pattern'
+const errors = reactive<Record<string, ValidationError>>({})
 
 function reset(): void {
   for (const key of Object.keys(values)) values[key] = undefined
@@ -33,7 +36,12 @@ function reset(): void {
   }
 }
 
-watch(() => [props.schema, props.initial], reset, { immediate: true, deep: true })
+// Display labels can change when switching language. Preserve unfinished input
+// unless the actual fields or initial record values change.
+watch([
+  () => JSON.stringify(props.schema.fields.map(field => [field.key, field.type])),
+  () => JSON.stringify(props.initial)
+], reset, { immediate: true })
 
 const columns = computed(() => props.schema.layout === 'two-column'
   ? 'grid gap-3 sm:grid-cols-2'
@@ -53,6 +61,13 @@ function clearError(key: string): void {
   errors[key] = ''
 }
 
+function errorText(field: FormFieldDescriptor): string {
+  const error = errors[field.key]
+  if (!error) return ''
+  if ((error === 'required' || error === 'pattern') && field.validation?.message) return field.validation.message
+  return t(`chat.form.${error}`, { field: field.label, min: field.validation?.min ?? '', max: field.validation?.max ?? '' })
+}
+
 function toNumber(value: unknown): number | undefined {
   if (value === '' || value === null || value === undefined) return undefined
   const n = Number(value)
@@ -70,7 +85,7 @@ function validate(): Record<string, unknown> | null {
     const empty = raw === '' || raw === null || raw === undefined
 
     if (field.required && (empty || (field.type === 'boolean' && raw !== true))) {
-      errors[field.key] = field.validation?.message ?? `请填写${field.label}`
+      errors[field.key] = 'required'
       valid = false
       continue
     }
@@ -79,17 +94,17 @@ function validate(): Record<string, unknown> | null {
     if (field.type === 'number') {
       const n = toNumber(raw)
       if (n === undefined) {
-        errors[field.key] = `${field.label}必须是数字`
+        errors[field.key] = 'number'
         valid = false
         continue
       }
       if (field.validation?.min !== undefined && n < field.validation.min) {
-        errors[field.key] = `${field.label}不能小于 ${field.validation.min}`
+        errors[field.key] = 'min'
         valid = false
         continue
       }
       if (field.validation?.max !== undefined && n > field.validation.max) {
-        errors[field.key] = `${field.label}不能大于 ${field.validation.max}`
+        errors[field.key] = 'max'
         valid = false
         continue
       }
@@ -113,7 +128,7 @@ function validate(): Record<string, unknown> | null {
     if (field.validation?.pattern) {
       try {
         if (!new RegExp(field.validation.pattern).test(text)) {
-          errors[field.key] = field.validation.message ?? `${field.label}格式不正确`
+          errors[field.key] = 'pattern'
           valid = false
           continue
         }
@@ -142,7 +157,7 @@ function submit(): void {
         class="size-3.5 shrink-0 text-primary"
       />
       <p class="min-w-0 flex-1 truncate text-xs font-medium text-highlighted">
-        {{ schema.submitLabel || '表单确认' }}
+        {{ schema.submitLabel || t('chat.form.title') }}
       </p>
     </div>
 
@@ -232,7 +247,7 @@ function submit(): void {
             @change="clearError(field.key)"
           >
             <option value="">
-              请选择
+              {{ t('chat.form.select') }}
             </option>
             <option
               v-for="option in optionsFor(field)"
@@ -248,7 +263,7 @@ function submit(): void {
             :id="`chat-form-${field.key}`"
             v-model="values[field.key]"
             type="number"
-            :placeholder="field.placeholder || '请输入 ID'"
+            :placeholder="field.placeholder || t('chat.form.enterId')"
             :readonly="field.readonly || disabled"
             class="w-full rounded-lg border border-default bg-default px-2.5 py-1.5 text-sm text-highlighted outline-none focus:border-primary disabled:opacity-60"
             @input="clearError(field.key)"
@@ -265,7 +280,7 @@ function submit(): void {
               :disabled="field.readonly || disabled"
               class="size-4 rounded border-default"
             >
-            <span>{{ field.placeholder || '是' }}</span>
+            <span>{{ field.placeholder || t('chat.form.yes') }}</span>
           </label>
 
           <p
@@ -278,7 +293,7 @@ function submit(): void {
             v-if="errors[field.key]"
             class="mt-1 text-[11px] text-red-500"
           >
-            {{ errors[field.key] }}
+            {{ errorText(field) }}
           </p>
         </div>
 
@@ -290,7 +305,7 @@ function submit(): void {
             :disabled="submitting"
             @click="emit('cancel')"
           >
-            {{ schema.cancelLabel || '取消' }}
+            {{ schema.cancelLabel || t('common.cancel') }}
           </UButton>
           <UButton
             type="submit"
@@ -298,7 +313,7 @@ function submit(): void {
             :loading="submitting"
             :disabled="disabled"
           >
-            {{ schema.submitLabel || '提交' }}
+            {{ schema.submitLabel || t('chat.form.submit') }}
           </UButton>
         </div>
       </form>

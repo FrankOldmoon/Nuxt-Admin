@@ -6,7 +6,6 @@
  *     conversationId?: number,
  *     message?: string,
  *     draftId?: number,          // submit a chat-form draft instead of chatting
- *     confirmations?: { approved?: string[], rejected?: string[] },
  *     agentId?: string,
  *     model?, temperature?, maxTokens?
  *   }
@@ -23,7 +22,6 @@ import {
   addAgentMessage,
   createAgentConversation,
   findAgentConversation,
-  finishAgentExecution,
   listAgentMessages,
   startAgentExecution
 } from '~~/server/utils/agentStore'
@@ -34,13 +32,14 @@ import {
   chatTools,
   createChatModel,
   finalizeChatResult,
+  materializeForm,
   runChatLoop
 } from '~~/server/utils/agentChatRuntime'
 import { submitAgentDraft } from '~~/server/utils/agentDraftService'
 import { registerEnabledModuleServices } from '~~/server/utils/moduleRuntime'
-import { runLlmChatSync } from '~~/server/utils/llm'
 
 interface ChatBody {
+  awardCertificate?: string
   conversationId?: number
   message?: string
   draftId?: number
@@ -48,7 +47,6 @@ interface ChatBody {
   model?: string
   temperature?: number
   maxTokens?: number
-  confirmations?: { approved?: string[], rejected?: string[] }
 }
 
 function positiveId(value: unknown, field: string): number | null {
@@ -86,10 +84,19 @@ export default defineEventHandler(async (event) => {
 
   const actor = chatActorFrom(ctx)
   const recordActor = chatRecordActorFrom(ctx)
+  const certificate = body.awardCertificate
+  if (certificate !== undefined) {
+    if (typeof certificate !== 'string' || !certificate || !chatTools(actor).some(tool => tool.name === 'sms.awards.register')) {
+      throw createError({ statusCode: 403, message: 'Award registration unavailable' })
+    }
+    const { authorizeFileRequest } = await import('~~/server/utils/fileRequest')
+    const file = await authorizeFileRequest(event, certificate)
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimeType ?? '')) throw createError({ statusCode: 415, message: 'Unsupported certificate image' })
+  }
 
   // Draft submission is a direct, deterministic execution — no extra model turn.
   if (draftId) {
-    return await submitAgentDraft({ draftId, actor, recordActor })
+    return await submitAgentDraft({ draftId, actor, recordActor, event })
   }
 
   let conversation
@@ -123,34 +130,15 @@ export default defineEventHandler(async (event) => {
     metadata: { conversationId }
   })
 
-  // No capability visible to this caller → plain completion (still persisted).
-  if (tools.length === 0) {
-    const content = await runLlmChatSync({
-      messages: messages.map(item => ({
-        role: item.role as 'system' | 'user' | 'assistant',
-        content: item.content
-      })),
-      model: body?.model,
-      temperature: body?.temperature,
-      maxTokens: body?.maxTokens
-    })
-    await addAgentMessage({ conversationId, role: 'assistant', content, executionId })
-    await finishAgentExecution(executionId, { status: 'completed', modelId: body?.model ?? null })
-    return {
-      conversationId,
-      status: 'completed' as const,
-      message: { role: 'assistant' as const, content },
-      toolCalls: []
-    }
+  if (certificate) {
+    return await materializeForm({ conversationId, executionId, actor, recordActor, toolCalls: [],
+      pending: [{ id: 'award-' + executionId, function: { name: 'sms.awards.register', arguments: JSON.stringify({ certificate }) } }] })
   }
-
   const { model, modelInfo } = createChatModel({
     model: body?.model,
     temperature: body?.temperature,
     maxTokens: body?.maxTokens
   })
-  const approved = new Set(body?.confirmations?.approved ?? [])
-  const rejected = new Set(body?.confirmations?.rejected ?? [])
 
   const result = await runChatLoop({
     actor,
@@ -159,7 +147,6 @@ export default defineEventHandler(async (event) => {
     tools,
     executionId,
     model,
-    confirmations: approved.size || rejected.size ? { approved, rejected } : undefined,
     source: 'agent-chat'
   })
 
