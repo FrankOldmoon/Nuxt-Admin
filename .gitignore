@@ -78,6 +78,9 @@ web_modules/
 .next
 out
 
+# Installed external module manifests
+/.generated/
+
 # Nuxt.js build / generate output
 .nuxt
 dist

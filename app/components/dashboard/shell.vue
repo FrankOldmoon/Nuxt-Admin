@@ -11,6 +11,7 @@ import type { DashboardMenuItem } from '~/types/dashboard'
 
 const localePath = useLocalePath()
 const { t } = useI18n()
+const hasSms = useRouter().getRoutes().some(route => route.path === '/sms')
 
 defineProps<{
   activeTable?: string
@@ -30,7 +31,10 @@ const menu = computed<DashboardMenuItem[]>(() => metaData.value?.menu ?? [])
     />
 
     <main class="flex-1 min-w-0 flex flex-col">
-      <div class="flex shrink-0 justify-end border-b border-default px-3 py-2">
+      <div
+        v-if="hasSms"
+        class="flex shrink-0 justify-end border-b border-default px-3 py-2"
+      >
         <UButton
           :to="localePath('/sms')"
           icon="i-lucide-school"

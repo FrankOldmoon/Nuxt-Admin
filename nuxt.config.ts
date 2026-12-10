@@ -1,7 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { AVAILABLE_MODULE_IDS, DEFAULT_ENABLED_MODULE_IDS } from './modules.catalog'
+import './scripts/prepare-optional-modules.mjs'
+
+const { AVAILABLE_MODULE_IDS, DEFAULT_ENABLED_MODULE_IDS } = await import('./modules.catalog')
 
 /**
  * Nuxt layers are resolved at build time:
@@ -28,7 +30,9 @@ const ENABLED_MODULE_IDS = new Set(
 )
 const AVAILABLE_IDS = new Set(AVAILABLE_MODULE_IDS)
 for (const id of ENABLED_MODULE_IDS) {
-  if (!AVAILABLE_IDS.has(id)) throw new Error(`Unknown enabled module: ${id}`)
+  if (!AVAILABLE_IDS.has(id)) {
+    throw new Error(`Unknown enabled module: ${id}. Install its manifest in modules/${id}/module.ts or remove it from ENABLED_MODULES.`)
+  }
 }
 
 // Nuxt layer inclusion is resolved at build time; runtime toggles cannot unload its routes.
@@ -75,7 +79,8 @@ export default defineNuxtConfig({
       tasks: true
     },
     // Nitro scheduled tasks (server/tasks/**). Task names use `:` for folders.
-    scheduledTasks: {
+    ignore: ENABLED_MODULE_IDS.has('sms') ? [] : ['**/tasks/sms/**'],
+    scheduledTasks: ENABLED_MODULE_IDS.has('sms') ? {
       // Every day at 01:00 — attendance alert scan.
       '0 1 * * *': ['sms:attendance-scan'],
       // Every Monday at 02:00 — previous week's report.
@@ -90,7 +95,7 @@ export default defineNuxtConfig({
       '0 4 * * *': ['sms:retention'],
       // Every day at 05:00 — backfill knowledge embeddings when configured.
       '0 5 * * *': ['sms:embedding-backfill']
-    },
+    } : {},
     compressPublicAssets: true
   },
 

@@ -1,11 +1,11 @@
 import type { ModuleDefinition } from './server/sdk'
 import { parseEnabledModuleIds } from './server/core/moduleCatalog'
 import { exampleModule } from './modules/example/module'
-import { smsModule } from './modules/sms/module'
+import { optionalModules } from './.generated/optional-modules'
 
 /**
- * Static module catalog. This is the ONLY file that knows which business
- * modules exist; Core consumes it without importing any specific module.
+ * Static module catalog shared by Nuxt, migrations and the server.
+ * Optional manifests are generated from the installed modules during setup.
  * Adding a module means adding one import + one entry here (and enabling its
  * Nuxt layer in `nuxt.config.ts`, which derives from this list).
  *
@@ -14,7 +14,7 @@ import { smsModule } from './modules/sms/module'
  */
 export const MODULE_DEFINITIONS: readonly ModuleDefinition[] = [
   exampleModule,
-  smsModule
+  ...optionalModules
 ]
 
 /** Module IDs that can be enabled at build time. */
