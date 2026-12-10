@@ -47,6 +47,7 @@
     "katex": "^0.18.4",
     "markdown-it": "^15.0.3",
     "mathjs": "^15.3.0",
+    "mathlive": "^0.111.4",
     "nodemailer": "^10.5.0",
     "nuxt": "^4.5.1",
     "pdf-lib": "^1.17.1",
