@@ -148,15 +148,26 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/nuxt_ai_ci
       SESSION_SECRET: ci-session-secret-not-for-production
       NUXT_PUBLIC_SITE_URL: http://localhost:3000
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nuxt_ai_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nuxt_ai_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Checkout SMS module
-        run: |
-          git clone --depth 1 https://github.com/FrankOldmoon/Nuxt-Extend-SMS.git modules/sms
-          git -C modules/sms fetch --depth 1 origin "$SMS_MODULE_REF"
-          git -C modules/sms checkout --detach FETCH_HEAD
+      - name: Verify host-only checkout
+        run: test ! -e modules/sms
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -174,6 +185,15 @@ jobs:
 
       - name: Production build without modules
         run: pnpm build
+
+      - name: Start standalone host and check the homepage
+        run: |
+          pnpm db:migrate:release
+          node .output/server/index.mjs > "$RUNNER_TEMP/host.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://localhost:3000/api/health || { cat "$RUNNER_TEMP/host.log"; exit 1; }
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/)" = 200
 
   browser-e2e:
     name: Browser e2e (Playwright)

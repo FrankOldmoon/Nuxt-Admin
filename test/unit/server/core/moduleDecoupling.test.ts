@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { AVAILABLE_MODULE_IDS } from '../../../../modules.catalog'
 
 /**
  * Static guard: Core must not import a concrete business module. The only
@@ -54,7 +55,6 @@ describe('module catalog decoupling', () => {
 
   it('registers every local module in the static catalog', () => {
     const modulesDir = resolve(process.cwd(), 'modules')
-    const catalog = readFileSync(resolve(process.cwd(), 'modules.catalog.ts'), 'utf8')
     const localModules = readdirSync(modulesDir, { withFileTypes: true })
       .filter(entry => entry.isDirectory() && entry.name !== 'node_modules')
       .map(entry => entry.name)
@@ -62,8 +62,7 @@ describe('module catalog decoupling', () => {
 
     expect(localModules.length).toBeGreaterThan(0)
     for (const name of localModules) {
-      expect(catalog, `module "${name}" is missing from modules.catalog.ts`)
-        .toContain(`./modules/${name}/module`)
+      expect(AVAILABLE_MODULE_IDS).toContain(name)
     }
   })
 })
