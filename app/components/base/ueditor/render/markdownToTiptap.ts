@@ -34,7 +34,9 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       || /^>\s?/.test(line)
       || /^[-*+]\s+/.test(line)
       || /^\d+\.\s+/.test(line)
-      || /^---+$/.test(line.trim());
+      || /^---+$/.test(line.trim())
+      || /^\$\$/.test(line.trim())
+      || /^<[a-zA-Z]/.test(line.trim());
   }
 
   // Parse inline elements
@@ -44,6 +46,21 @@ export function markdownToTiptap(markdown: string): TiptapNode {
 
     // Inline syntax patterns (priority from high to low)
     const inlinePatterns: InlinePattern[] = [
+      // Inline math $...$
+      {
+        regex: /^\$([^$\n]+)\$/,
+        handler: (match) => ({ type: 'mathInline', attrs: { latex: match[1] } })
+      },
+      // Inline HTML element <tag ...>...</tag>
+      {
+        regex: /^<([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>])*)>([\s\S]*?)<\/\1>/,
+        handler: (match) => ({ type: 'htmlInline', attrs: { html: match[0] } })
+      },
+      // Inline self-closing / void HTML tag <br> <img ...> <span ... />
+      {
+        regex: /^<[a-zA-Z][^>]*\/?>/,
+        handler: (match) => ({ type: 'htmlInline', attrs: { html: match[0] } })
+      },
       // Image ![alt](url "title")
       {
         regex: /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/,
@@ -193,7 +210,7 @@ export function markdownToTiptap(markdown: string): TiptapNode {
 
       // Plain text
       if (!matched) {
-        const specialIndex = remaining.search(/[!`*_~\[|]/);
+        const specialIndex = remaining.search(/[!`*_~\[|$<]/);
         if (specialIndex === -1) {
           nodes.push({ type: 'text', text: remaining });
           remaining = '';
@@ -228,6 +245,36 @@ export function markdownToTiptap(markdown: string): TiptapNode {
         content.push(...parseInline(ln));
       });
       return content;
+    }
+
+    const VOID_TAGS = new Set(['br', 'hr', 'img', 'input', 'meta', 'link', 'source', 'track', 'wbr', 'area', 'base', 'col', 'embed', 'param']);
+
+    // Collect a raw HTML block starting at line i (advances i).
+    function collectHtmlBlock(): string {
+      const first = lines[i];
+      const tagMatch = first.trim().match(/^<([a-zA-Z][\w-]*)/);
+      const rootTag = tagMatch ? tagMatch[1].toLowerCase() : null;
+      const acc: string[] = [];
+
+      // Void elements / self-closing tags / comments: a single line.
+      if (!rootTag || VOID_TAGS.has(rootTag) || /\/>\s*$/.test(first.trim())) {
+        acc.push(first);
+        i++;
+        return acc.join('\n');
+      }
+
+      let depth = 0;
+      while (i < lines.length) {
+        const cur = lines[i];
+        if (acc.length > 0 && cur.trim() === '') break;
+        acc.push(cur);
+        const opens = (cur.match(new RegExp(`<${rootTag}(\\s|>|/)`, 'gi')) || []).length;
+        const closes = (cur.match(new RegExp(`</${rootTag}\\s*>`, 'gi')) || []).length;
+        depth += opens - closes;
+        i++;
+        if (depth <= 0) break;
+      }
+      return acc.join('\n');
     }
 
     while (i < lines.length) {
@@ -265,6 +312,35 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       // Skip empty lines
       if (line.trim() === '') {
         i++;
+        continue;
+      }
+
+      // Block math: $$ ... $$ (single line or fenced across lines)
+      if (/^\$\$/.test(line.trim())) {
+        const acc: string[] = [];
+        const rest = line.trim().slice(2);
+        if (/\$\$$/.test(rest)) {
+          acc.push(rest.replace(/\$\$$/, ''));
+          i++;
+        } else {
+          if (rest) acc.push(rest);
+          i++;
+          while (i < lines.length && !/\$\$/.test(lines[i])) {
+            acc.push(lines[i]);
+            i++;
+          }
+          if (i < lines.length) {
+            acc.push(lines[i].replace(/\$\$.*$/, ''));
+            i++;
+          }
+        }
+        blocks.push({ type: 'mathBlock', attrs: { latex: acc.join('\n').trim() } });
+        continue;
+      }
+
+      // Block HTML: a line starting with an HTML tag
+      if (/^<[a-zA-Z]/.test(line.trim())) {
+        blocks.push({ type: 'htmlBlock', attrs: { html: collectHtmlBlock() } });
         continue;
       }
 

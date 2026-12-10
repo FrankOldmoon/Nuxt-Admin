@@ -34,6 +34,12 @@ import TextBoxView from './nodes/text-box.vue'
 
 import VueView from './nodes/vue.vue'
 
+// Rich content produced by markdownToTiptap ($...$ math, raw HTML)
+import MathInline from './nodes/math-inline.vue'
+import MathBlock from './nodes/math-block.vue'
+import HtmlInline from './nodes/html-inline.vue'
+import HtmlBlock from './nodes/html-block.vue'
+
 export const componentNodeTypes: Record<string, any> = {
   // Base nodes
   paragraph: Paragraph,
@@ -75,6 +81,12 @@ export const componentNodeTypes: Record<string, any> = {
   codeBlock: CodeBlockView,
   callout: CalloutView,
   textBox: TextBoxView,
+
+  // Rich content (KaTeX math + raw HTML)
+  mathInline: MathInline,
+  mathBlock: MathBlock,
+  htmlInline: HtmlInline,
+  htmlBlock: HtmlBlock,
 
   vue: VueView,
 }
