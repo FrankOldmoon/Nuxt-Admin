@@ -132,5 +132,17 @@ export default defineNuxtConfig({
     // Start in English; only an explicit URL or a saved user choice changes it.
     // The shared language selector persists that choice for the school entry.
     detectBrowserLanguage: false
+  },
+
+  // ONNX Runtime Web runs its WASM kernels multi-threaded only when the page is
+  // cross-origin isolated. Scope the headers to the igclass pages so the rest of
+  // the site (OAuth popups, third-party embeds) keeps working normally.
+  routeRules: {
+    '/igclass/**': {
+      headers: {
+        'Cross-Origin-Opener-Policy': 'same-origin',
+        'Cross-Origin-Embedder-Policy': 'require-corp'
+      }
+    }
   }
 })
