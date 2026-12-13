@@ -1,4 +1,4 @@
-import { defineComponent, computed } from 'vue'
+import { defineComponent, computed, type Component } from 'vue'
 import { renderTextWithMarks } from './helpers'
 
 // Mapping of all node types -> render components (imports unchanged)
@@ -103,9 +103,21 @@ export const TextRenderer = defineComponent({
   },
 })
 
+// Node renderers contributed by modules / layers at app init (see
+// `registerUeditorNodeRenderer`). Keeps the host dispatcher generic: a module
+// ships its own node type (e.g. an interactive past-paper question embed)
+// without this file importing anything from it.
+const extensionNodeTypes: Record<string, Component> = {}
+
+/** Register an extra rich-text node renderer for `type`. Call it from a plugin. */
+export function registerUeditorNodeRenderer(type: string, component: Component) {
+  if (!type) return
+  extensionNodeTypes[type] = component
+}
+
 export function useNodeDispatcher(props: any) {
   const currentComponent = computed(() => {
-    return componentNodeTypes[props.node.type] || null
+    return componentNodeTypes[props.node.type] || extensionNodeTypes[props.node.type] || null
   })
 
   return {
