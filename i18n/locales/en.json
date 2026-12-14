@@ -57,7 +57,7 @@
     }
   },
   "footer": {
-    "builtWith": "Built with Nuxt UI"
+    "tagline": "Interactive subject learning"
   },
   "nav": {
     "home": "Home",

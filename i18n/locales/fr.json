@@ -379,7 +379,7 @@
     "balanceHint": "Les fonctions à l'usage consomment des crédits. Rechargez sur la page des crédits ; les membres reçoivent aussi une allocation mensuelle."
   },
   "footer": {
-    "builtWith": "Construit avec Nuxt UI"
+    "tagline": "Apprentissage interactif des matières"
   },
   "html": {
     "height": "Hauteur",

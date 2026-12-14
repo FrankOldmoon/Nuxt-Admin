@@ -379,7 +379,7 @@
     "balanceHint": "Las funciones de pago por uso consumen créditos. Recarga en la página de créditos; los miembros reciben además una asignación mensual."
   },
   "footer": {
-    "builtWith": "Creado con Nuxt UI"
+    "tagline": "Aprendizaje interactivo de asignaturas"
   },
   "html": {
     "height": "Altura",

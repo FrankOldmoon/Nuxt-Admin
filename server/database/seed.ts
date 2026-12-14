@@ -57,12 +57,32 @@ function richDoc(text: string): Record<string, unknown> {
   return { type: 'doc', content: blocks }
 }
 
-const SITE_TITLE = 'WorkBao'
-const SITE_TITLE_ZH = '办公宝'
-const SITE_TITLE_ZH_TW = '辦公寶'
-const SITE_DESCRIPTION = 'Browser-based PDF, image, video and everyday work tools for teachers and office work — merge PDFs, compress images, edit video and more. Your files never leave your device.'
-const SITE_DESCRIPTION_ZH = '浏览器里的 PDF、图片、视频与日常办公工具：合并拆分、压缩转换、去水印、座位表、计分板等，文件不上传服务器。'
-const SITE_DESCRIPTION_ZH_TW = '瀏覽器裡的 PDF、圖片、影片與日常辦公工具：合併拆分、壓縮轉換、去浮水印、座位表、計分板等，檔案不上傳伺服器。'
+const SITE_TITLE = 'IgClass'
+const SITE_TITLE_ZH = 'IgClass'
+const SITE_TITLE_ZH_TW = 'IgClass'
+const SITE_DESCRIPTION = 'Interactive Cambridge IGCSE courses — illustrated lessons, past-paper practice with instant marking and a personal learning record.'
+const SITE_DESCRIPTION_ZH = '剑桥 IGCSE 互动课程：图解讲义、真题练习、即时判分与个人学习记录。'
+const SITE_DESCRIPTION_ZH_TW = '劍橋 IGCSE 互動課程：圖解講義、真題練習、即時判分與個人學習紀錄。'
+
+/**
+ * Site titles / descriptions shipped by earlier versions. A row still holding
+ * one of these is upgraded to the current brand; anything an admin wrote
+ * themselves is preserved.
+ */
+const LEGACY_SITE_TITLES = ['Nuxt Admin', 'Lesson Desk', 'OfficeBao', 'WorkBao']
+const LEGACY_SITE_TITLES_ZH = ['办公宝']
+const LEGACY_SITE_TITLES_ZH_TW = ['辦公寶']
+const LEGACY_SITE_DESCRIPTIONS = [
+  'A production-grade, metadata-driven admin framework built with Nuxt 4.',
+  'Free browser-based PDF, image, video and classroom tools for teachers: merge PDFs, compress images, build seating charts and more. Files never leave your device.',
+  'Browser-based PDF, image, video and everyday work tools for teachers and office work — merge PDFs, compress images, edit video and more. Your files never leave your device.'
+]
+const LEGACY_SITE_DESCRIPTIONS_ZH = [
+  '浏览器里的 PDF、图片、视频与日常办公工具：合并拆分、压缩转换、去水印、座位表、计分板等，文件不上传服务器。'
+]
+const LEGACY_SITE_DESCRIPTIONS_ZH_TW = [
+  '瀏覽器裡的 PDF、圖片、影片與日常辦公工具：合併拆分、壓縮轉換、去浮水印、座位表、計分板等，檔案不上傳伺服器。'
+]
 
 // The header carries the three public entries only: the education catalogue,
 // pricing and the about page. Blog and Dashboard stay behind the modules and
@@ -113,6 +133,7 @@ const DEFAULT_CONFIGS = [
   { key: 'site.descriptionZhTw', value: SITE_DESCRIPTION_ZH_TW, type: 'string', description: 'Traditional Chinese default meta description (falls back to site.descriptionZh when blank)' },
   { key: 'site.url', value: '', type: 'string', description: 'Canonical site URL, e.g. https://example.com (used by sitemap.xml, robots.txt and payment callbacks; blank = request origin)' },
   { key: 'site.ogImage', value: '', type: 'string', description: 'Absolute URL or /path of the default share image (1200x630 PNG/JPG, blank = no og:image)' },
+  { key: 'site.credits.enabled', value: 'false', type: 'boolean', description: 'Show the credit balance button in the header (false = hidden)' },
   // ---- Search-engine ownership proofs (blank = no tag) ----
   { key: 'seo.googleSiteVerification', value: '', type: 'string', description: 'Google Search Console verification token (the content value of google-site-verification)' },
   { key: 'seo.bingSiteVerification', value: '', type: 'string', description: 'Bing Webmaster Tools verification token (msvalidate.01)' },
@@ -223,34 +244,19 @@ export async function seed(db: Database): Promise<void> {
 
   // 0a. Replace the scaffolding-era site title/description. Only rows still
   // holding an old default are touched, so an admin's own copy is preserved.
-  await db.update(configsTable)
-    .set({ value: SITE_TITLE, updatedAt: new Date() })
-    .where(and(
-      eq(configsTable.key, 'site.title'),
-      inArray(configsTable.value, ['Nuxt Admin', 'Lesson Desk', 'OfficeBao'])
-    ))
-  await db.update(configsTable)
-    .set({ value: SITE_DESCRIPTION, updatedAt: new Date() })
-    .where(and(
-      eq(configsTable.key, 'site.description'),
-      inArray(configsTable.value, [
-        'A production-grade, metadata-driven admin framework built with Nuxt 4.',
-        'Free browser-based PDF, image, video and classroom tools for teachers: merge PDFs, compress images, build seating charts and more. Files never leave your device.'
-      ])
-    ))
-  // Chinese title/description added with the brand rename: fill them when unset.
-  await db.update(configsTable)
-    .set({ value: SITE_TITLE_ZH, updatedAt: new Date() })
-    .where(and(eq(configsTable.key, 'site.titleZh'), eq(configsTable.value, '')))
-  await db.update(configsTable)
-    .set({ value: SITE_DESCRIPTION_ZH, updatedAt: new Date() })
-    .where(and(eq(configsTable.key, 'site.descriptionZh'), eq(configsTable.value, '')))
-  await db.update(configsTable)
-    .set({ value: SITE_TITLE_ZH_TW, updatedAt: new Date() })
-    .where(and(eq(configsTable.key, 'site.titleZhTw'), eq(configsTable.value, '')))
-  await db.update(configsTable)
-    .set({ value: SITE_DESCRIPTION_ZH_TW, updatedAt: new Date() })
-    .where(and(eq(configsTable.key, 'site.descriptionZhTw'), eq(configsTable.value, '')))
+  const legacyBrand: Array<[string, string[], string]> = [
+    ['site.title', LEGACY_SITE_TITLES, SITE_TITLE],
+    ['site.titleZh', LEGACY_SITE_TITLES_ZH, SITE_TITLE_ZH],
+    ['site.titleZhTw', LEGACY_SITE_TITLES_ZH_TW, SITE_TITLE_ZH_TW],
+    ['site.description', LEGACY_SITE_DESCRIPTIONS, SITE_DESCRIPTION],
+    ['site.descriptionZh', LEGACY_SITE_DESCRIPTIONS_ZH, SITE_DESCRIPTION_ZH],
+    ['site.descriptionZhTw', LEGACY_SITE_DESCRIPTIONS_ZH_TW, SITE_DESCRIPTION_ZH_TW]
+  ]
+  for (const [key, legacy, value] of legacyBrand) {
+    await db.update(configsTable)
+      .set({ value, updatedAt: new Date() })
+      .where(and(eq(configsTable.key, key), inArray(configsTable.value, legacy)))
+  }
   // Header links shipped earlier (Blog/Dashboard, then Membership-only): replace
   // them only while the row still holds one of those exact defaults, so an
   // admin's own menu is preserved.

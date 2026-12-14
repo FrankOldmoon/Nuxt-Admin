@@ -379,7 +379,7 @@
     "balanceHint": "종량제 기능은 크레딧을 사용합니다. 크레딧 페이지에서 충전할 수 있으며, 멤버는 매달 지급량도 받습니다."
   },
   "footer": {
-    "builtWith": "Nuxt UI로 제작"
+    "tagline": "대화형 과목 학습"
   },
   "html": {
     "height": "높이",

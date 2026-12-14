@@ -5,18 +5,25 @@ import type { AuthMode } from '~/components/auth/form.vue'
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const { isLoggedIn } = useAuth()
-const { unreadNotifications, unreadMessages } = useWebSocket()
+const { unreadNotifications } = useWebSocket()
 
-// Site title comes from the configs table (site.title / site.titleZh, editable
-// by admin), falling back to the i18n translation only when unset.
+// Header navigation links from site.navigation config
 const { data: publicConfig } = usePublicConfig()
-const siteTitle = computed(() => {
+
+/** Header brand, from the site.title* configs (same fallback chain as the title). */
+const brand = computed(() => {
   const configs = publicConfig.value?.configs ?? {}
-  const lower = String(locale.value).toLowerCase()
-  const localized = lower.startsWith('zh-tw')
+  const code = String(locale.value).toLowerCase()
+  const localized = code.startsWith('zh-tw')
     ? (configs['site.titleZhTw'] || configs['site.titleZh'])
-    : lower.startsWith('zh') ? configs['site.titleZh'] : ''
-  return localized || configs['site.title'] || t('site.title')
+    : code.startsWith('zh') ? configs['site.titleZh'] : ''
+  return localized || configs['site.title'] || 'IgClass'
+})
+
+// The credit balance button is opt-in: `site.credits.enabled` = false hides it.
+const creditsEnabled = computed(() => {
+  const raw = publicConfig.value?.configs?.['site.credits.enabled']
+  return raw === undefined || raw === 'true' || raw === '1'
 })
 
 // Header navigation links from site.navigation config
@@ -109,8 +116,10 @@ function openAuth(mode: AuthMode = 'login') {
         :to="localePath('/')"
         class="flex items-center gap-2"
       >
-        <AppLogo class="h-6 w-auto" />
-        <span class="font-bold text-highlighted">{{ siteTitle }}</span>
+        <span class="flex size-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">
+          <UIcon name="i-lucide-graduation-cap" class="size-4" />
+        </span>
+        <span class="font-bold text-highlighted">{{ brand }}</span>
       </NuxtLink>
 
       <AppLanguageSelect />
@@ -138,27 +147,9 @@ function openAuth(mode: AuthMode = 'login') {
           </template>
         </UButton>
 
-        <UButton
-          :to="localePath('/messages')"
-          icon="i-lucide-message-circle"
-          color="neutral"
-          variant="ghost"
-          class="relative"
-          :aria-label="t('nav.messages')"
-        >
-          <template v-if="unreadMessages > 0">
-            <UBadge
-              color="error"
-              size="sm"
-              :label="String(unreadMessages > 99 ? '99+' : unreadMessages)"
-              class="absolute -right-1 -top-1"
-            />
-          </template>
-        </UButton>
-
         <!-- Compact: still shows avatar + name, but wraps its own width
              instead of stretching across the header -->
-        <BaseCreditsBadge />
+        <BaseCreditsBadge v-if="creditsEnabled" />
         <AppUserMenu
           align="end"
           fit
@@ -174,15 +165,6 @@ function openAuth(mode: AuthMode = 'login') {
           @click="openAuth('login')"
         />
       </template>
-
-      <UButton
-        to="https://github.com/FrankOldmoon/Nuxt-Admin"
-        target="_blank"
-        icon="i-simple-icons-github"
-        aria-label="GitHub"
-        color="neutral"
-        variant="ghost"
-      />
     </template>
 
     <!-- Center area: navigation menu from site.navigation config -->
@@ -191,8 +173,10 @@ function openAuth(mode: AuthMode = 'login') {
       :items="menuItems"
       content-orientation="vertical"
       :ui="{
-        content: 'w-72',
-        viewport: 'w-72'
+        // Grow with the content instead of the fixed `w-72` that clipped long
+        // document titles/descriptions in the doc-module dropdown.
+        content: 'w-auto min-w-72 max-w-[32rem]',
+        viewport: 'w-auto min-w-72 max-w-[32rem]'
       }"
       class="hidden lg:flex"
     />

@@ -19,9 +19,11 @@ const showWorkbaoIcp = computed(() => {
 <template>
   <UFooter>
     <template #left>
-      <p class="text-sm text-muted">
-        {{ t('footer.builtWith') }} • © {{ new Date().getFullYear() }}
-      </p>
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+        <span class="font-semibold text-highlighted">IgClass</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ t('footer.tagline') }}</span>
+      </div>
     </template>
     <a
       v-if="showWorkbaoIcp"
@@ -34,14 +36,9 @@ const showWorkbaoIcp = computed(() => {
       粤ICP备2023060418号-3
     </a>
     <template #right>
-      <UButton
-        to="https://github.com"
-        target="_blank"
-        icon="i-simple-icons-github"
-        aria-label="GitHub"
-        color="neutral"
-        variant="ghost"
-      />
+      <p class="text-sm text-muted">
+        © {{ new Date().getFullYear() }} IgClass
+      </p>
     </template>
   </UFooter>
 </template>

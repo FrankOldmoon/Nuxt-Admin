@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Shared user info + dropdown menu (avatar button → profile / notifications /
- * messages / admin dashboard / logout). Used in the home page header and the
+ * admin dashboard / logout). Used in the home page header and the
  * dashboard sidebar so both stay in sync.
  */
 withDefaults(defineProps<{
@@ -30,7 +30,6 @@ const items = computed(() => [
   [
     { label: t('nav.profile'), to: '/profile', icon: 'i-lucide-user-circle' },
     { label: t('nav.notifications'), to: '/notifications', icon: 'i-lucide-bell' },
-    { label: t('nav.messages'), to: '/messages', icon: 'i-lucide-message-circle' },
     ...(isAdmin.value
       ? [{ label: 'Admin Dashboard', to: '/dashboard', icon: 'i-lucide-layout-dashboard' }]
       : [])

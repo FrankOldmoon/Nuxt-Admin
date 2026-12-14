@@ -379,7 +379,7 @@
     "balanceHint": "按次消耗積分；可在積分頁自助儲值，會員每月還有贈額。"
   },
   "footer": {
-    "builtWith": "基於 Nuxt UI 建置"
+    "tagline": "互動式學科學習"
   },
   "html": {
     "height": "高度",

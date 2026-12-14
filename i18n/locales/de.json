@@ -379,7 +379,7 @@
     "balanceHint": "Nutzungsabhängige Funktionen verbrauchen Credits. Laden Sie auf der Credit-Seite auf; Mitglieder erhalten monatlich ein Guthaben."
   },
   "footer": {
-    "builtWith": "Erstellt mit Nuxt UI"
+    "tagline": "Interaktives Fachlernen"
   },
   "html": {
     "height": "Höhe",

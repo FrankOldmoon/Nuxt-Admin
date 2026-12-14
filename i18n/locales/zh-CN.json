@@ -57,7 +57,7 @@
     }
   },
   "footer": {
-    "builtWith": "基于 Nuxt UI 构建"
+    "tagline": "互动式学科学习"
   },
   "nav": {
     "home": "首页",

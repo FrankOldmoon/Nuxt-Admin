@@ -14,6 +14,8 @@ export interface PageMetaOptions {
   /** Page name without the site suffix; omit to use the site title alone. */
   title?: MaybeRefOrGetter<string | undefined>
   description?: MaybeRefOrGetter<string | undefined>
+  /** Keywords as a list or a comma-separated string; omitted = no tag. */
+  keywords?: MaybeRefOrGetter<string | string[] | undefined>
   /** Absolute URL or a path under the site root. */
   image?: MaybeRefOrGetter<string | undefined>
   type?: 'website' | 'article'
@@ -55,7 +57,7 @@ export function usePageMeta(options: PageMetaOptions = {}) {
     const localized = isZhTw.value
       ? (configs.value['site.titleZhTw'] || configs.value['site.titleZh'])
       : isZh.value ? configs.value['site.titleZh'] : ''
-    return localized || configs.value['site.title'] || (isZh.value ? '办公宝' : 'WorkBao')
+    return localized || configs.value['site.title'] || 'IgClass'
   })
   const siteDescription = computed(() => {
     const localized = isZhTw.value
@@ -79,6 +81,12 @@ export function usePageMeta(options: PageMetaOptions = {}) {
     return `${page} · ${siteTitle.value}`
   })
   const description = computed(() => toValue(options.description) || siteDescription.value || undefined)
+  const keywords = computed(() => {
+    const raw = toValue(options.keywords)
+    if (!raw) return undefined
+    const list = (Array.isArray(raw) ? raw : raw.split(',')).map(k => k.trim()).filter(Boolean)
+    return list.length ? [...new Set(list)].join(', ') : undefined
+  })
 
   const canonicalPath = computed(() => toValue(options.canonicalPath))
   const canonical = computed(() => {
@@ -117,6 +125,7 @@ export function usePageMeta(options: PageMetaOptions = {}) {
   useSeoMeta({
     title: () => title.value,
     description: () => description.value,
+    keywords: () => keywords.value,
     robots: () => robots.value,
     ogTitle: () => title.value,
     ogDescription: () => description.value,
