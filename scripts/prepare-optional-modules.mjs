@@ -2,16 +2,21 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { fileURLToPath } from 'node:url'
 
 // Generate ordinary static imports so Nitro can bundle the installed modules
-// and the production server can run from .output alone.
+// and the production server can run from .output alone. A module that is not
+// installed is simply left out, so the catalog never imports a missing folder.
 const root = new URL('../', import.meta.url)
 const directory = new URL('.generated/', root)
 const file = new URL('optional-modules.ts', directory)
-const hasSms = existsSync(new URL('modules/sms/module.ts', root))
+
+/** Optional modules that ship an SDK manifest (`modules/<id>/module.ts`). */
+const OPTIONAL_MODULE_IDS = ['sms', 'doc', 'igclass']
+
+const installed = OPTIONAL_MODULE_IDS.filter(id => existsSync(new URL(`modules/${id}/module.ts`, root)))
 const source = [
   "import type { ModuleDefinition } from '../server/sdk'",
-  ...(hasSms ? ["import { smsModule } from '../modules/sms/module'"] : []),
+  ...installed.map(id => `import { ${id}Module } from '../modules/${id}/module'`),
   '',
-  `export const optionalModules: readonly ModuleDefinition[] = [${hasSms ? 'smsModule' : ''}]`,
+  `export const optionalModules: readonly ModuleDefinition[] = [${installed.map(id => `${id}Module`).join(', ')}]`,
   ''
 ].join('\n')
 

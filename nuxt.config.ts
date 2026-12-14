@@ -42,6 +42,11 @@ const ENABLED_MODULES = (() => {
     ? readdirSync(dir, { withFileTypes: true })
         .filter(d => d.isDirectory())
         .filter(d => ENABLED_MODULE_IDS.has(d.name))
+        // A catalog module is mounted as a layer only when it ships the layer
+        // layout (`app/`). A module without it registers itself through
+        // `modules/<id>/index.ts`, and mounting it as a layer as well would
+        // register its pages / components / server routes twice.
+        .filter(d => existsSync(join(dir, d.name, 'app')))
         .map(d => `./modules/${d.name}`)
     : []
   return [...new Set([

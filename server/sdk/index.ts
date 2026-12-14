@@ -26,10 +26,21 @@ export * from '../core/componentMetrics'
 /**
  * Module database access. Modules must reach the host database through this
  * export (or their own `server/database` folder) so the coupling surface stays
- * explicit and auditable.
+ * explicit and auditable. `schema` is the host table namespace, for the few
+ * tables a module references (foreign keys, config rows, user rows).
  */
-export { db, pool } from '../database'
+export { db, pool, schema } from '../database'
 export type { Database } from '../database'
+export type { WxUser } from '../database/schema'
+
+/**
+ * Module auth access: resolve the caller from the session cookie (or the
+ * mini-program Bearer token) and reuse the host's permission primitives below.
+ */
+export { getSessionUser, requireUser, getAuthContext } from '../utils/auth'
+export type { AuthContext, OrganizationContext } from '../core/authContext'
+export { hashPassword } from '../utils/password'
+export { getWxUserByToken } from '../utils/wx'
 export { validateModuleManifests, CORE_VERSION, MODULE_API_VERSION } from '../core/moduleManifest'
 export {
   ADMIN_ONLY_TABLES,
@@ -47,7 +58,7 @@ export type {
 } from '../core/permissions'
 export * from '../core/dataScope'
 export * from '../core/audit'
-export { registerDashboardTable } from '../utils/dashboard/tables'
+export { registerDashboardTable, registerDrizzleSchema } from '../utils/dashboard/tables'
 export { registerTableValidator } from '../utils/dashboard/tableValidators'
 export type { TableValidationContext, TableValidator } from '../utils/dashboard/tableValidators'
 export type { FieldMeta, TableFeatures, TableMeta } from '../../app/types/dashboard'
