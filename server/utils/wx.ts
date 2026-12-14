@@ -40,7 +40,7 @@ export async function getWxAccessToken(): Promise<string> {
   const { appid, secret } = await getWxAppIdSecret()
   const res = await $fetch<{ access_token?: string, expires_in?: number, errcode?: number, errmsg?: string }>(
     `${WX_API_BASE}/cgi-bin/stable_token`,
-    { method: 'POST', body: { grant_type: 'client_credential', appid, secret } }
+    { method: 'POST', body: { grant_type: 'client_credential', appid, secret }, responseType: 'json' }
   )
   if (!res.access_token) {
     console.error('[wx] get stable_token failed:', res)
@@ -75,7 +75,8 @@ export async function wxCode2Session(code: string): Promise<WxCode2SessionResult
     errmsg?: string
   }>(`${WX_API_BASE}/sns/jscode2session`, {
     method: 'GET',
-    query: { appid, secret, js_code: code, grant_type: 'authorization_code' }
+    query: { appid, secret, js_code: code, grant_type: 'authorization_code' },
+    responseType: 'json'
   })
   if (!res.openid) {
     console.error('[wx] code2session failed:', res)
@@ -98,7 +99,8 @@ export async function wxApiPost<T = Record<string, unknown>>(path: string, body?
   // up with "excessive stack depth".
   const res = await ofetch<T>(`${WX_API_BASE}${path}${sep}access_token=${token}`, {
     method: 'POST',
-    body: body as Record<string, unknown> | undefined
+    body: body as Record<string, unknown> | undefined,
+    responseType: 'json'
   })
   return res
 }
