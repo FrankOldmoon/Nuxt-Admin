@@ -12,6 +12,9 @@
  * - Audit contract (`writeAudit`, audit entry types)
  * - Generic CRUD registration (`registerDashboardTable`, `registerTableValidator`)
  *   and the metadata types modules use to declare their tables
+ * - Host services a module legitimately shares: the database (plus the few host
+ *   tables it references), configs, auth / session, users, file storage,
+ *   credits, membership, notifications, rate limiting and the sitemap registry
  *
  * `MODULE_API_VERSION` in `server/core/moduleManifest.ts` governs breaking
  * changes to this surface: bump it and require a matching `apiVersion` in every
@@ -34,13 +37,44 @@ export type { Database } from '../database'
 export type { WxUser } from '../database/schema'
 
 /**
+ * Host tables a module may reference (foreign keys, config rows, user rows).
+ * They are read/written through the module's own queries; the schema stays
+ * owned by the host.
+ */
+export { configs, files, roles, tokens, users, wxUsers } from '../database/schema'
+
+/**
  * Module auth access: resolve the caller from the session cookie (or the
  * mini-program Bearer token) and reuse the host's permission primitives below.
  */
-export { getSessionUser, requireUser, getAuthContext } from '../utils/auth'
+export {
+  getAuthContext,
+  getOrganizationContext,
+  getSessionUser,
+  isAdmin,
+  requireAdmin,
+  requireDashboardAccess,
+  requireUser
+} from '../utils/auth'
 export type { AuthContext, OrganizationContext } from '../core/authContext'
-export { hashPassword } from '../utils/password'
+export { hashPassword, verifyPassword } from '../utils/password'
 export { getWxUserByToken } from '../utils/wx'
+export { SESSION_COOKIE_NAME, readSessionToken } from '../utils/session'
+export {
+  findRoleByName,
+  findUserByEmail,
+  findUserByUsername,
+  findUserByUsernameOrEmail
+} from '../utils/users'
+export type { RoleRow, UserRow } from '../utils/users'
+export { getAllConfigs, getConfig, getConfigValue, upsertConfig } from '../utils/configs'
+export { verifyCaptcha } from '../utils/captcha'
+export { enforceRateLimit } from '../utils/rateLimit'
+export { buildStoragePath, calculateHash, createStorageStream, fileExists, formatContentDisposition, getAbsolutePath, saveToStorage } from '../utils/fileStorage'
+export { getCreditBalance, refundCredits, spendCredits } from '../utils/credits'
+export { userIsMember } from '../utils/membership'
+export { createNotification } from '../utils/notifications'
+export { localizedSitemapPath, registerSitemapProvider, SEO_LOCALES } from '../utils/sitemap'
 export { validateModuleManifests, CORE_VERSION, MODULE_API_VERSION } from '../core/moduleManifest'
 export {
   ADMIN_ONLY_TABLES,
@@ -58,7 +92,7 @@ export type {
 } from '../core/permissions'
 export * from '../core/dataScope'
 export * from '../core/audit'
-export { registerDashboardTable, registerDrizzleSchema } from '../utils/dashboard/tables'
+export { DEFAULT_MENU, autoDiscoverTable, registerDashboardTable, registerDrizzleSchema } from '../utils/dashboard/tables'
 export { registerTableValidator } from '../utils/dashboard/tableValidators'
 export type { TableValidationContext, TableValidator } from '../utils/dashboard/tableValidators'
 export type { FieldMeta, TableFeatures, TableMeta } from '../../app/types/dashboard'
