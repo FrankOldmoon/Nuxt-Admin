@@ -75,6 +75,11 @@ export { getCreditBalance, refundCredits, spendCredits } from '../utils/credits'
 export { userIsMember } from '../utils/membership'
 export { createNotification } from '../utils/notifications'
 export { localizedSitemapPath, registerSitemapProvider, SEO_LOCALES } from '../utils/sitemap'
+/**
+ * Server-side LLM access for business modules (AI features). API keys and
+ * provider configs stay server-side; modules never read credentials directly.
+ */
+export { loadLlmConfig, runLlmChatSync, runLlmChatTurn } from '../utils/llm'
 export { validateModuleManifests, CORE_VERSION, MODULE_API_VERSION } from '../core/moduleManifest'
 export {
   ADMIN_ONLY_TABLES,

@@ -15,5 +15,6 @@
   "git.autoRepositoryDetection": "subFolders",
   "git.scanRepositories": [
     "modules/sms"
-  ]
+  ],
+  "python.terminal.useEnvFile": true
 }

@@ -1,5 +1,6 @@
 import type { AgentMessage, AgentModelTurn } from '../core/agent'
 import { ModelGateway, createOpenAiCompatibleProvider } from '../core/modelGateway'
+import { getConfigValue } from './configs'
 
 /**
  * Shared LLM call logic: config reading and SSE parsing kept consistent with server/api/llm/ws.ts.
