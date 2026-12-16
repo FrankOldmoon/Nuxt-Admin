@@ -1,0 +1,179 @@
+<template>
+	<view class="page">
+		<view class="card">
+			<view class="row">
+				<input class="input flex1" v-model="keyword" placeholder="搜索职业名称、行业或技能" confirm-type="search" @confirm="loadList" />
+				<view class="btn btn-primary search-btn" @click="loadList">
+					<text class="btn-text">搜索</text>
+				</view>
+			</view>
+		</view>
+
+		<view class="card">
+			<text class="card-title">基于你的探索结果推荐</text>
+			<text class="muted">仅作为进一步探索的方向，不代表确定性职业预测。</text>
+			<view v-if="!loggedIn" class="mt16">
+				<text class="muted">{{ recEmpty }}</text>
+				<view class="btn btn-secondary btn-small mt16" @click="goLoginTab">
+					<text class="btn-secondary-text">去登录查看个性化推荐</text>
+				</view>
+			</view>
+			<text v-if="loadingRec && loggedIn" class="muted mt16">加载中...</text>
+			<text v-else-if="loggedIn && recommendations.length === 0" class="muted mt16">{{ recEmpty }}</text>
+			<view v-else-if="loggedIn">
+				<view v-for="item in recommendations" :key="item.id" class="rec-item" @click="toggleDetail(item.id)">
+					<view class="row-between">
+						<text class="occ-name">{{ item.name }}</text>
+						<text class="badge-text">{{ matchLabel(item.matchLevel) }}</text>
+					</view>
+					<text class="muted mt8">{{ item.category }} · {{ item.industry }}</text>
+					<text v-if="item.reasons && item.reasons.length > 0" class="muted mt8">· {{ item.reasons[0] }}</text>
+					<view v-if="expandedId === item.id && details[item.id]" class="detail-box mt8">
+						<text class="text">{{ details[item.id].description }}</text>
+						<text class="muted mt8">所需技能：{{ (details[item.id].requiredSkills || []).join('、') }}</text>
+						<text class="muted mt8">工作场景：{{ (details[item.id].workScenarios || []).join('、') }}</text>
+						<text class="muted mt8">发展路径：{{ (details[item.id].developmentPaths || []).join('、') }}</text>
+						<text class="muted mt8">教育路径：{{ (details[item.id].educationPaths || []).join('、') }}</text>
+					</view>
+				</view>
+				<text class="muted mt16">{{ recDisclaimer }}</text>
+			</view>
+		</view>
+
+		<view class="card">
+			<text class="card-title">职业库</text>
+			<text v-if="loadingList" class="muted">加载中...</text>
+			<text v-else-if="occupations.length === 0" class="muted">没有找到符合条件的职业。</text>
+			<view v-else>
+				<view v-for="item in occupations" :key="item.id" class="rec-item" @click="toggleDetail(item.id)">
+					<view class="row-between">
+						<text class="occ-name">{{ item.name }}</text>
+						<text class="muted">{{ item.category }}</text>
+					</view>
+					<text class="muted mt8">{{ item.industry }} · {{ item.description }}</text>
+					<view v-if="expandedId === item.id && details[item.id]" class="detail-box mt8">
+						<text class="muted mt8">所需技能：{{ (details[item.id].requiredSkills || []).join('、') }}</text>
+						<text class="muted mt8">工作场景：{{ (details[item.id].workScenarios || []).join('、') }}</text>
+						<text class="muted mt8">发展路径：{{ (details[item.id].developmentPaths || []).join('、') }}</text>
+						<text class="muted mt8">教育路径：{{ (details[item.id].educationPaths || []).join('、') }}</text>
+					</view>
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { apiGet, getToken, errorMessage, isUnauthorized, goLogin } from '../../utils/api.uts'
+
+	const loggedIn = ref(false)
+	const keyword = ref('')
+	const loadingRec = ref(true)
+	const loadingList = ref(true)
+	const recommendations = ref([])
+	const recEmpty = ref('完成至少一项测评后可查看推荐探索方向')
+	const recDisclaimer = ref('')
+	const occupations = ref([])
+	const expandedId = ref(0)
+	const details = reactive({})
+
+	onLoad(() => {
+		loggedIn.value = getToken().length > 0
+		if (loggedIn.value) loadRecommendations()
+		else {
+			loadingRec.value = false
+			recEmpty.value = '登录后可根据你的测评结果查看推荐探索方向'
+		}
+		loadList()
+	})
+
+	function goLoginTab() {
+		uni.switchTab({ url: '/pages/mine/index' })
+	}
+
+	function matchLabel(level) {
+		if (level === 'exploratory_high') return '探索匹配度较高'
+		if (level === 'exploratory_medium') return '探索匹配度中等'
+		return '可进一步了解'
+	}
+
+	function loadRecommendations() {
+		loadingRec.value = true
+		apiGet('/api/modules/aicareer/recommendations/careers')
+			.then((data) => {
+				loadingRec.value = false
+				recommendations.value = data.items || []
+				recDisclaimer.value = data.disclaimer || ''
+				if (recommendations.value.length === 0) {
+					recEmpty.value = data.disclaimer || recEmpty.value
+				}
+			})
+			.catch((err) => {
+				loadingRec.value = false
+				if (isUnauthorized(err)) goLogin()
+				else recEmpty.value = errorMessage(err, '加载推荐失败')
+			})
+	}
+
+	function loadList() {
+		loadingList.value = true
+		const params = ['pageSize=50']
+		if (keyword.value.trim().length > 0) params.push('keyword=' + encodeURIComponent(keyword.value.trim()))
+		apiGet('/api/modules/aicareer/occupations?' + params.join('&'))
+			.then((data) => {
+				loadingList.value = false
+				occupations.value = data.items || []
+			})
+			.catch((err) => {
+				loadingList.value = false
+				if (isUnauthorized(err)) {
+					occupations.value = []
+					if (loggedIn.value) goLogin()
+				} else {
+					uni.showToast({ title: errorMessage(err, '加载职业库失败'), icon: 'none' })
+				}
+			})
+	}
+
+	function toggleDetail(id) {
+		if (expandedId.value === id) {
+			expandedId.value = 0
+			return
+		}
+		expandedId.value = id
+		if (details[id]) return
+		apiGet('/api/modules/aicareer/occupations/' + id)
+			.then((data) => {
+				details[id] = data
+			})
+			.catch(() => {})
+	}
+</script>
+
+<style>
+	.search-btn {
+		margin-left: 16rpx;
+		padding-top: 22rpx;
+		padding-bottom: 22rpx;
+	}
+
+	.rec-item {
+		flex-direction: column;
+		padding-top: 20rpx;
+		padding-bottom: 20rpx;
+		border-bottom: 1rpx solid #f1f5f9;
+	}
+
+	.occ-name {
+		font-size: 30rpx;
+		font-weight: 600;
+		color: #0f172a;
+	}
+
+	.detail-box {
+		flex-direction: column;
+		background-color: #f8fafc;
+		border-radius: 14rpx;
+		padding: 18rpx;
+	}
+</style>

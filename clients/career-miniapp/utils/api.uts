@@ -1,0 +1,179 @@
+import { getApiBase, setApiBase } from './config.uts'
+
+const TOKEN_KEY = 'aicareer_token'
+
+export function getToken() {
+	const token = uni.getStorageSync(TOKEN_KEY)
+	return typeof token === 'string' ? token : ''
+}
+
+export function setToken(token) {
+	uni.setStorageSync(TOKEN_KEY, token)
+}
+
+export function clearToken() {
+	uni.removeStorageSync(TOKEN_KEY)
+}
+
+export function saveApiBase(base) {
+	setApiBase(base)
+}
+
+export function request(path, method, data) {
+	const m = method || 'GET'
+	return new Promise((resolve, reject) => {
+		const token = getToken()
+		const header = { 'Content-Type': 'application/json' }
+		if (token.length > 0) {
+			header['Authorization'] = 'Bearer ' + token
+		}
+		uni.request({
+			url: getApiBase() + path,
+			method: m,
+			data: data === undefined || data === null ? undefined : data,
+			header: header,
+			success: (res) => {
+				const status = res.statusCode
+				const body = res.data
+				if (status >= 200 && status < 300) {
+					resolve(body)
+					return
+				}
+				if (status === 401) {
+					clearToken()
+				}
+				const message = body && body.message ? body.message : ('请求失败 (' + status + ')')
+				const code = body && body.data && body.data.code ? body.data.code : ''
+				const extra = body && body.data ? body.data : {}
+				reject({ statusCode: status, message: message, code: code, data: extra })
+			},
+			fail: (err) => {
+				const msg = err && err.errMsg ? err.errMsg : '网络异常，请检查网络或后台地址'
+				reject({ statusCode: 0, message: '网络连接失败：' + msg, code: 'NETWORK_ERROR' })
+			}
+		})
+	})
+}
+
+export function apiGet(path) {
+	return request(path, 'GET', null)
+}
+
+export function apiPost(path, data) {
+	return request(path, 'POST', data || {})
+}
+
+export function apiPut(path, data) {
+	return request(path, 'PUT', data || {})
+}
+
+export function apiDelete(path) {
+	return request(path, 'DELETE', null)
+}
+
+export function errorMessage(err, fallback) {
+	if (err && err.message) return err.message
+	return fallback || '操作失败，请稍后重试'
+}
+
+export function isUnauthorized(err) {
+	return err && (err.statusCode === 401 || err.code === 'UNAUTHORIZED')
+}
+
+export function goLogin() {
+	clearToken()
+	uni.switchTab({ url: '/pages/mine/index' })
+}
+
+export function ensureLogin() {
+	return getToken().length > 0
+}
+
+export function wxLogin() {
+	return new Promise((resolve, reject) => {
+		uni.login({
+			provider: 'weixin',
+			success: (res) => {
+				if (!res.code) {
+					reject({ message: '未获取到微信登录凭证，请重试', code: 'WX_LOGIN_FAILED' })
+					return
+				}
+				request('/api/wx/login', 'POST', { code: res.code })
+					.then((data) => {
+						if (data && data.token) {
+							setToken(data.token)
+							resolve(data)
+						} else {
+							reject({ message: '登录返回数据异常', code: 'WX_LOGIN_FAILED' })
+						}
+					})
+					.catch(reject)
+			},
+			fail: (err) => {
+				const msg = err && err.errMsg ? err.errMsg : '当前环境不支持微信登录'
+				reject({ message: '微信登录失败：' + msg + '，可在下方使用开发 Token 调试', code: 'WX_LOGIN_UNSUPPORTED' })
+			}
+		})
+	})
+}
+
+export function ageBandLabel(band) {
+	const map = {
+		child: '小学生（6-12 岁）',
+		junior: '初中生（13-15 岁）',
+		senior: '高中生（16-18 岁）',
+		university: '大学生（18-24 岁）',
+		early_career: '职场人士（25-44 岁）',
+		mature: '成熟职业阶段（45 岁以上）'
+	}
+	return map[band] || '未填写'
+}
+
+export function methodLabel(method) {
+	const map = {
+		questionnaire: '标准化问卷',
+		hybrid: '混合测评（问卷 + AI 访谈）',
+		ai_interview: 'AI 深度访谈',
+		task: '情境任务'
+	}
+	return map[method] || method
+}
+
+export function levelLabel(level) {
+	const map = {
+		high: '较突出',
+		medium: '中等',
+		low: '待探索',
+		insufficient: '证据不足'
+	}
+	return map[level] || level
+}
+
+export function statusLabel(status) {
+	const map = {
+		pending: '排队中',
+		running: '生成中',
+		completed: '已完成',
+		failed: '生成失败',
+		cancelled: '已取消',
+		created: '待开始',
+		in_progress: '进行中',
+		paused: '已暂停',
+		submitted: '已提交',
+		scored: '已计分',
+		active: '进行中'
+	}
+	return map[status] || status
+}
+
+export function formatDate(value) {
+	if (!value) return ''
+	const d = new Date(value)
+	if (isNaN(d.getTime())) return String(value)
+	const y = d.getFullYear()
+	const m = d.getMonth() + 1
+	const day = d.getDate()
+	const hh = d.getHours() < 10 ? '0' + d.getHours() : String(d.getHours())
+	const mm = d.getMinutes() < 10 ? '0' + d.getMinutes() : String(d.getMinutes())
+	return y + '-' + m + '-' + day + ' ' + hh + ':' + mm
+}

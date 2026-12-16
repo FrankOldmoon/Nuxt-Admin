@@ -1,0 +1,292 @@
+<template>
+	<view class="page">
+		<view v-if="loading" class="empty-box">
+			<text class="muted">正在加载分享报告...</text>
+		</view>
+
+		<view v-else-if="error.length > 0" class="card center">
+			<text class="card-title">分享页面不可用</text>
+			<text class="muted mt8">{{ error }}</text>
+			<view class="btn btn-primary mt16" @click="goHome">
+				<text class="btn-text">打开 AI Career</text>
+			</view>
+		</view>
+
+		<template v-else-if="report">
+			<view class="share-hero">
+				<text class="share-brand">AI Career · 生涯探索报告</text>
+				<text class="share-title">{{ report.title }}</text>
+				<text class="share-headline">{{ report.headline }}</text>
+				<text class="share-meta mt8">{{ overview.instrumentName }} · {{ overview.version }} 版 · {{ formatDate(report.generatedAt) }}</text>
+				<view v-if="mbtiType" class="mbti-box mt16">
+					<text class="mbti-label">MBTI 探索倾向</text>
+					<text class="mbti-type">{{ mbtiType.type }}</text>
+				</view>
+			</view>
+
+			<view class="card" v-if="coreFindings.length > 0">
+				<text class="card-title">核心发现</text>
+				<text v-for="(item, idx) in coreFindings" :key="idx" class="text mt8">· {{ item }}</text>
+			</view>
+
+			<view class="card" v-if="dimensionScores.length > 0">
+				<text class="card-title">{{ overview.instrumentSlug === 'mbti' ? '四维倾向分布' : '维度分析' }}</text>
+				<view v-for="score in dimensionScores" :key="score.dimensionCode" class="dim-block">
+					<view class="row-between">
+						<text class="dim-name">{{ score.dimensionName }}</text>
+						<text class="muted">{{ levelLabel(score.displayLevel) }} · {{ Math.round(score.normalizedScore * 100) }}/100</text>
+					</view>
+					<view class="progress-track">
+						<view class="progress-fill" :style="{ width: Math.round(score.normalizedScore * 100) + '%' }"></view>
+					</view>
+					<text v-if="score.interpretation" class="muted mt8">{{ score.interpretation }}</text>
+				</view>
+				<text class="muted mt16">以上为探索性结果，非常模百分位，不构成心理诊断或确定性职业结论。</text>
+			</view>
+
+			<view class="card" v-if="recommended.length > 0">
+				<text class="card-title">推荐探索方向</text>
+				<view v-for="(item, idx) in recommended" :key="idx" class="rec-item">
+					<view class="row-between">
+						<text class="dim-name">{{ item.name }}</text>
+						<text class="badge-text">{{ matchLabel(item.matchLevel) }}</text>
+					</view>
+					<text class="muted mt8">{{ item.category }} · {{ item.industry }}</text>
+					<text class="text mt8">{{ item.description }}</text>
+					<text v-if="item.reasons && item.reasons.length > 0" class="muted mt8">· {{ item.reasons[0] }}</text>
+				</view>
+				<text v-if="recommendedDisclaimer.length > 0" class="muted mt8">{{ recommendedDisclaimer }}</text>
+			</view>
+
+			<view class="card" v-if="aiFindings.length > 0">
+				<text class="card-title">AI 访谈发现（定性证据）</text>
+				<view v-for="item in aiFindings" :key="item.dimension" class="rec-item">
+					<text class="dim-name">{{ item.dimension }}（证据覆盖：{{ coverageLabel(item.evidenceCoverage) }}）</text>
+					<text v-for="(ev, idx) in item.evidence" :key="idx" class="text mt8">· {{ ev.summary }}</text>
+				</view>
+			</view>
+
+			<view class="card" v-if="aiAnalysis">
+				<text class="card-title">AI 综合建议</text>
+				<text v-if="aiAnalysis.careerAdvice" class="text">{{ aiAnalysis.careerAdvice }}</text>
+				<text v-for="(item, idx) in aiAnalysis.coreFindings" :key="idx" class="text mt8">· {{ item }}</text>
+			</view>
+
+			<view class="card" v-if="challenges.length > 0 || suggestions.length > 0">
+				<text class="card-title">下一步建议</text>
+				<text v-for="(item, idx) in challenges" :key="'c' + idx" class="text mt8">挑战：{{ item }}</text>
+				<text v-for="(item, idx) in suggestions" :key="'s' + idx" class="text mt8">建议：{{ item }}</text>
+			</view>
+
+			<view class="card center">
+				<text class="card-title">想知道自己的生涯探索结果？</text>
+				<text class="muted">在 AI Career 完成标准化测评、AI 深度访谈与任务探索，获得属于你的可解释报告。</text>
+				<view class="btn btn-primary mt16 share-action" @click="goHome">
+					<text class="btn-text">我也要测一测</text>
+				</view>
+				<button class="share-btn-share mt16 share-action" open-type="share">转发给好友</button>
+				<view class="btn btn-secondary btn-small mt16" @click="copySummary">
+					<text class="btn-secondary-text">复制摘要</text>
+				</view>
+			</view>
+
+			<text class="footer-note">本分享页已隐藏个人身份与访谈原文；报告版本 v{{ report.reportVersion }} · 算法 {{ metadata.algorithmVersion || '—' }}</text>
+		</template>
+	</view>
+</template>
+
+<script setup>
+	import {
+		apiGet, getToken, levelLabel, formatDate
+	} from '../../utils/api.uts'
+
+	const token = ref('')
+	const loading = ref(true)
+	const error = ref('')
+	const report = ref(null)
+
+	const overview = computed(() => (report.value && report.value.overview ? report.value.overview : {}))
+	const metadata = computed(() => (report.value && report.value.metadata ? report.value.metadata : {}))
+	const mbtiType = computed(() => (report.value && report.value.mbtiType ? report.value.mbtiType : null))
+	const coreFindings = computed(() => (report.value && Array.isArray(report.value.coreFindings) ? report.value.coreFindings : []))
+	const dimensionScores = computed(() => (report.value && Array.isArray(report.value.dimensionScores) ? report.value.dimensionScores : []))
+	const recommended = computed(() => (report.value && Array.isArray(report.value.recommendedDirections) ? report.value.recommendedDirections : []))
+	const recommendedDisclaimer = computed(() => (report.value && report.value.recommendedDirectionsDisclaimer ? report.value.recommendedDirectionsDisclaimer : ''))
+	const aiFindings = computed(() => (report.value && Array.isArray(report.value.aiInterviewFindings) ? report.value.aiInterviewFindings : []))
+	const aiAnalysis = computed(() => (report.value && report.value.aiAnalysis ? report.value.aiAnalysis : null))
+	const challenges = computed(() => (report.value && Array.isArray(report.value.potentialChallenges) ? report.value.potentialChallenges : []))
+	const suggestions = computed(() => (report.value && Array.isArray(report.value.learningSuggestions) ? report.value.learningSuggestions : []))
+
+	onLoad((options) => {
+		token.value = options && options.token ? String(options.token) : ''
+		uni.showShareMenu({ withShareTicket: true, menus: ['shareAppMessage', 'shareTimeline'] })
+		load()
+	})
+
+	onShareAppMessage(() => {
+		const title = report.value && report.value.headline ? String(report.value.headline).slice(0, 60) : 'AI Career 生涯探索报告'
+		return {
+			title: title,
+			path: token.value.length > 0 ? '/pages/reports/share?token=' + token.value : '/pages/index/index'
+		}
+	})
+
+	onShareTimeline(() => {
+		const title = report.value && report.value.headline ? String(report.value.headline).slice(0, 60) : 'AI Career 生涯探索报告'
+		return { title: title, query: token.value.length > 0 ? 'token=' + token.value : '' }
+	})
+
+	function coverageLabel(value) {
+		if (value === 'sufficient') return '充分'
+		if (value === 'partial') return '部分'
+		return '不足'
+	}
+
+	function matchLabel(level) {
+		if (level === 'exploratory_high') return '探索匹配度较高'
+		if (level === 'exploratory_medium') return '探索匹配度中等'
+		return '可进一步了解'
+	}
+
+	function load() {
+		if (token.value.length === 0) {
+			loading.value = false
+			error.value = '缺少分享码'
+			return
+		}
+		loading.value = true
+		error.value = ''
+		apiGet('/api/modules/aicareer/share/reports/' + token.value)
+			.then((data) => {
+				loading.value = false
+				report.value = data
+			})
+			.catch((err) => {
+				loading.value = false
+				error.value = err && err.message ? err.message : '分享报告不存在或已失效'
+			})
+	}
+
+	function goHome() {
+		if (getToken().length > 0) {
+			uni.switchTab({ url: '/pages/index/index' })
+		} else {
+			uni.showToast({ title: '请先在「我的」登录后开始测评', icon: 'none' })
+			uni.switchTab({ url: '/pages/mine/index' })
+		}
+	}
+
+	function copySummary() {
+		const lines = []
+		if (report.value) {
+			lines.push(report.value.title || 'AI Career 生涯探索报告')
+			if (report.value.headline) lines.push(report.value.headline)
+			if (mbtiType.value) lines.push('MBTI 探索倾向：' + mbtiType.value.type)
+			if (coreFindings.value.length > 0) lines.push('核心发现：' + coreFindings.value[0])
+		}
+		uni.setClipboardData({
+			data: lines.join('\n'),
+			success: () => {
+				uni.showToast({ title: '摘要已复制', icon: 'none' })
+			}
+		})
+	}
+</script>
+
+<style>
+	.share-hero {
+		background-color: #1e293b;
+		border-radius: 28rpx;
+		padding: 36rpx;
+		margin-bottom: 24rpx;
+		flex-direction: column;
+	}
+
+	.share-brand {
+		font-size: 24rpx;
+		color: #a5b4fc;
+		font-weight: 600;
+	}
+
+	.share-title {
+		font-size: 38rpx;
+		font-weight: 700;
+		color: #ffffff;
+		margin-top: 12rpx;
+	}
+
+	.share-headline {
+		font-size: 28rpx;
+		color: #e2e8f0;
+		margin-top: 12rpx;
+		line-height: 42rpx;
+	}
+
+	.share-meta {
+		font-size: 24rpx;
+		color: #94a3b8;
+	}
+
+	.mbti-box {
+		background-color: #312e81;
+		border-radius: 18rpx;
+		padding: 20rpx;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.mbti-label {
+		font-size: 26rpx;
+		color: #c7d2fe;
+	}
+
+	.mbti-type {
+		font-size: 44rpx;
+		font-weight: 700;
+		color: #ffffff;
+	}
+
+	.dim-block {
+		flex-direction: column;
+		padding-top: 18rpx;
+		padding-bottom: 18rpx;
+		border-bottom: 1rpx solid #f1f5f9;
+	}
+
+	.dim-name {
+		font-size: 28rpx;
+		font-weight: 600;
+		color: #0f172a;
+	}
+
+	.rec-item {
+		flex-direction: column;
+		padding-top: 18rpx;
+		padding-bottom: 18rpx;
+		border-bottom: 1rpx solid #f1f5f9;
+	}
+
+	.share-action {
+		width: 100%;
+	}
+
+	.share-btn-share {
+		background-color: #ffffff;
+		color: #4f46e5;
+		font-size: 28rpx;
+		font-weight: 600;
+		border-radius: 16rpx;
+		height: 84rpx;
+		line-height: 84rpx;
+		border: 2rpx solid #4f46e5;
+	}
+
+	.footer-note {
+		font-size: 22rpx;
+		color: #94a3b8;
+		text-align: center;
+		margin-top: 8rpx;
+		line-height: 36rpx;
+	}
+</style>

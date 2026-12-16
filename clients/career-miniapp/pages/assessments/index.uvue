@@ -1,0 +1,260 @@
+<template>
+	<view class="page">
+		<view class="tabs row">
+			<view class="tab-btn" :class="tab === 'recommended' ? 'chip-active' : ''" @click="switchTab('recommended')">
+				<text :class="tab === 'recommended' ? 'chip-active-text' : 'chip-text'">推荐</text>
+			</view>
+			<view class="tab-btn" :class="tab === 'all' ? 'chip-active' : ''" @click="switchTab('all')">
+				<text :class="tab === 'all' ? 'chip-active-text' : 'chip-text'">全部</text>
+			</view>
+			<view class="tab-btn" :class="tab === 'favorites' ? 'chip-active' : ''" @click="switchTab('favorites')">
+				<text :class="tab === 'favorites' ? 'chip-active-text' : 'chip-text'">我的收藏</text>
+			</view>
+		</view>
+
+		<view class="search-row">
+			<input class="input flex1" v-model="keyword" placeholder="搜索测评名称或主题" confirm-type="search" @confirm="load" />
+			<view class="btn btn-primary search-btn" @click="load">
+				<text class="btn-text">搜索</text>
+			</view>
+		</view>
+
+		<view class="row-wrap mt16">
+			<view
+				v-for="cat in categories"
+				:key="cat.value"
+				class="chip"
+				:class="category === cat.value ? 'chip-active' : ''"
+				@click="selectCategory(cat.value)"
+			>
+				<text :class="category === cat.value ? 'chip-active-text' : 'chip-text'">{{ cat.label }}</text>
+			</view>
+		</view>
+
+		<view v-if="loading" class="empty-box">
+			<text class="muted">加载中...</text>
+		</view>
+
+		<view v-else-if="error.length > 0" class="card">
+			<text class="muted">{{ error }}</text>
+			<view class="btn btn-primary mt16" @click="load">
+				<text class="btn-text">重试</text>
+			</view>
+		</view>
+
+		<view v-else-if="items.length === 0" class="empty-box">
+			<text class="muted">{{ emptyText }}</text>
+			<view v-if="!loggedIn" class="btn btn-primary mt16" @click="goLoginTab">
+				<text class="btn-text">去登录</text>
+			</view>
+		</view>
+
+		<view v-else>
+			<view v-for="item in items" :key="item.id" class="list-item" @click="openDetail(item.id)">
+				<view class="row-between">
+					<text class="assess-name">{{ item.name }}</text>
+					<view :class="item.isFavorite ? 'badge' : 'favorite-btn'" @click.stop="toggleFavorite(item)">
+						<text :class="item.isFavorite ? 'badge-text' : 'favorite-text'">{{ item.isFavorite ? '已收藏' : '收藏' }}</text>
+					</view>
+				</view>
+				<text class="muted mt8">{{ item.description }}</text>
+				<view class="row-wrap mt8">
+					<text class="tag-text">{{ methodLabel(item.method) }}</text>
+				</view>
+				<view class="row mt8">
+					<text class="meta-text">约 {{ item.estimatedMinutes }} 分钟</text>
+					<text class="meta-text">{{ item.itemCount }} 题</text>
+					<text class="meta-text">{{ item.priceType === 'free' ? '免费' : '会员/付费' }}</text>
+				</view>
+				<text v-if="item.reason" class="reason-text mt8">{{ item.reason }}</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { apiGet, apiPost, apiDelete, getToken, errorMessage, isUnauthorized, goLogin, methodLabel } from '../../utils/api.uts'
+
+	const categories = [
+		{ value: 'all', label: '全部' },
+		{ value: 'interest', label: '兴趣探索' },
+		{ value: 'personality', label: '性格特征' },
+		{ value: 'ability', label: '能力与优势' },
+		{ value: 'values', label: '价值观' },
+		{ value: 'adaptability', label: '适应力' },
+		{ value: 'ai_era', label: 'AI 时代能力' },
+		{ value: 'ai_interview', label: 'AI 深度访谈' }
+	]
+
+	const loggedIn = ref(false)
+	const tab = ref('recommended')
+	const category = ref('all')
+	const keyword = ref('')
+	const loading = ref(false)
+	const error = ref('')
+	const items = ref([])
+	const emptyText = ref('暂无测评')
+
+	onShow(() => {
+		loggedIn.value = getToken().length > 0
+		load()
+	})
+
+	function switchTab(next) {
+		tab.value = next
+		load()
+	}
+
+	function selectCategory(value) {
+		category.value = value
+		load()
+	}
+
+	function applyFilter(list) {
+		let result = list
+		if (category.value !== 'all') {
+			result = result.filter((item) => item.category === category.value)
+		}
+		const kw = keyword.value.trim().toLowerCase()
+		if (kw.length > 0) {
+			result = result.filter((item) => {
+				const haystack = ((item.name || '') + ' ' + (item.description || '') + ' ' + (item.dimensionsSummary || '')).toLowerCase()
+				return haystack.indexOf(kw) >= 0
+			})
+		}
+		return result
+	}
+
+	function load() {
+		loading.value = true
+		error.value = ''
+		if (tab.value === 'favorites' && !loggedIn.value) {
+			items.value = []
+			loading.value = false
+			emptyText.value = '登录后可查看收藏测评'
+			return
+		}
+		let promise
+		if (tab.value === 'recommended' && loggedIn.value) {
+			promise = apiGet('/api/modules/aicareer/recommendations')
+		} else if (tab.value === 'favorites') {
+			promise = apiGet('/api/modules/aicareer/favorites')
+		} else {
+			const params = []
+			if (keyword.value.trim().length > 0) params.push('keyword=' + encodeURIComponent(keyword.value.trim()))
+			if (category.value !== 'all') params.push('category=' + encodeURIComponent(category.value))
+			params.push('pageSize=50')
+			promise = apiGet('/api/modules/aicareer/instruments?' + params.join('&'))
+		}
+		promise.then((data) => {
+			const list = data.items || []
+			items.value = applyFilter(list)
+			emptyText.value = tab.value === 'favorites' ? '还没有收藏测评，点击卡片右上角即可收藏。' : '没有找到符合条件的测评。'
+			loading.value = false
+		}).catch((err) => {
+			loading.value = false
+			if (isUnauthorized(err)) {
+				if (loggedIn.value) {
+					goLogin()
+				} else {
+					items.value = []
+					emptyText.value = '登录后可查看测评列表'
+				}
+			} else {
+				error.value = errorMessage(err, '加载测评失败')
+			}
+		})
+	}
+
+	function goLoginTab() {
+		uni.switchTab({ url: '/pages/mine/index' })
+	}
+
+	function toggleFavorite(item) {
+		if (getToken().length === 0) {
+			uni.showModal({
+				title: '请先登录',
+				content: '登录后可以收藏感兴趣的测评。',
+				confirmText: '去登录',
+				success: (res) => {
+					if (res.confirm) goLoginTab()
+				}
+			})
+			return
+		}
+		const action = item.isFavorite
+			? apiDelete('/api/modules/aicareer/favorites/' + item.id)
+			: apiPost('/api/modules/aicareer/favorites', { instrumentId: item.id })
+		action.then(() => {
+			if (tab.value === 'favorites' && item.isFavorite) {
+				load()
+				return
+			}
+			item.isFavorite = !item.isFavorite
+		}).catch((err) => {
+			if (isUnauthorized(err)) goLogin()
+			else uni.showToast({ title: errorMessage(err, '操作失败'), icon: 'none' })
+		})
+	}
+
+	function openDetail(id) {
+		uni.navigateTo({ url: '/pages/assessments/detail?id=' + id })
+	}
+</script>
+
+<style>
+	.tabs {
+		margin-bottom: 16rpx;
+	}
+
+	.tab-btn {
+		margin-right: 16rpx;
+		padding-left: 28rpx;
+		padding-right: 28rpx;
+		padding-top: 14rpx;
+		padding-bottom: 14rpx;
+		border-radius: 999rpx;
+		background-color: #e2e8f0;
+	}
+
+	.search-row {
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.search-btn {
+		margin-left: 16rpx;
+		padding-top: 22rpx;
+		padding-bottom: 22rpx;
+	}
+
+	.assess-name {
+		font-size: 32rpx;
+		font-weight: 600;
+		color: #0f172a;
+		flex: 1;
+		margin-right: 12rpx;
+	}
+
+	.favorite-btn {
+		border-radius: 999rpx;
+		padding: 6rpx 18rpx;
+		border: 1rpx solid #cbd5e1;
+	}
+
+	.favorite-text {
+		font-size: 22rpx;
+		color: #64748b;
+	}
+
+	.reason-text {
+		font-size: 24rpx;
+		color: #4f46e5;
+	}
+
+	.meta-text {
+		font-size: 22rpx;
+		color: #64748b;
+		margin-right: 20rpx;
+	}
+</style>

@@ -1,0 +1,437 @@
+<template>
+	<view class="page">
+		<view v-if="loading && !report" class="empty-box">
+			<text class="muted">加载报告中...</text>
+		</view>
+
+		<view v-else-if="error.length > 0" class="card">
+			<text class="muted">{{ error }}</text>
+			<view v-if="needLogin" class="btn btn-primary mt16" @click="goLoginTab">
+				<text class="btn-text">去登录</text>
+			</view>
+			<view v-else class="btn btn-primary mt16" @click="load">
+				<text class="btn-text">重试</text>
+			</view>
+		</view>
+
+		<template v-else-if="report">
+			<view v-if="report.status === 'pending' || report.status === 'running'" class="card center">
+				<text class="card-title">{{ statusLabel(report.status) }}</text>
+				<text class="muted mt8">报告正在生成中，页面会自动刷新。</text>
+				<view class="btn btn-secondary mt16" @click="load">
+					<text class="btn-secondary-text">手动刷新</text>
+				</view>
+			</view>
+
+			<view v-else-if="report.status === 'failed'" class="card">
+				<text class="card-title">报告生成失败</text>
+				<text class="muted">{{ report.error || '未知错误' }}</text>
+				<view class="btn btn-primary mt16" @click="regenerate">
+					<text class="btn-text">重新生成</text>
+				</view>
+			</view>
+
+			<template v-else-if="report.status === 'completed'">
+				<view class="report-hero">
+					<text class="report-headline">{{ summaryTitle }}</text>
+					<text class="report-sub">{{ headline }}</text>
+					<text class="muted mt8">{{ overview.mode }} · 版本 {{ overview.version }} · 计分版本 {{ overview.scoringVersion }}</text>
+				</view>
+
+				<view class="card">
+					<text class="card-title">核心发现</text>
+					<text v-for="(finding, idx) in coreFindings" :key="idx" class="text mt8">· {{ finding }}</text>
+					<text class="muted mt16">{{ overview.disclaimer }}</text>
+				</view>
+
+				<view class="card" v-if="dimensionScores.length > 0">
+					<text class="card-title">维度分析</text>
+					<view v-for="score in dimensionScores" :key="score.dimensionCode" class="dim-block">
+						<view class="row-between">
+							<text class="dim-name">{{ score.dimensionName }}</text>
+							<text class="muted">{{ levelLabel(score.displayLevel) }} · {{ Math.round(score.normalizedScore * 100) }}/100</text>
+						</view>
+						<view class="progress-track">
+							<view class="progress-fill" :style="{ width: Math.round(score.normalizedScore * 100) + '%' }"></view>
+						</view>
+						<text v-if="score.interpretation" class="text mt8">{{ score.interpretation }}</text>
+						<text class="muted mt8">{{ score.note }}</text>
+					</view>
+				</view>
+
+				<view class="card" v-if="aiFindings.length > 0">
+					<text class="card-title">AI 访谈发现（定性证据）</text>
+					<view v-for="item in aiFindings" :key="item.dimension" class="evidence-block">
+						<text class="dim-name">{{ item.dimension }}（覆盖：{{ coverageLabel(item.evidenceCoverage) }}）</text>
+						<view v-if="item.evidence && item.evidence.length > 0">
+							<text v-for="(ev, idx) in item.evidence" :key="idx" class="text mt8">· {{ ev.summary }}（{{ ev.confidence }}）</text>
+						</view>
+						<view v-if="item.observations && item.observations.length > 0">
+							<text v-for="(ob, idx) in item.observations" :key="idx" class="muted mt8">观察：{{ typeof ob === 'string' ? ob : JSON.stringify(ob) }}</text>
+						</view>
+					</view>
+					<text class="muted mt8">AI 定性观察与量表分数分别展示，不将观察直接转换为量表分数。</text>
+				</view>
+
+				<view class="card" v-if="taskPerformance.length > 0">
+					<text class="card-title">情境任务表现</text>
+					<view v-for="task in taskPerformance" :key="task.id" class="evidence-block">
+						<text class="dim-name">任务 #{{ task.id }} · {{ task.status }}</text>
+						<text v-if="task.analysis && task.analysis.summary" class="text mt8">{{ task.analysis.summary }}</text>
+						<text v-else-if="task.analysis && task.analysis.error" class="muted mt8">{{ task.analysis.error }}</text>
+					</view>
+				</view>
+
+				<view class="card" v-if="recommended.length > 0">
+					<text class="card-title">推荐探索方向</text>
+					<view v-for="item in recommended" :key="item.id" class="direction-item">
+						<view class="row-between">
+							<text class="dim-name">{{ item.name }}</text>
+							<text class="badge-text">{{ matchLabel(item.matchLevel) }}</text>
+						</view>
+						<text class="muted mt8">{{ item.category }} · {{ item.industry }}</text>
+						<text class="text mt8">{{ item.description }}</text>
+						<view v-if="item.reasons && item.reasons.length > 0">
+							<text v-for="(reason, idx) in item.reasons" :key="idx" class="muted mt8">· {{ reason }}</text>
+						</view>
+					</view>
+					<text class="muted mt8">{{ recommendedDisclaimer }}</text>
+				</view>
+
+				<view class="card" v-if="challenges.length > 0">
+					<text class="card-title">潜在发展挑战</text>
+					<text v-for="(item, idx) in challenges" :key="idx" class="text mt8">· {{ item }}</text>
+				</view>
+
+				<view class="card" v-if="suggestions.length > 0">
+					<text class="card-title">学习与技能建议</text>
+					<text v-for="(item, idx) in suggestions" :key="idx" class="text mt8">· {{ item }}</text>
+				</view>
+
+				<view class="card" v-if="aiAnalysis && aiAnalysis.status === 'completed'">
+					<text class="card-title">AI 综合解释</text>
+					<text v-if="aiAnalysis.headline" class="text">{{ aiAnalysis.headline }}</text>
+					<text v-for="(item, idx) in aiAnalysis.coreFindings" :key="idx" class="text mt8">· {{ item }}</text>
+					<text v-if="aiAnalysis.careerAdvice" class="text mt16">{{ aiAnalysis.careerAdvice }}</text>
+					<text class="muted mt16">模型：{{ aiAnalysis.modelVersion || '—' }} · Prompt {{ aiAnalysis.promptVersion }}</text>
+					<text v-for="(lim, idx) in aiAnalysis.limitations" :key="idx" class="muted mt8">限制：{{ lim }}</text>
+				</view>
+
+				<view class="card" v-if="actionPlanDraft.length > 0">
+					<text class="card-title">个人发展行动计划</text>
+					<view v-for="(item, idx) in actionPlanDraft" :key="idx" class="plan-draft">
+						<text class="dim-name">{{ item.horizon }} · {{ item.title }}</text>
+						<text class="muted mt8">{{ item.completionCriteria }}</text>
+					</view>
+					<view class="btn btn-primary mt16" :class="creatingPlan ? 'btn-disabled' : ''" @click="createPlan">
+						<text class="btn-text">{{ creatingPlan ? '创建中...' : '创建行动计划' }}</text>
+					</view>
+				</view>
+
+				<view class="card">
+					<text class="card-title">分享这份报告</text>
+					<text class="muted">分享页仅展示去标识化的核心发现、维度分析与推荐方向，不包含访谈原文与个人身份信息。</text>
+					<button class="share-btn mt16" open-type="share">分享给微信好友</button>
+					<view class="row mt16">
+						<view class="btn btn-secondary btn-small mr16" @click="previewShare">
+							<text class="btn-secondary-text">预览分享页</text>
+						</view>
+						<view class="btn btn-secondary btn-small" @click="copyShare">
+							<text class="btn-secondary-text">复制分享摘要</text>
+						</view>
+					</view>
+					<text v-if="shareToken.length === 0" class="muted mt8">正在准备分享链接...</text>
+				</view>
+
+				<view class="card">
+					<text class="card-title">报告追溯信息</text>
+					<text class="muted">报告版本：v{{ report.version }} · 算法版本：{{ metadata.algorithmVersion || report.algorithmVersion }}</text>
+					<text class="muted mt8">模型：{{ metadata.modelVersion || report.modelVersion || '未使用 AI 解释' }} · Prompt：{{ metadata.promptVersion || report.promptVersion || '—' }}</text>
+					<text class="muted mt8">生成时间：{{ formatDate(report.generatedAt) }}</text>
+					<view class="row mt16">
+						<view class="btn btn-secondary btn-small mr16" @click="regenerate">
+							<text class="btn-secondary-text">重新生成报告</text>
+						</view>
+						<view class="btn btn-secondary btn-small" @click="goPlans">
+							<text class="btn-secondary-text">我的行动计划</text>
+						</view>
+					</view>
+				</view>
+			</template>
+		</template>
+	</view>
+</template>
+
+<script setup>
+	import {
+		apiGet, apiPost, getToken, errorMessage, isUnauthorized, goLogin,
+		statusLabel, levelLabel, formatDate
+	} from '../../utils/api.uts'
+
+	const reportId = ref('')
+	const report = ref(null)
+	const loading = ref(true)
+	const needLogin = ref(false)
+	const error = ref('')
+	const creatingPlan = ref(false)
+	const shareToken = ref('')
+	let pollTimer = null
+
+	const content = computed(() => (report.value && report.value.content ? report.value.content : {}))
+	const summary = computed(() => (report.value && report.value.summary ? report.value.summary : {}))
+	const overview = computed(() => (content.value.overview ? content.value.overview : {}))
+	const metadata = computed(() => (content.value.metadata ? content.value.metadata : {}))
+	const summaryTitle = computed(() => (summary.value.title ? summary.value.title : '测评报告'))
+	const headline = computed(() => (summary.value.headline ? summary.value.headline : '探索性结果与建议'))
+	const coreFindings = computed(() => (Array.isArray(content.value.coreFindings) ? content.value.coreFindings : []))
+	const dimensionScores = computed(() => (Array.isArray(content.value.dimensionScores) ? content.value.dimensionScores : []))
+	const aiFindings = computed(() => (Array.isArray(content.value.aiInterviewFindings) ? content.value.aiInterviewFindings : []))
+	const taskPerformance = computed(() => (Array.isArray(content.value.taskPerformance) ? content.value.taskPerformance : []))
+	const recommended = computed(() => (Array.isArray(content.value.recommendedDirections) ? content.value.recommendedDirections : []))
+	const recommendedDisclaimer = computed(() => (content.value.recommendedDirectionsDisclaimer ? content.value.recommendedDirectionsDisclaimer : ''))
+	const challenges = computed(() => (Array.isArray(content.value.potentialChallenges) ? content.value.potentialChallenges : []))
+	const suggestions = computed(() => (Array.isArray(content.value.learningSuggestions) ? content.value.learningSuggestions : []))
+	const aiAnalysis = computed(() => (content.value.aiAnalysis ? content.value.aiAnalysis : null))
+	const actionPlanDraft = computed(() => (Array.isArray(content.value.actionPlanDraft) ? content.value.actionPlanDraft : []))
+	const shareTitle = computed(() => {
+		const h = summary.value.headline ? String(summary.value.headline) : ''
+		if (h.length > 0) return h.slice(0, 60)
+		return '我的生涯测评报告 · 来看看我的探索结果'
+	})
+
+	onLoad((options) => {
+		reportId.value = options && options.id ? String(options.id) : ''
+		if (getToken().length === 0) {
+			loading.value = false
+			needLogin.value = true
+			error.value = '请先登录后查看测评报告'
+			return
+		}
+		uni.showShareMenu({ withShareTicket: true, menus: ['shareAppMessage', 'shareTimeline'] })
+		load()
+	})
+
+	function goLoginTab() {
+		uni.switchTab({ url: '/pages/mine/index' })
+	}
+
+	onShareAppMessage(() => {
+		const path = shareToken.value.length > 0
+			? '/pages/reports/share?token=' + shareToken.value
+			: '/pages/index/index'
+		return { title: shareTitle.value, path: path }
+	})
+
+	onShareTimeline(() => {
+		return {
+			title: shareTitle.value,
+			query: shareToken.value.length > 0 ? 'token=' + shareToken.value : ''
+		}
+	})
+
+	onUnload(() => {
+		if (pollTimer) clearInterval(pollTimer)
+	})
+
+	function coverageLabel(value) {
+		if (value === 'sufficient') return '充分'
+		if (value === 'partial') return '部分'
+		return '不足'
+	}
+
+	function matchLabel(level) {
+		if (level === 'exploratory_high') return '探索匹配度较高'
+		if (level === 'exploratory_medium') return '探索匹配度中等'
+		return '可进一步了解'
+	}
+
+	function stopPolling() {
+		if (pollTimer) {
+			clearInterval(pollTimer)
+			pollTimer = null
+		}
+	}
+
+	function load() {
+		if (!reportId.value) {
+			loading.value = false
+			error.value = '缺少报告 ID'
+			return
+		}
+		loading.value = true
+		error.value = ''
+		apiGet('/api/modules/aicareer/reports/' + reportId.value)
+			.then((data) => {
+				loading.value = false
+				report.value = data.report
+				if (data.report && (data.report.status === 'pending' || data.report.status === 'running')) {
+					startPolling()
+				} else {
+					stopPolling()
+				}
+				if (data.report && data.report.status === 'completed') {
+					ensureShareToken(data.report)
+				}
+			})
+			.catch((err) => {
+				loading.value = false
+				if (isUnauthorized(err)) {
+					needLogin.value = true
+					error.value = '登录状态已失效，请重新登录'
+				} else {
+					error.value = errorMessage(err, '加载报告失败')
+				}
+			})
+	}
+
+	function startPolling() {
+		if (pollTimer) return
+		pollTimer = setInterval(() => {
+			apiGet('/api/modules/aicareer/reports/' + reportId.value)
+				.then((data) => {
+					report.value = data.report
+					if (data.report.status !== 'pending' && data.report.status !== 'running') {
+						stopPolling()
+					}
+					if (data.report && data.report.status === 'completed') {
+						ensureShareToken(data.report)
+					}
+				})
+				.catch(() => {})
+		}, 2000)
+	}
+
+	function regenerate() {
+		apiPost('/api/modules/aicareer/reports/' + reportId.value + '/regenerate', {})
+			.then(() => {
+				uni.showToast({ title: '已开始重新生成', icon: 'none' })
+				report.value = Object.assign({}, report.value, { status: 'pending' })
+				startPolling()
+			})
+			.catch((err) => {
+				if (isUnauthorized(err)) goLogin()
+				else uni.showToast({ title: errorMessage(err, '重新生成失败'), icon: 'none' })
+			})
+	}
+
+	function createPlan() {
+		if (creatingPlan.value) return
+		creatingPlan.value = true
+		apiPost('/api/modules/aicareer/plans', { reportId: Number(reportId.value) })
+			.then((data) => {
+				creatingPlan.value = false
+				uni.navigateTo({ url: '/pages/plans/index?id=' + data.plan.id })
+			})
+			.catch((err) => {
+				creatingPlan.value = false
+				if (isUnauthorized(err)) goLogin()
+				else uni.showToast({ title: errorMessage(err, '创建行动计划失败'), icon: 'none' })
+			})
+	}
+
+	function ensureShareToken(currentReport) {
+		if (!currentReport) return
+		if (currentReport.shareToken) {
+			shareToken.value = currentReport.shareToken
+			return
+		}
+		apiPost('/api/modules/aicareer/reports/' + reportId.value + '/share', {})
+			.then((data) => {
+				if (data && data.shareToken) shareToken.value = data.shareToken
+			})
+			.catch(() => {})
+	}
+
+	function previewShare() {
+		if (shareToken.value.length === 0) {
+			uni.showToast({ title: '分享链接准备中，请稍后再试', icon: 'none' })
+			return
+		}
+		uni.navigateTo({ url: '/pages/reports/share?token=' + shareToken.value })
+	}
+
+	function copyShare() {
+		const lines = [shareTitle.value]
+		if (shareToken.value.length > 0) {
+			lines.push('打开小程序查看完整分享页（分享码：' + shareToken.value.slice(0, 8) + '…）')
+		}
+		uni.setClipboardData({
+			data: lines.join('\n'),
+			success: () => {
+				uni.showToast({ title: '分享摘要已复制', icon: 'none' })
+			}
+		})
+	}
+
+	function goPlans() {
+		uni.navigateTo({ url: '/pages/plans/index' })
+	}
+</script>
+
+<style>
+	.report-hero {
+		background-color: #1e293b;
+		border-radius: 28rpx;
+		padding: 36rpx;
+		margin-bottom: 24rpx;
+		flex-direction: column;
+	}
+
+	.report-headline {
+		font-size: 38rpx;
+		font-weight: 700;
+		color: #ffffff;
+	}
+
+	.report-sub {
+		font-size: 28rpx;
+		color: #cbd5f5;
+		margin-top: 12rpx;
+		line-height: 42rpx;
+	}
+
+	.dim-block {
+		flex-direction: column;
+		padding-top: 18rpx;
+		padding-bottom: 18rpx;
+		border-bottom: 1rpx solid #f1f5f9;
+	}
+
+	.dim-name {
+		font-size: 28rpx;
+		font-weight: 600;
+		color: #0f172a;
+	}
+
+	.evidence-block {
+		flex-direction: column;
+		padding-top: 16rpx;
+		padding-bottom: 16rpx;
+		border-bottom: 1rpx solid #f1f5f9;
+	}
+
+	.direction-item {
+		flex-direction: column;
+		padding-top: 18rpx;
+		padding-bottom: 18rpx;
+		border-bottom: 1rpx solid #f1f5f9;
+	}
+
+	.share-btn {
+		background-color: #4f46e5;
+		color: #ffffff;
+		font-size: 28rpx;
+		font-weight: 600;
+		border-radius: 16rpx;
+		height: 84rpx;
+		line-height: 84rpx;
+		border: none;
+	}
+
+	.plan-draft {
+		flex-direction: column;
+		padding-top: 14rpx;
+		padding-bottom: 14rpx;
+		border-bottom: 1rpx solid #f1f5f9;
+	}
+</style>

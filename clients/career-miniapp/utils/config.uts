@@ -1,0 +1,18 @@
+export const DEFAULT_API_BASE = 'https://api.oldmoon.cn/aicareer'
+
+export function getApiBase() {
+	const saved = uni.getStorageSync('aicareer_api_base_v2')
+	if (typeof saved === 'string' && saved.length > 0) {
+		return saved.replace(/\/$/, '')
+	}
+	return DEFAULT_API_BASE
+}
+
+export function setApiBase(base) {
+	const value = typeof base === 'string' ? base.trim().replace(/\/$/, '') : ''
+	if (value.length > 0) {
+		uni.setStorageSync('aicareer_api_base_v2', value)
+	} else {
+		uni.removeStorageSync('aicareer_api_base_v2')
+	}
+}
