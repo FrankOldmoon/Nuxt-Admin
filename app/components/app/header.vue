@@ -17,7 +17,7 @@ const brand = computed(() => {
   const localized = code.startsWith('zh-tw')
     ? (configs['site.titleZhTw'] || configs['site.titleZh'])
     : code.startsWith('zh') ? configs['site.titleZh'] : ''
-  return localized || configs['site.title'] || 'IgClass'
+  return localized || configs['site.title'] || 'admin'
 })
 
 // The credit balance button is opt-in: `site.credits.enabled` = false hides it.

@@ -57,9 +57,9 @@ function richDoc(text: string): Record<string, unknown> {
   return { type: 'doc', content: blocks }
 }
 
-const SITE_TITLE = 'IgClass'
-const SITE_TITLE_ZH = 'IgClass'
-const SITE_TITLE_ZH_TW = 'IgClass'
+const SITE_TITLE = 'admin'
+const SITE_TITLE_ZH = 'admin'
+const SITE_TITLE_ZH_TW = 'admin'
 const SITE_DESCRIPTION = 'Interactive Cambridge IGCSE courses — illustrated lessons, past-paper practice with instant marking and a personal learning record.'
 const SITE_DESCRIPTION_ZH = '剑桥 IGCSE 互动课程：图解讲义、真题练习、即时判分与个人学习记录。'
 const SITE_DESCRIPTION_ZH_TW = '劍橋 IGCSE 互動課程：圖解講義、真題練習、即時判分與個人學習紀錄。'
@@ -84,14 +84,9 @@ const LEGACY_SITE_DESCRIPTIONS_ZH_TW = [
   '瀏覽器裡的 PDF、圖片、影片與日常辦公工具：合併拆分、壓縮轉換、去浮水印、座位表、計分板等，檔案不上傳伺服器。'
 ]
 
-// The header carries the three public entries only: the education catalogue,
-// pricing and the about page. Blog and Dashboard stay behind the modules and
-// the signed-in menu.
-const SITE_NAVIGATION = JSON.stringify([
-  { label: '教育宝', url: '/edu', order: 10 },
-  { label: '价格', url: '/membership', order: 20 },
-  { label: '关于', url: '/about', order: 30 }
-])
+// The base ships no header links: admin adds them in Dashboard → Configs →
+// Navigation. Feeds and module pages use the signed-in menu instead.
+const SITE_NAVIGATION = '[]'
 
 /**
  * Header menus shipped by earlier versions (Blog/Dashboard, membership-only and
@@ -138,7 +133,7 @@ const DEFAULT_CONFIGS = [
   { key: 'seo.googleSiteVerification', value: '', type: 'string', description: 'Google Search Console verification token (the content value of google-site-verification)' },
   { key: 'seo.bingSiteVerification', value: '', type: 'string', description: 'Bing Webmaster Tools verification token (msvalidate.01)' },
   { key: 'seo.baiduSiteVerification', value: '', type: 'string', description: 'Baidu 站点验证码 (baidu-site-verification, e.g. codeva-xxxx)' },
-  { key: 'site.allowRegistration', value: 'true', type: 'boolean', description: 'Allow public registration' },
+  { key: 'site.allowRegistration', value: 'false', type: 'boolean', description: 'Allow public registration' },
   { key: 'blog.enabled', value: 'true', type: 'boolean', description: 'Enable the blog module (registers its tables, API and sidebar menu)' },
   { key: 'mail.from', value: 'no-reply@example.com', type: 'string', description: 'From address for outgoing mail' },
   { key: 'mail.host', value: '', type: 'string', description: 'SMTP host' },

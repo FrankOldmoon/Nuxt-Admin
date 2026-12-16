@@ -57,7 +57,7 @@ export function usePageMeta(options: PageMetaOptions = {}) {
     const localized = isZhTw.value
       ? (configs.value['site.titleZhTw'] || configs.value['site.titleZh'])
       : isZh.value ? configs.value['site.titleZh'] : ''
-    return localized || configs.value['site.title'] || 'IgClass'
+    return localized || configs.value['site.title'] || 'admin'
   })
   const siteDescription = computed(() => {
     const localized = isZhTw.value

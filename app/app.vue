@@ -21,7 +21,7 @@ const title = computed(() => {
   const localized = isZhTw.value
     ? (configs['site.titleZhTw'] || configs['site.titleZh'])
     : isZh.value ? configs['site.titleZh'] : ''
-  return localized || configs['site.title'] || 'IgClass'
+  return localized || configs['site.title'] || 'admin'
 })
 const description = computed(() => {
   const configs = publicConfig.value?.configs ?? {}

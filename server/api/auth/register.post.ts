@@ -24,7 +24,7 @@ export default defineEventHandler(async (event) => {
   // Rate limit: max 5 registrations per IP+email every hour
   await enforceRateLimit(event, { keyPrefix: 'register', max: 5, windowMs: 60 * 60 * 1000, identifier: email })
 
-  const allowRegistration = await getConfigValue<boolean>('site.allowRegistration', true)
+  const allowRegistration = await getConfigValue<boolean>('site.allowRegistration', false)
   if (!allowRegistration) {
     throw createError({ statusCode: 403, statusMessage: 'Forbidden', message: 'Public registration is disabled' })
   }
