@@ -97,7 +97,7 @@
     "permanentlyDeleted": "已永久删除 {count} 个项目。",
     "loading": "加载中...",
     "refresh": "刷新",
-      "refreshed": "已刷新",
+    "refreshed": "已刷新",
     "searchPlaceholder": "搜索...",
     "filters": "筛选",
     "clearFilters": "清除筛选",
@@ -970,6 +970,98 @@
         "updatedAt": "更新时间",
         "deletedAt": "删除时间"
       }
+    }
+  },
+  "aicareer": {
+    "nav": {
+      "home": "首页",
+      "assessments": "测评中心",
+      "tasks": "情境任务",
+      "reports": "成长报告",
+      "plans": "行动计划",
+      "occupations": "职业探索",
+      "login": "登录"
+    },
+    "footer": {
+      "disclaimer": "测评结果仅用于自我探索，不构成心理诊断或职业决定；未建立常模的维度不提供百分位排名。"
+    },
+    "title": {
+      "home": "AI Career · 生涯评测",
+      "assessments": "测评中心",
+      "assessmentDetail": "测评详情",
+      "quiz": "测评作答",
+      "reports": "成长报告",
+      "reportDetail": "测评报告",
+      "plans": "行动计划",
+      "occupations": "职业探索",
+      "profile": "个人生涯档案",
+      "mine": "我的",
+      "share": "测评报告分享",
+      "tasks": "情境任务"
+    },
+    "method": {
+      "questionnaire": "标准化问卷",
+      "task": "情境任务"
+    },
+    "methodShort": {
+      "questionnaire": "问卷",
+      "task": "任务"
+    },
+    "level": {
+      "high": "较突出",
+      "medium": "中等",
+      "low": "待探索",
+      "insufficient": "证据不足"
+    },
+    "status": {
+      "pending": "排队中",
+      "running": "生成中",
+      "completed": "已完成",
+      "failed": "生成失败",
+      "cancelled": "已取消",
+      "created": "待开始",
+      "in_progress": "进行中",
+      "paused": "已暂停",
+      "submitted": "已提交",
+      "scored": "已计分",
+      "active": "进行中",
+      "analyzing": "分析中",
+      "analyzed": "已分析"
+    },
+    "horizon": {
+      "7d": "近期目标 · 7 天",
+      "30d": "短期目标 · 30 天",
+      "90d": "中期目标 · 90 天",
+      "1y": "长期目标 · 1 年"
+    },
+    "itemStatus": {
+      "done": "已完成",
+      "in_progress": "进行中 · 点击完成",
+      "pending": "点击开始"
+    },
+    "match": {
+      "high": "探索匹配度较高",
+      "medium": "探索匹配度中等",
+      "low": "可进一步了解"
+    },
+    "coverage": {
+      "sufficient": "充分",
+      "partial": "部分",
+      "insufficient": "不足"
+    },
+    "ageBand": {
+      "child": "小学生（6-12 岁）",
+      "junior": "初中生（13-15 岁）",
+      "senior": "高中生（16-18 岁）",
+      "university": "大学生（18-24 岁）",
+      "early_career": "职场人士（25-44 岁）",
+      "mature": "成熟职业阶段（45 岁以上）",
+      "unknown": "未填写"
+    },
+    "common": {
+      "login": "登录",
+      "retry": "重试",
+      "loading": "加载中..."
     }
   }
 }

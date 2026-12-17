@@ -389,5 +389,97 @@
     "total": "총 {total}개",
     "range": "{from}-{to}",
     "page": "페이지"
+  },
+  "aicareer": {
+    "nav": {
+      "home": "홈",
+      "assessments": "평가 센터",
+      "tasks": "상황 과제",
+      "reports": "성장 리포트",
+      "plans": "행동 계획",
+      "occupations": "직업 탐색",
+      "login": "로그인"
+    },
+    "footer": {
+      "disclaimer": "결과는 자기 탐색용이며 심리 진단이나 진로 결정을 의미하지 않습니다. 규준이 없는 차원은 백분위 순위를 제공하지 않습니다."
+    },
+    "title": {
+      "home": "AI Career · 진로 평가",
+      "assessments": "평가 센터",
+      "assessmentDetail": "평가 상세",
+      "quiz": "평가 응시",
+      "reports": "성장 리포트",
+      "reportDetail": "평가 리포트",
+      "plans": "행동 계획",
+      "occupations": "직업 탐색",
+      "profile": "진로 프로필",
+      "mine": "마이페이지",
+      "share": "리포트 공유",
+      "tasks": "상황 과제"
+    },
+    "method": {
+      "questionnaire": "표준화 설문",
+      "task": "상황 과제"
+    },
+    "methodShort": {
+      "questionnaire": "설문",
+      "task": "과제"
+    },
+    "level": {
+      "high": "두드러짐",
+      "medium": "보통",
+      "low": "탐색 필요",
+      "insufficient": "근거 부족"
+    },
+    "status": {
+      "pending": "대기 중",
+      "running": "생성 중",
+      "completed": "완료",
+      "failed": "생성 실패",
+      "cancelled": "취소됨",
+      "created": "시작 전",
+      "in_progress": "진행 중",
+      "paused": "일시 정지",
+      "submitted": "제출됨",
+      "scored": "채점됨",
+      "active": "진행 중",
+      "analyzing": "분석 중",
+      "analyzed": "분석됨"
+    },
+    "horizon": {
+      "7d": "단기 목표 · 7일",
+      "30d": "근단기 목표 · 30일",
+      "90d": "중기 목표 · 90일",
+      "1y": "장기 목표 · 1년"
+    },
+    "itemStatus": {
+      "done": "완료",
+      "in_progress": "진행 중 · 클릭하여 완료",
+      "pending": "클릭하여 시작"
+    },
+    "match": {
+      "high": "탐색 적합도 높음",
+      "medium": "탐색 적합도 보통",
+      "low": "추가 탐색"
+    },
+    "coverage": {
+      "sufficient": "충분",
+      "partial": "부분",
+      "insufficient": "부족"
+    },
+    "ageBand": {
+      "child": "초등학생(6-12세)",
+      "junior": "중학생(13-15세)",
+      "senior": "고등학생(16-18세)",
+      "university": "대학생(18-24세)",
+      "early_career": "직장인(25-44세)",
+      "mature": "성숙기(45세 이상)",
+      "unknown": "미입력"
+    },
+    "common": {
+      "login": "로그인",
+      "retry": "다시 시도",
+      "loading": "불러오는 중..."
+    }
   }
 }

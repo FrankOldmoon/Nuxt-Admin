@@ -389,5 +389,97 @@
     "total": "{total} Einträge",
     "range": "{from}-{to}",
     "page": "Seite"
+  },
+  "aicareer": {
+    "nav": {
+      "home": "Start",
+      "assessments": "Assessments",
+      "tasks": "Situationsaufgaben",
+      "reports": "Entwicklungsberichte",
+      "plans": "Aktionspläne",
+      "occupations": "Berufsexplorer",
+      "login": "Anmelden"
+    },
+    "footer": {
+      "disclaimer": "Ergebnisse dienen nur der Selbsterkundung und stellen weder eine psychologische Diagnose noch eine Berufsentscheidung dar; Dimensionen ohne Normen liefern keine Perzentilränge."
+    },
+    "title": {
+      "home": "AI Career · Karriere-Assessment",
+      "assessments": "Assessments",
+      "assessmentDetail": "Assessment-Details",
+      "quiz": "Assessment starten",
+      "reports": "Entwicklungsberichte",
+      "reportDetail": "Assessment-Bericht",
+      "plans": "Aktionspläne",
+      "occupations": "Berufsexplorer",
+      "profile": "Karriereprofil",
+      "mine": "Mein Konto",
+      "share": "Geteilter Bericht",
+      "tasks": "Situationsaufgaben"
+    },
+    "method": {
+      "questionnaire": "Standardisierter Fragebogen",
+      "task": "Situationsaufgabe"
+    },
+    "methodShort": {
+      "questionnaire": "Fragebogen",
+      "task": "Aufgabe"
+    },
+    "level": {
+      "high": "Ausgeprägt",
+      "medium": "Mittel",
+      "low": "Zu erkunden",
+      "insufficient": "Unzureichende Evidenz"
+    },
+    "status": {
+      "pending": "In Warteschlange",
+      "running": "Wird erstellt",
+      "completed": "Abgeschlossen",
+      "failed": "Erstellung fehlgeschlagen",
+      "cancelled": "Abgebrochen",
+      "created": "Nicht begonnen",
+      "in_progress": "Läuft",
+      "paused": "Pausiert",
+      "submitted": "Abgegeben",
+      "scored": "Bewertet",
+      "active": "Aktiv",
+      "analyzing": "Wird analysiert",
+      "analyzed": "Analysiert"
+    },
+    "horizon": {
+      "7d": "Kurzfristig · 7 Tage",
+      "30d": "Nahe Zukunft · 30 Tage",
+      "90d": "Mittelfristig · 90 Tage",
+      "1y": "Langfristig · 1 Jahr"
+    },
+    "itemStatus": {
+      "done": "Abgeschlossen",
+      "in_progress": "Läuft · Klicken zum Abschließen",
+      "pending": "Klicken zum Starten"
+    },
+    "match": {
+      "high": "Hohe explorative Passung",
+      "medium": "Mittlere explorative Passung",
+      "low": "Weiter erkunden"
+    },
+    "coverage": {
+      "sufficient": "Ausreichend",
+      "partial": "Teilweise",
+      "insufficient": "Unzureichend"
+    },
+    "ageBand": {
+      "child": "Grundschule (6-12)",
+      "junior": "Sekundarstufe I (13-15)",
+      "senior": "Oberstufe (16-18)",
+      "university": "Hochschule (18-24)",
+      "early_career": "Berufseinstieg (25-44)",
+      "mature": "Erfahrene Berufsphase (45+)",
+      "unknown": "Nicht angegeben"
+    },
+    "common": {
+      "login": "Anmelden",
+      "retry": "Erneut versuchen",
+      "loading": "Wird geladen..."
+    }
   }
 }

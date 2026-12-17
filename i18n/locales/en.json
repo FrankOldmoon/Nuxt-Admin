@@ -97,7 +97,7 @@
     "permanentlyDeleted": "Permanently deleted {count} item(s).",
     "loading": "Loading...",
     "refresh": "Refresh",
-      "refreshed": "Refreshed",
+    "refreshed": "Refreshed",
     "searchPlaceholder": "Search...",
     "filters": "Filters",
     "clearFilters": "Clear filters",
@@ -970,6 +970,98 @@
         "updatedAt": "Updated At",
         "deletedAt": "Deleted At"
       }
+    }
+  },
+  "aicareer": {
+    "nav": {
+      "home": "Home",
+      "assessments": "Assessments",
+      "tasks": "Situational Tasks",
+      "reports": "Growth Reports",
+      "plans": "Action Plans",
+      "occupations": "Career Explorer",
+      "login": "Sign in"
+    },
+    "footer": {
+      "disclaimer": "Results are for self-exploration only and do not constitute a psychological diagnosis or career decision; dimensions without norms do not provide percentile rankings."
+    },
+    "title": {
+      "home": "AI Career · Career Assessment",
+      "assessments": "Assessments",
+      "assessmentDetail": "Assessment Details",
+      "quiz": "Take Assessment",
+      "reports": "Growth Reports",
+      "reportDetail": "Assessment Report",
+      "plans": "Action Plans",
+      "occupations": "Career Explorer",
+      "profile": "Career Profile",
+      "mine": "My Account",
+      "share": "Shared Report",
+      "tasks": "Situational Tasks"
+    },
+    "method": {
+      "questionnaire": "Standardized questionnaire",
+      "task": "Situational task"
+    },
+    "methodShort": {
+      "questionnaire": "Questionnaire",
+      "task": "Task"
+    },
+    "level": {
+      "high": "Prominent",
+      "medium": "Moderate",
+      "low": "To explore",
+      "insufficient": "Insufficient evidence"
+    },
+    "status": {
+      "pending": "Queued",
+      "running": "Generating",
+      "completed": "Completed",
+      "failed": "Generation failed",
+      "cancelled": "Cancelled",
+      "created": "Not started",
+      "in_progress": "In progress",
+      "paused": "Paused",
+      "submitted": "Submitted",
+      "scored": "Scored",
+      "active": "Active",
+      "analyzing": "Analyzing",
+      "analyzed": "Analyzed"
+    },
+    "horizon": {
+      "7d": "Short-term · 7 days",
+      "30d": "Near-term · 30 days",
+      "90d": "Mid-term · 90 days",
+      "1y": "Long-term · 1 year"
+    },
+    "itemStatus": {
+      "done": "Completed",
+      "in_progress": "In progress · Click to complete",
+      "pending": "Click to start"
+    },
+    "match": {
+      "high": "High exploratory fit",
+      "medium": "Moderate exploratory fit",
+      "low": "Further exploration"
+    },
+    "coverage": {
+      "sufficient": "Sufficient",
+      "partial": "Partial",
+      "insufficient": "Insufficient"
+    },
+    "ageBand": {
+      "child": "Primary school (6-12)",
+      "junior": "Junior high (13-15)",
+      "senior": "Senior high (16-18)",
+      "university": "University (18-24)",
+      "early_career": "Early career (25-44)",
+      "mature": "Mature career (45+)",
+      "unknown": "Not provided"
+    },
+    "common": {
+      "login": "Sign in",
+      "retry": "Retry",
+      "loading": "Loading..."
     }
   }
 }

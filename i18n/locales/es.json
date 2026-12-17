@@ -389,5 +389,97 @@
     "total": "{total} elementos",
     "range": "{from}-{to}",
     "page": "página"
+  },
+  "aicareer": {
+    "nav": {
+      "home": "Inicio",
+      "assessments": "Evaluaciones",
+      "tasks": "Tareas situacionales",
+      "reports": "Informes de crecimiento",
+      "plans": "Planes de acción",
+      "occupations": "Explorador de carreras",
+      "login": "Iniciar sesión"
+    },
+    "footer": {
+      "disclaimer": "Los resultados son solo para autoexploración y no constituyen un diagnóstico psicológico ni una decisión vocacional; las dimensiones sin normas no ofrecen rangos percentiles."
+    },
+    "title": {
+      "home": "AI Career · Evaluación vocacional",
+      "assessments": "Evaluaciones",
+      "assessmentDetail": "Detalles de la evaluación",
+      "quiz": "Realizar evaluación",
+      "reports": "Informes de crecimiento",
+      "reportDetail": "Informe de evaluación",
+      "plans": "Planes de acción",
+      "occupations": "Explorador de carreras",
+      "profile": "Perfil vocacional",
+      "mine": "Mi cuenta",
+      "share": "Informe compartido",
+      "tasks": "Tareas situacionales"
+    },
+    "method": {
+      "questionnaire": "Cuestionario estandarizado",
+      "task": "Tarea situacional"
+    },
+    "methodShort": {
+      "questionnaire": "Cuestionario",
+      "task": "Tarea"
+    },
+    "level": {
+      "high": "Destacado",
+      "medium": "Moderado",
+      "low": "Por explorar",
+      "insufficient": "Evidencia insuficiente"
+    },
+    "status": {
+      "pending": "En cola",
+      "running": "Generando",
+      "completed": "Completado",
+      "failed": "Error de generación",
+      "cancelled": "Cancelado",
+      "created": "Sin iniciar",
+      "in_progress": "En curso",
+      "paused": "Pausado",
+      "submitted": "Enviado",
+      "scored": "Puntuado",
+      "active": "Activo",
+      "analyzing": "Analizando",
+      "analyzed": "Analizado"
+    },
+    "horizon": {
+      "7d": "Meta inmediata · 7 días",
+      "30d": "Corto plazo · 30 días",
+      "90d": "Medio plazo · 90 días",
+      "1y": "Largo plazo · 1 año"
+    },
+    "itemStatus": {
+      "done": "Completado",
+      "in_progress": "En curso · Clic para completar",
+      "pending": "Clic para empezar"
+    },
+    "match": {
+      "high": "Ajuste exploratorio alto",
+      "medium": "Ajuste exploratorio medio",
+      "low": "Explorar más"
+    },
+    "coverage": {
+      "sufficient": "Suficiente",
+      "partial": "Parcial",
+      "insufficient": "Insuficiente"
+    },
+    "ageBand": {
+      "child": "Primaria (6-12 años)",
+      "junior": "Secundaria inicial (13-15 años)",
+      "senior": "Bachillerato (16-18 años)",
+      "university": "Universidad (18-24 años)",
+      "early_career": "Inicio profesional (25-44 años)",
+      "mature": "Carrera consolidada (45+)",
+      "unknown": "Sin completar"
+    },
+    "common": {
+      "login": "Iniciar sesión",
+      "retry": "Reintentar",
+      "loading": "Cargando..."
+    }
   }
 }

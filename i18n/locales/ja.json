@@ -389,5 +389,97 @@
     "total": "全 {total} 件",
     "range": "{from}-{to}",
     "page": "ページ"
+  },
+  "aicareer": {
+    "nav": {
+      "home": "ホーム",
+      "assessments": "アセスメント",
+      "tasks": "シチュエーション課題",
+      "reports": "成長レポート",
+      "plans": "行動計画",
+      "occupations": "職業探索",
+      "login": "ログイン"
+    },
+    "footer": {
+      "disclaimer": "結果は自己探索のためのものであり、心理診断や進路決定を構成するものではありません。常模のない次元はパーセンタイルを提供しません。"
+    },
+    "title": {
+      "home": "AI Career · キャリア評価",
+      "assessments": "アセスメント",
+      "assessmentDetail": "アセスメント詳細",
+      "quiz": "アセスメント受験",
+      "reports": "成長レポート",
+      "reportDetail": "アセスメントレポート",
+      "plans": "行動計画",
+      "occupations": "職業探索",
+      "profile": "キャリアプロフィール",
+      "mine": "マイページ",
+      "share": "レポート共有",
+      "tasks": "シチュエーション課題"
+    },
+    "method": {
+      "questionnaire": "標準化質問票",
+      "task": "シチュエーション課題"
+    },
+    "methodShort": {
+      "questionnaire": "質問票",
+      "task": "課題"
+    },
+    "level": {
+      "high": "やや高い",
+      "medium": "中程度",
+      "low": "探索中",
+      "insufficient": "根拠不足"
+    },
+    "status": {
+      "pending": "待機中",
+      "running": "生成中",
+      "completed": "完了",
+      "failed": "生成失敗",
+      "cancelled": "キャンセル済み",
+      "created": "未開始",
+      "in_progress": "進行中",
+      "paused": "一時停止",
+      "submitted": "提出済み",
+      "scored": "採点済み",
+      "active": "進行中",
+      "analyzing": "分析中",
+      "analyzed": "分析済み"
+    },
+    "horizon": {
+      "7d": "直近の目標 · 7 日",
+      "30d": "短期目標 · 30 日",
+      "90d": "中期目標 · 90 日",
+      "1y": "長期目標 · 1 年"
+    },
+    "itemStatus": {
+      "done": "完了",
+      "in_progress": "進行中 · クリックで完了",
+      "pending": "クリックで開始"
+    },
+    "match": {
+      "high": "探索マッチ度高",
+      "medium": "探索マッチ度中",
+      "low": "さらに探索"
+    },
+    "coverage": {
+      "sufficient": "十分",
+      "partial": "一部",
+      "insufficient": "不足"
+    },
+    "ageBand": {
+      "child": "小学生（6-12 歳）",
+      "junior": "中学生（13-15 歳）",
+      "senior": "高校生（16-18 歳）",
+      "university": "大学生（18-24 歳）",
+      "early_career": "社会人（25-44 歳）",
+      "mature": "成熟期（45 歳以上）",
+      "unknown": "未入力"
+    },
+    "common": {
+      "login": "ログイン",
+      "retry": "再試行",
+      "loading": "読み込み中..."
+    }
   }
 }

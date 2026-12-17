@@ -389,5 +389,97 @@
     "total": "{total} éléments",
     "range": "{from}-{to}",
     "page": "page"
+  },
+  "aicareer": {
+    "nav": {
+      "home": "Accueil",
+      "assessments": "Évaluations",
+      "tasks": "Tâches situationnelles",
+      "reports": "Rapports de développement",
+      "plans": "Plans d'action",
+      "occupations": "Exploration des métiers",
+      "login": "Se connecter"
+    },
+    "footer": {
+      "disclaimer": "Les résultats servent uniquement à l'exploration personnelle et ne constituent ni un diagnostic psychologique ni une décision professionnelle ; les dimensions sans normes ne fournissent pas de rangs percentiles."
+    },
+    "title": {
+      "home": "AI Career · Évaluation de carrière",
+      "assessments": "Évaluations",
+      "assessmentDetail": "Détails de l'évaluation",
+      "quiz": "Passer l'évaluation",
+      "reports": "Rapports de développement",
+      "reportDetail": "Rapport d'évaluation",
+      "plans": "Plans d'action",
+      "occupations": "Exploration des métiers",
+      "profile": "Profil de carrière",
+      "mine": "Mon compte",
+      "share": "Rapport partagé",
+      "tasks": "Tâches situationnelles"
+    },
+    "method": {
+      "questionnaire": "Questionnaire standardisé",
+      "task": "Tâche situationnelle"
+    },
+    "methodShort": {
+      "questionnaire": "Questionnaire",
+      "task": "Tâche"
+    },
+    "level": {
+      "high": "Marqué",
+      "medium": "Modéré",
+      "low": "À explorer",
+      "insufficient": "Preuves insuffisantes"
+    },
+    "status": {
+      "pending": "En file d'attente",
+      "running": "Génération en cours",
+      "completed": "Terminé",
+      "failed": "Échec de génération",
+      "cancelled": "Annulé",
+      "created": "Non commencé",
+      "in_progress": "En cours",
+      "paused": "En pause",
+      "submitted": "Soumis",
+      "scored": "Noté",
+      "active": "Actif",
+      "analyzing": "Analyse en cours",
+      "analyzed": "Analysé"
+    },
+    "horizon": {
+      "7d": "Objectif immédiat · 7 jours",
+      "30d": "Court terme · 30 jours",
+      "90d": "Moyen terme · 90 jours",
+      "1y": "Long terme · 1 an"
+    },
+    "itemStatus": {
+      "done": "Terminé",
+      "in_progress": "En cours · Cliquer pour terminer",
+      "pending": "Cliquer pour commencer"
+    },
+    "match": {
+      "high": "Correspondance exploratoire élevée",
+      "medium": "Correspondance exploratoire moyenne",
+      "low": "À explorer davantage"
+    },
+    "coverage": {
+      "sufficient": "Suffisante",
+      "partial": "Partielle",
+      "insufficient": "Insuffisante"
+    },
+    "ageBand": {
+      "child": "Primaire (6-12 ans)",
+      "junior": "Collège (13-15 ans)",
+      "senior": "Lycée (16-18 ans)",
+      "university": "Université (18-24 ans)",
+      "early_career": "Début de carrière (25-44 ans)",
+      "mature": "Carrière confirmée (45 ans et +)",
+      "unknown": "Non renseigné"
+    },
+    "common": {
+      "login": "Se connecter",
+      "retry": "Réessayer",
+      "loading": "Chargement..."
+    }
   }
 }
