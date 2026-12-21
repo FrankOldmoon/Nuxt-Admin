@@ -13,10 +13,37 @@
 // Loose option type to stay compatible with both ofetch and Nuxt's typed $fetch.
 type RequestOptions = Record<string, unknown>
 
+const NON_DEFAULT_LOCALES = ['zh-CN', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'de', 'ar']
+
+/** Current UI locale from Nuxt i18n (used to localize module data APIs). */
+function currentUiLocale(): string | undefined {
+  try {
+    const nuxt = useNuxtApp()
+    const i18n = (nuxt as unknown as { $i18n?: { locale?: string | { value?: string } } }).$i18n
+    const value = typeof i18n?.locale === 'string' ? i18n.locale : i18n?.locale?.value
+    if (typeof value === 'string' && value) return value
+  } catch {
+    // Fall back to the URL locale prefix on the client.
+  }
+  if (import.meta.client && typeof window !== 'undefined') {
+    const firstSegment = window.location.pathname.split('/')[1] ?? ''
+    return NON_DEFAULT_LOCALES.includes(firstSegment) ? firstSegment : 'en'
+  }
+  return undefined
+}
+
 export function cRequest<T = unknown>(url: string, options?: RequestOptions): Promise<T> {
   const $fetch = useRequestFetch()
+  let finalOptions = options
+  if (url.startsWith('/api/modules/aicareer')) {
+    const locale = currentUiLocale()
+    if (locale) {
+      const query = { ...((options?.query as Record<string, unknown> | undefined) ?? {}), locale }
+      finalOptions = { ...options, query }
+    }
+  }
   // Nuxt's typed $fetch infers Nitro route shapes; bypass for generic API calls.
-  return ($fetch as unknown as (u: string, o?: RequestOptions) => Promise<T>)(url, options)
+  return ($fetch as unknown as (u: string, o?: RequestOptions) => Promise<T>)(url, finalOptions)
 }
 
 // --- Convenience verbs ---
