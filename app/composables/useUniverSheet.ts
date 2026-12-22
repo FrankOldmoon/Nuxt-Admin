@@ -50,18 +50,20 @@ export function useUniverSheet(
     })
   }
 
-  // Univer CDN resources
+  // Univer CDN resources (pinned to a version that still ships UMD bundles;
+  // unpkg's unversioned `latest` no longer contains `lib/umd/index.js`).
+  const UNIVER_VERSION = '0.25.1'
   const UNIVER_CDN = {
-    css: 'https://unpkg.com/@univerjs/preset-sheets-core/lib/index.css',
+    css: `https://unpkg.com/@univerjs/preset-sheets-core@${UNIVER_VERSION}/lib/index.css`,
     scripts: [
       'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
       'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',
       'https://unpkg.com/rxjs/dist/bundles/rxjs.umd.min.js',
       'https://unpkg.com/echarts@5.6.0/dist/echarts.min.js',
-      'https://unpkg.com/@univerjs/presets/lib/umd/index.js',
-      'https://unpkg.com/@univerjs/preset-sheets-core/lib/umd/index.js',
+      `https://unpkg.com/@univerjs/presets@${UNIVER_VERSION}/lib/umd/index.js`,
+      `https://unpkg.com/@univerjs/preset-sheets-core@${UNIVER_VERSION}/lib/umd/index.js`,
     ],
-    locale: 'https://unpkg.com/@univerjs/preset-sheets-core/lib/umd/locales/zh-CN.js',
+    locale: `https://unpkg.com/@univerjs/preset-sheets-core@${UNIVER_VERSION}/lib/umd/locales/zh-CN.js`,
   }
 
   // ========== Destroy Univer instance ==========

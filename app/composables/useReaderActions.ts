@@ -41,6 +41,8 @@ export interface ReaderAction {
   size?: string
   /** Load the document's chapter → question-code map before opening. */
   requiresChapters?: boolean
+  /** Only rendered for admin users. */
+  adminOnly?: boolean
   /** Rendered inside the host modal body, receiving `ReaderContext`. */
   component: Component
 }

@@ -20,6 +20,7 @@
       sandbox="allow-scripts"
       class="w-full"
       :style="{ height: isFullscreen ? '100vh' : iframeHeight + 'px', border: 0 }"
+      @load="onIframeLoad"
     />
   </div>
 </template>
@@ -31,7 +32,7 @@ const props = defineProps({
   node: Object,
 })
 
-const { contentBox, iframeHeight, isFullscreen, iframeContent, toggleFullscreen } = useHtmlRender(props)
+const { contentBox, iframeHeight, isFullscreen, iframeContent, toggleFullscreen, onIframeLoad } = useHtmlRender(props)
 </script>
 
 <style scoped>

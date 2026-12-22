@@ -78,6 +78,17 @@ export function useUeditorIndex(props: any, json: any) {
     // After the editor is created, move cinserts to the front of the toolbar and show it
     const onCreated = () => {
         nextTick(() => {
+            // Load the current v-model content into the editor explicitly: when
+            // the model is set asynchronously (e.g. a modal fetching a section),
+            // the editor's initial `document.content` can be stale/empty.
+            const initial = json.value
+            if (initial && typeof initial === 'object' && typeof editorRef.value?.setContent === 'function') {
+                try {
+                    editorRef.value.setContent(initial)
+                } catch {
+                    // Ignore — the editor keeps whatever content it already has.
+                }
+            }
             setTimeout(() => {
                 injectCinserts()
                 setupRibbonObserver()

@@ -21,11 +21,13 @@ export interface ReaderQuestionProgress {
   total?: number
 }
 
+export type ReaderProgressFetcher = (url: string, options?: Record<string, unknown>) => Promise<any>
+
 export interface ReaderProgressProvider {
   /** Stable id (registration is idempotent per key). */
   key: string
   /** Resolve the signed-in reader's progress for these question codes. */
-  resolve(codes: string[]): Promise<Record<string, ReaderQuestionProgress>>
+  resolve(codes: string[], fetcher?: ReaderProgressFetcher): Promise<Record<string, ReaderQuestionProgress>>
 }
 
 const providers = new Map<string, ReaderProgressProvider>()
@@ -73,7 +75,7 @@ export function useReaderProgress() {
   // Guards against a slow response overwriting a newer one.
   let seq = 0
 
-  async function refresh(codes: string[]) {
+  async function refresh(codes: string[], fetcher?: ReaderProgressFetcher) {
     const list = [...new Set((codes ?? []).filter(Boolean))]
     if (!providers.size || !list.length) {
       progress.value = {}
@@ -84,7 +86,7 @@ export function useReaderProgress() {
     try {
       const merged: Record<string, ReaderQuestionProgress> = {}
       for (const provider of providers.values()) {
-        const resolved = await provider.resolve(list).catch(() => ({}))
+        const resolved = await provider.resolve(list, fetcher).catch(() => ({}))
         Object.assign(merged, resolved ?? {})
       }
       if (mine === seq) progress.value = merged

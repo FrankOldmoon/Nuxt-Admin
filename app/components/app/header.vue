@@ -6,6 +6,7 @@ const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const { isLoggedIn } = useAuth()
 const { unreadNotifications } = useWebSocket()
+const headerActions = useHeaderActions()
 
 // Header navigation links from site.navigation config
 const { data: publicConfig } = usePublicConfig()
@@ -102,6 +103,7 @@ const menuItems = computed<NavigationMenuItem[]>(() => {
 
 const authModalOpen = ref(false)
 const authModalMode = ref<AuthMode>('login')
+const notificationsModalOpen = ref(false)
 
 function openAuth(mode: AuthMode = 'login') {
   authModalMode.value = mode
@@ -129,13 +131,18 @@ function openAuth(mode: AuthMode = 'login') {
       <UColorModeButton />
 
       <template v-if="isLoggedIn">
+        <component
+          :is="action.component"
+          v-for="action in headerActions"
+          :key="action.key"
+        />
         <UButton
-          :to="localePath('/notifications')"
           icon="i-lucide-bell"
           color="neutral"
           variant="ghost"
           class="relative"
           :aria-label="t('nav.notifications')"
+          @click="notificationsModalOpen = true"
         >
           <template v-if="unreadNotifications > 0">
             <UBadge
@@ -210,4 +217,6 @@ function openAuth(mode: AuthMode = 'login') {
     v-model:open="authModalOpen"
     v-model:mode="authModalMode"
   />
+
+  <AppNotificationsModal v-model:open="notificationsModalOpen" />
 </template>

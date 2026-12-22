@@ -13,7 +13,9 @@ export default Node.create({
     return {
       content: '',
       type: 'vue',
+      title: { default: null, renderHTML: () => null },
       height: { default: null, renderHTML: () => null },
+      expandLevel: { default: null, renderHTML: () => null },
     }
   },
 

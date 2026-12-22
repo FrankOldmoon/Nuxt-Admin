@@ -66,7 +66,8 @@ async function loadVersion() {
   try {
     const res = await cGet<{ item: Record<string, unknown> }>(`/api/dashboard/data/${props.table}/${props.id}`)
     const list = Array.isArray(res?.item?.versions) ? (res.item.versions as RowVersion[]) : []
-    versions.value = list
+    // Keep only the most recent 50 historical snapshots.
+    versions.value = list.slice(0, 50)
     selectedIdx.value = 0
   } catch (e) {
     toast.add({ title: (e as any)?.data?.message || t('versions.loadFailed'), color: 'error' })
@@ -105,10 +106,10 @@ async function restore() {
     :size="variant === 'button' ? 'md' : 'xs'"
     :label="variant === 'button' ? (label || t('versions.button')) : undefined"
     :title="t('versions.button')"
-    :class="buttonClass"
+    :class="[buttonClass, variant === 'button' ? 'justify-center' : '']"
     @click="openModal"
   />
-  <UModal v-model:open="open" :title="t('versions.title')" class="max-w-4xl">
+  <UModal v-model:open="open" :title="t('versions.title')" :ui="{ content: 'max-w-4xl' }" scrollable>
     <template #body>
       <p
         v-if="loading"

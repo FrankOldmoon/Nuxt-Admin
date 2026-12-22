@@ -37,8 +37,8 @@
             <span class="flex-1 min-w-0 text-sm truncate">{{ getLabel(item) }}</span>
           </slot>
 
-          <!-- Action buttons -->
-          <div class="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+          <!-- Action buttons (take space / show only on hover) -->
+          <div class="hidden group-hover:flex items-center gap-0.5 shrink-0">
             <slot name="actions" :item="item" :index="originalIndex(index)" :item-key="item._key" :depth="getDepth(item)">
               <UButton
                 v-if="getDepth(item) < maxDepth"

@@ -2,7 +2,8 @@
 /**
  * Shared user info + dropdown menu (avatar button → profile / notifications /
  * admin dashboard / logout). Used in the home page header and the
- * dashboard sidebar so both stay in sync.
+ * dashboard sidebar so both stay in sync. Profile and notifications open as
+ * modals instead of navigating away.
  */
 withDefaults(defineProps<{
   /** Dropdown alignment / anchor */
@@ -21,6 +22,9 @@ withDefaults(defineProps<{
 const { t } = useI18n()
 const { user, isLoggedIn, isAdmin, logout } = useAuth()
 
+const profileOpen = ref(false)
+const notificationsOpen = ref(false)
+
 const displayName = computed(() => user.value?.name || user.value?.username || '')
 const avatarSrc = computed(() =>
   user.value?.avatarPath ? `/api/files/serve/${user.value.avatarPath}` : undefined
@@ -28,8 +32,8 @@ const avatarSrc = computed(() =>
 
 const items = computed(() => [
   [
-    { label: t('nav.profile'), to: '/profile', icon: 'i-lucide-user-circle' },
-    { label: t('nav.notifications'), to: '/notifications', icon: 'i-lucide-bell' },
+    { label: t('nav.profile'), icon: 'i-lucide-user-circle', onSelect: () => { profileOpen.value = true } },
+    { label: t('nav.notifications'), icon: 'i-lucide-bell', onSelect: () => { notificationsOpen.value = true } },
     ...(isAdmin.value
       ? [{ label: 'Admin Dashboard', to: '/dashboard', icon: 'i-lucide-layout-dashboard' }]
       : [])
@@ -59,4 +63,7 @@ const items = computed(() => [
       :aria-label="displayName"
     />
   </UDropdownMenu>
+
+  <AppProfileModal v-if="isLoggedIn" v-model:open="profileOpen" />
+  <AppNotificationsModal v-if="isLoggedIn" v-model:open="notificationsOpen" />
 </template>
