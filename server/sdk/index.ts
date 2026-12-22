@@ -58,7 +58,7 @@ export {
 } from '../utils/auth'
 export type { AuthContext, OrganizationContext } from '../core/authContext'
 export { hashPassword, verifyPassword } from '../utils/password'
-export { getWxUserByToken } from '../utils/wx'
+export { getWxUserByToken, wxApiPost } from '../utils/wx'
 export { SESSION_COOKIE_NAME, readSessionToken } from '../utils/session'
 export {
   findRoleByName,
