@@ -140,6 +140,11 @@ description: 编写或重写 IGCSE 0580 Mathematics（doc 44）课程章节教�
 ## 一屏原则与教师讲解 meta
 
 - **一屏原则（强制）**：每个 H2 或 H3 标题下方内容高度尽量控制在一屏内（1440×900 阅读区约 800px）；长内容拆成多个 H3；**每个 `htmlBlock`、`igcseQuestion` 前必须有独立 H3**，综合练习每道题前也放 H3（如 `### Practice 1 · Paper 2 · June 2024`）。
+- **禁止横向滚动（强制）**：不要在一行里用 `\qquad` / `\quad` / 逗号串联多个公式；多个公式或独立结论必须拆成多个 `mathBlock`（每行一个短公式），长数列按每行 3–4 项换行；每个 `mathBlock` 在 390px 移动端宽度下也不应横向溢出；避免超长行内公式。表格/HTML 卡片/网格需响应式（`max-width:100%`、`minmax(0,1fr)`、可换行），表格单元格保持简短，不能依赖 `overflow-x:auto` 才能阅读；代码块短行优先，必要时允许 `white-space: pre-wrap`。验收时在 1440、1024、390 宽度检查 `.doc-article` 与 `.katex-display` 的 `scrollWidth <= clientWidth`。
+- **禁止连续标题 / 空标题页（强制）**：任意两个标题节点之间必须有至少一个内容块，不能出现 H2 紧接 H3 的“裸标题”，例如 `🎯 Learning objectives` 紧接 `Learning goals and study path`、`📜 Syllabus requirements` 紧接 `Official syllabus outcomes`、`📖 Key terms` 紧接 `Term list`、`🎬 Video overview` 紧接 `Overview video`。教师 Play 模式下每个标题独立成页，连续标题会让前一页只有标题没有内容。规则：
+  - 若 H3 只是重复 H2 的标签（如上述情况），**直接删除该 H3**，让 `htmlBlock`/`table`/视频等内容紧跟 H2；
+  - 若知识点 H2 下确实需要 H3 拆小节，先在 H2 下写 1–2 句有意义的引导段落，再放第一个 H3（H2 页有内容，后续 H3 各自成页）；
+  - 每写完一节用脚本检查：任意 `heading` 的下一个顶层节点不能仍是 `heading`；每个标题到下一个同级/更高级标题之间至少有一个内容块（paragraph / list / table / mathBlock / htmlBlock / igcseQuestion / video / mindmap 等）。
 - **教师讲解（TOC Play）**：讲解语言随整节统一（0580 全部英文，单一音色）；讲解稿是教师式解释，不逐字朗读网页/表格/题目选项/按钮/原始 LaTeX；公式按英文口语读出。
 - **公共设置（所有 section 共用）**：`configs` 表 key `doc.play.narration`（JSON：`language`、`voiceEn`、`voiceZh`、`rate`、`pitch`、`volume`、`style`、`autoScroll`、`showCursor`），由 `GET /api/doc-play/settings` 返回。
 - **Section 个性化（随 section 入库）**：`doc_sections.meta.narration`（JSONB）字段可选：`language`、`voice`、`rate`、`pitch`、`volume`、`style`、`intro`、`outro`、`keyPoints[]`、`headings{标题文本: 自定义讲解稿}`、`autoScroll`、`showCursor`。每个 subtopic 写 `content` 时同步写 `meta`；topic 导览页 `meta` 可为 `{}`。
@@ -348,6 +353,8 @@ description: 编写或重写 IGCSE 0580 Mathematics（doc 44）课程章节教�
 - [ ] `htmlBlock` 内公式均用构建期 KaTeX 预渲染 HTML + 内联 KaTeX CSS/字体（DOM 存在 `.katex`，字体 `loaded`，无纯文本 `√`、`<sup>`、`a/b`、`.gx-frac` 残留）；代码用 highlight.js（`.hljs-*`）
 - [ ] `htmlBlock` 中没有传统选择题/填空题；每题至少 1 个非传统互动（点击 Venn / 方格 / 配对 / 排序 / 令牌点选 / 数轴 / 计算器 / 步进器），点击/输入有反馈且无 JS 错误
 - [ ] 每个 H2/H3 标题下内容尽量一屏内；每个 `htmlBlock` / `igcseQuestion` 前均有独立 H3
+- [ ] 无连续标题/空标题页：任意 heading 的下一个顶层节点不是 heading；每个标题到下一个同级/更高级标题间至少有一个内容块；Play 模式下每个标题页都有内容（不是只有标题）
+- [ ] 无需要左右滚动的内容：多个公式拆成独立 `mathBlock` 行；在 1440/1024/390 宽度下 `.doc-article` 与 `.katex-display` 无横向溢出（`scrollWidth <= clientWidth`）
 - [ ] 公共设置 `configs.doc.play.narration` 存在；subtopic `doc_sections.meta.narration` 已入库且 Play 生效；topic 导览页 meta 可为 `{}`
 - [ ] `.gx-predict` + 紧随 `<details>`，P2 自动增强生效
 - [ ] 最后 H2 `📝 Summary and exam practice`：mindmap + explore + summary HTML + `✍️ Exam-style practice` 综合历年真题 **5～8 道**
