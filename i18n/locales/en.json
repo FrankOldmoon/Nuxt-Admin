@@ -1015,7 +1015,9 @@
       "profile": "Career Profile",
       "mine": "My Account",
       "share": "Shared Report",
-      "tasks": "Situational Tasks"
+      "tasks": "Situational Tasks",
+      "directory": "Industry & Education Directory",
+      "roadmap": "Personalised Roadmap"
     },
     "interview": {
       "title": "AI Career Deep Interview",
@@ -1530,6 +1532,14 @@
         "careerProfile": {
           "title": "Career Capability Profile",
           "desc": "Integrate cross-assessment, task and interview evidence by career direction."
+        },
+        "directory": {
+          "title": "Industry & Education Directory",
+          "desc": "Explore industry trends, employer types, universities and majors linked to career directions."
+        },
+        "roadmap": {
+          "title": "Personalised Improvement Roadmap",
+          "desc": "Generate a staged learning, practice and study/career roadmap from your capability profile and target direction."
         }
       },
       "popular": {
@@ -2021,7 +2031,10 @@
       "educationPaths": "Education paths: {items}",
       "libraryTitle": "Occupation library",
       "emptyList": "No occupations match your criteria.",
-      "loadMore": "Load more ({shown} / {total} shown)"
+      "loadMore": "Load more ({shown} / {total} shown)",
+      "directoryLink": "Industry directory",
+      "majorsLink": "University & major directory",
+      "roadmapLink": "Generate roadmap"
     },
     "profile": {
       "loadFailed": "Failed to load profile",
@@ -2380,7 +2393,105 @@
           "name": "Career Adaptability & Continuous Learning",
           "description": "Set learning goals, reflect and adjust, and continuously update capabilities as tools and tasks change."
         }
-      }
+      },
+      "roadmapLink": "Generate personalised roadmap"
+    },
+    "directory": {
+      "title": "Industry & Education Directory",
+      "metaDescription": "Industry trends and career maps, a university directory and a major directory connecting career directions, capabilities and study paths.",
+      "backHome": "Back to Home",
+      "occupationsLink": "Occupation library",
+      "roadmapLink": "Generate roadmap",
+      "heroKicker": "Industry & Education Directory",
+      "heroTitle": "Industry, University & Major Directory",
+      "heroSubtitle": "See what is changing in industries, which universities and majors lead to those directions, and connect career exploration with study choices.",
+      "tabsAria": "Directory categories",
+      "tabs": {
+        "industries": "Industries",
+        "universities": "Universities",
+        "majors": "Majors"
+      },
+      "searchPlaceholder": {
+        "industries": "Search industries, trends or key skills",
+        "universities": "Search university, city or intro",
+        "majors": "Search major or career direction"
+      },
+      "searchAria": "Search directory",
+      "search": "Search",
+      "provinceLabel": "Province filter",
+      "allProvinces": "All provinces",
+      "typeLabel": "University type filter",
+      "allTypes": "All types",
+      "categoryLabel": "Subject category filter",
+      "allCategories": "All categories",
+      "reset": "Reset filters",
+      "total": "{count} results",
+      "loadFailed": "Failed to load directory",
+      "empty": "No matching entries. Try adjusting your search or filters.",
+      "occupationCount": "{count} related occupations",
+      "majorsLabel": "Related majors",
+      "universityCount": "{count} universities",
+      "careerDirectionsLabel": "Career directions",
+      "industryOutlook": "Outlook",
+      "trendsTitle": "Industry trends",
+      "companiesLabel": "Typical employers",
+      "barriersLabel": "Entry barriers",
+      "keySkillsLabel": "Key skills",
+      "occupationsTitle": "Related occupations",
+      "relatedMajorsTitle": "Related majors",
+      "majorsTitle": "Related majors",
+      "subjectRequirementsLabel": "Subject requirements",
+      "coreCoursesTitle": "Core courses",
+      "careerDirectionsTitle": "Career directions",
+      "relatedOccupationsLabel": "Related occupations",
+      "offerUniversitiesTitle": "Universities offering this major (sample)"
+    },
+    "roadmap": {
+      "title": "Personalised Improvement Roadmap",
+      "metaDescription": "Generate a staged learning, practice and study/career roadmap from your career capability profile, gaps and occupation information.",
+      "backToProfile": "Back to capability profile",
+      "directoryLink": "Industry & university directory",
+      "occupationsLink": "Occupation library",
+      "heroKicker": "Personalised roadmap",
+      "heroTitle": "Your Personalised Improvement Roadmap",
+      "heroSubtitle": "Combine your capability evidence, target occupation, recommended courses and certificates, and related majors and universities into a staged roadmap that can be turned into an action plan.",
+      "loginTitle": "Log in to generate your roadmap",
+      "loginDesc": "After completing an assessment or capability profile, a concrete staged roadmap with learning resources and next actions will be generated here.",
+      "goLogin": "Log in",
+      "loading": "Generating your roadmap...",
+      "loadFailed": "Failed to load roadmap",
+      "chooseDirection": "Switch target direction",
+      "directionLabel": "Current target direction",
+      "fitLabel": "Evidence fit",
+      "coverageLabel": "Evidence coverage",
+      "gapsTitle": "Capabilities to strengthen",
+      "createPlan": "Create action plan",
+      "creatingPlan": "Creating...",
+      "createPlanTitle": "Create action plan from roadmap",
+      "createPlanConfirm": "This will create a 7-day / 30-day / 90-day / 1-year action plan for \"{direction}\". Continue?",
+      "createPlanAction": "Create action plan",
+      "planTitle": "\"{direction}\" personalised improvement plan",
+      "createPlanFailed": "Failed to create action plan",
+      "viewProfile": "View capability profile",
+      "noDirectionTitle": "No direction available for a roadmap yet",
+      "noDirectionDesc": "Complete an ability, interest or AI-era career literacy assessment first; the system will recommend directions and generate a roadmap.",
+      "goAssessments": "Browse assessments",
+      "stagesTitle": "Staged improvement roadmap",
+      "stagesSubtitle": "Each stage includes a goal, concrete actions, completion criteria and resources so you can progress step by step.",
+      "horizons": {
+        "7d": "Week 1 · Orientation",
+        "30d": "Within 30 days · Add evidence",
+        "90d": "Within 90 days · Learn and prove",
+        "1y": "Within 1 year · Integrate and decide"
+      },
+      "completionCriteria": "Completion criteria",
+      "majorsTitle": "Related majors",
+      "subjectRequirements": "Subject requirements",
+      "universitiesTitle": "Universities to explore",
+      "nextAssessmentsTitle": "Recommended assessments",
+      "minutes": "About {minutes} min",
+      "limitationsTitle": "Data sources & limitations",
+      "generatedAt": "Generated at: {date}"
     }
   }
 }

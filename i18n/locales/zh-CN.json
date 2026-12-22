@@ -1015,7 +1015,9 @@
       "profile": "个人生涯档案",
       "mine": "我的",
       "share": "测评报告分享",
-      "tasks": "情境任务"
+      "tasks": "情境任务",
+      "directory": "行业与升学资料库",
+      "roadmap": "个性化提升路线图"
     },
     "interview": {
       "title": "AI 生涯深度访谈",
@@ -1530,6 +1532,14 @@
         "careerProfile": {
           "title": "职业能力画像",
           "desc": "按职业方向整合跨测评、任务与访谈证据，持续完善能力画像。"
+        },
+        "directory": {
+          "title": "行业与升学资料库",
+          "desc": "查看行业趋势、代表雇主、院校与专业目录，并关联职业方向。"
+        },
+        "roadmap": {
+          "title": "个性化提升方案",
+          "desc": "根据能力画像与目标方向，生成分阶段学习、实践与升学/求职路线图。"
         }
       },
       "popular": {
@@ -2021,7 +2031,10 @@
       "educationPaths": "教育路径：{items}",
       "libraryTitle": "职业库",
       "emptyList": "没有找到符合条件的职业。",
-      "loadMore": "加载更多（已显示 {shown} / {total}）"
+      "loadMore": "加载更多（已显示 {shown} / {total}）",
+      "directoryLink": "查看行业资料库",
+      "majorsLink": "查看院校专业库",
+      "roadmapLink": "生成提升方案"
     },
     "profile": {
       "loadFailed": "加载档案失败",
@@ -2380,7 +2393,105 @@
           "name": "职业适应与持续学习",
           "description": "面对工具、任务和环境变化，能设定学习目标、复盘调整并持续更新能力。"
         }
-      }
+      },
+      "roadmapLink": "生成个性化提升方案"
+    },
+    "directory": {
+      "title": "行业与升学资料库",
+      "metaDescription": "行业趋势与职业地图、院校资料库与专业资料库，连接职业方向、能力要求与升学路径。",
+      "backHome": "返回首页",
+      "occupationsLink": "查看职业库",
+      "roadmapLink": "生成提升方案",
+      "heroKicker": "Industry & Education Directory",
+      "heroTitle": "行业、院校与专业资料库",
+      "heroSubtitle": "先看行业在发生什么，再看有哪些院校和专业通向这些方向，把职业探索与升学选择放在同一张地图上。",
+      "tabsAria": "资料库分类",
+      "tabs": {
+        "industries": "行业资料库",
+        "universities": "院校资料库",
+        "majors": "专业资料库"
+      },
+      "searchPlaceholder": {
+        "industries": "搜索行业、趋势或关键能力",
+        "universities": "搜索院校名称、城市或简介",
+        "majors": "搜索专业名称或就业方向"
+      },
+      "searchAria": "搜索资料库",
+      "search": "搜索",
+      "provinceLabel": "省份筛选",
+      "allProvinces": "全部省份",
+      "typeLabel": "院校类型筛选",
+      "allTypes": "全部类型",
+      "categoryLabel": "学科门类筛选",
+      "allCategories": "全部学科门类",
+      "reset": "重置筛选",
+      "total": "共 {count} 条",
+      "loadFailed": "加载资料库失败",
+      "empty": "没有找到匹配的资料，试试调整搜索词或筛选条件。",
+      "occupationCount": "{count} 个相关职业",
+      "majorsLabel": "相关专业",
+      "universityCount": "{count} 所院校开设",
+      "careerDirectionsLabel": "对应职业方向",
+      "industryOutlook": "发展前景",
+      "trendsTitle": "行业趋势",
+      "companiesLabel": "代表雇主类型",
+      "barriersLabel": "入行门槛",
+      "keySkillsLabel": "关键能力",
+      "occupationsTitle": "相关职业",
+      "relatedMajorsTitle": "相关专业",
+      "majorsTitle": "相关专业",
+      "subjectRequirementsLabel": "选科要求提示",
+      "coreCoursesTitle": "核心课程",
+      "careerDirectionsTitle": "就业方向",
+      "relatedOccupationsLabel": "对应职业",
+      "offerUniversitiesTitle": "开设院校（示例）"
+    },
+    "roadmap": {
+      "title": "个性化提升路线图",
+      "metaDescription": "基于职业方向能力画像、能力缺口与职业资料，生成分阶段的个性化学习、实践与升学求职提升方案。",
+      "backToProfile": "返回职业能力画像",
+      "directoryLink": "行业与院校资料库",
+      "occupationsLink": "职业库",
+      "heroKicker": "Personalised roadmap",
+      "heroTitle": "你的个性化提升方案",
+      "heroSubtitle": "结合你的能力证据、目标职业方向、推荐课程证书和相关专业院校，生成从定向探索到学习实践的分阶段路线图，并可一键转为行动计划。",
+      "loginTitle": "登录后生成个性化提升方案",
+      "loginDesc": "完成测评或能力画像后，这里会根据你的目标方向生成具体的提升阶段、学习资源和下一步行动。",
+      "goLogin": "去登录",
+      "loading": "正在生成你的提升方案...",
+      "loadFailed": "加载提升方案失败",
+      "chooseDirection": "切换目标方向",
+      "directionLabel": "当前目标方向",
+      "fitLabel": "已有证据匹配度",
+      "coverageLabel": "证据覆盖率",
+      "gapsTitle": "待补强能力",
+      "createPlan": "一键生成行动计划",
+      "creatingPlan": "正在创建...",
+      "createPlanTitle": "从路线图生成行动计划",
+      "createPlanConfirm": "将围绕「{direction}」创建包含 7 天 / 30 天 / 90 天 / 1 年目标的行动计划，是否继续？",
+      "createPlanAction": "生成行动计划",
+      "planTitle": "「{direction}」个性化提升计划",
+      "createPlanFailed": "创建行动计划失败",
+      "viewProfile": "查看职业能力画像",
+      "noDirectionTitle": "还没有可生成路线图的方向",
+      "noDirectionDesc": "先完成一项能力类、兴趣类或 AI 时代职业素养测评，系统会根据结果推荐方向并生成提升方案。",
+      "goAssessments": "去选择测评",
+      "stagesTitle": "分阶段提升路线",
+      "stagesSubtitle": "每个阶段都包含目标、具体行动、完成标准与相关资源，可逐步完成并随时回顾。",
+      "horizons": {
+        "7d": "第 1 周 · 定向了解",
+        "30d": "30 天内 · 补齐证据",
+        "90d": "90 天内 · 学习与证明",
+        "1y": "1 年内 · 整合与选择"
+      },
+      "completionCriteria": "完成标准",
+      "majorsTitle": "相关专业参考",
+      "subjectRequirements": "选科要求提示",
+      "universitiesTitle": "可进一步了解的院校",
+      "nextAssessmentsTitle": "建议补齐的测评",
+      "minutes": "约 {minutes} 分钟",
+      "limitationsTitle": "数据来源与限制说明",
+      "generatedAt": "生成时间：{date}"
     }
   }
 }
