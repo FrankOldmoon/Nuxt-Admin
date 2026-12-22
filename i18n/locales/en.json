@@ -1270,15 +1270,102 @@
       },
       "guest": {
         "title": "Welcome to AI Career",
-        "subtitle": "Explore standardized assessments and real-world tasks to understand your interests, personality, strengths, and values, and receive personalized development suggestions.",
+        "subtitle": "Explore standardized assessments, an AI deep interview and real-world tasks to understand your interests, personality, strengths and values — with explainable reports and actionable growth plans.",
         "loginCta": "Sign in to start personalized assessments",
         "browseCta": "Browse Assessments"
+      },
+      "hero": {
+        "badge": "AI Career Assessment · Discover your possibilities",
+        "titleA": "See your",
+        "titleB": "interests, strengths & future",
+        "chip1": "13 standardized assessments",
+        "chip2": "AI deep interview",
+        "chip3": "Explainable reports",
+        "chip4": "Action plans & reflections",
+        "statAssessments": "Assessments",
+        "statAssessmentsUnit": "",
+        "statDimensions": "Dimensions",
+        "statPlan": "Plan horizons"
+      },
+      "preview": {
+        "eyebrow": "Exploration Report",
+        "title": "Preview of your results",
+        "badge": "Sample",
+        "dimR": "Realistic",
+        "dimI": "Investigative",
+        "dimA": "Artistic",
+        "dimS": "Social",
+        "dimE": "Enterprising",
+        "dimC": "Conventional",
+        "bar1": "Investigative I",
+        "bar2": "Social S",
+        "bar3": "Conventional C",
+        "float1": "AI deep interview",
+        "float2": "Action plan"
+      },
+      "highlights": {
+        "kicker": "Why AI Career",
+        "title": "More than a one-off quiz",
+        "subtitle": "A complete loop from self-awareness and real evidence to your next action.",
+        "scales": {
+          "title": "Multi-dimensional assessments",
+          "desc": "Interests, personality, values, abilities, adaptability and AI-era skills — combine a dozen exploratory scales freely."
+        },
+        "interview": {
+          "title": "AI interview & situational tasks",
+          "desc": "Adaptive follow-up questions and structured evidence extraction turn real experiences into traceable findings."
+        },
+        "report": {
+          "title": "Explainable growth reports",
+          "desc": "Radar charts, dimension rankings, recommendation reasons and limitations — no black-box conclusions."
+        },
+        "plan": {
+          "title": "7/30/90/1-year action plans",
+          "desc": "Turn insights into concrete actions with reflections, reminders and a growth mentor weekly report."
+        }
+      },
+      "steps": {
+        "kicker": "How It Works",
+        "title": "Start your career exploration in four steps",
+        "subtitle": "No preparation needed — follow the guidance from assessment to action.",
+        "s1": {
+          "title": "Build your career profile",
+          "desc": "Fill in your age band, education or work background and goals for personalized recommendations."
+        },
+        "s2": {
+          "title": "Take assessments / AI interview",
+          "desc": "Choose questionnaires, mixed assessments or situational tasks — progress is saved and resumable."
+        },
+        "s3": {
+          "title": "View your growth report",
+          "desc": "Get structured scores, AI explanations, suggested directions and shareable posters / PDF."
+        },
+        "s4": {
+          "title": "Execute your action plan",
+          "desc": "Break goals down from short to long term, record reflections and keep adjusting."
+        }
+      },
+      "cta": {
+        "title": "Ready to understand yourself better?",
+        "desc": "Complete your first assessment for free and get your exploration report and next-step suggestions.",
+        "primary": "Start exploring free",
+        "secondary": "Explore careers"
+      },
+      "dash": {
+        "totalSessions": "Assessments",
+        "completed": "Completed",
+        "reports": "Reports",
+        "quickTitle": "Quick start"
       },
       "entries": {
         "assessments": {
           "title": "Assessments",
           "guestDesc": "Browse standardized questionnaires and situational task assessments.",
           "desc": "Choose a standardized assessment or situational task that suits you."
+        },
+        "explore": {
+          "title": "AI Explore",
+          "desc": "Start an AI deep interview and organize evidence about interests, strengths and values."
         },
         "occupations": {
           "title": "Career Explorer",
@@ -1287,10 +1374,20 @@
         "reports": {
           "title": "Growth Reports",
           "desc": "Review past reports and ability trends."
+        },
+        "plans": {
+          "title": "Action Plans",
+          "desc": "Manage 7-day / 30-day / 90-day / 1-year goals and reflections."
+        },
+        "tasks": {
+          "title": "Situational Tasks",
+          "desc": "Add ability evidence through real tasks and get rubric feedback."
         }
       },
       "popular": {
+        "kicker": "Assessments",
         "title": "Popular Assessments",
+        "subtitle": "Covering interests, personality, abilities, values and AI-era skills — all free to start.",
         "empty": "No assessments available."
       },
       "viewAll": "All assessments ›",
