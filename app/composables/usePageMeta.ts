@@ -53,7 +53,9 @@ export function usePageMeta(options: PageMetaOptions = {}) {
   const configs = computed(() => publicConfig.value?.configs ?? {})
   const isZh = computed(() => String(locale.value).toLowerCase().startsWith('zh'))
   const isZhTw = computed(() => String(locale.value).toLowerCase().startsWith('zh-tw'))
+  const isCareerPage = computed(() => route.path.includes('/aicareer') || String(route.query.redirect ?? '').includes('/aicareer'))
   const siteTitle = computed(() => {
+    if (isCareerPage.value) return 'AI Career'
     const localized = isZhTw.value
       ? (configs.value['site.titleZhTw'] || configs.value['site.titleZh'])
       : isZh.value ? configs.value['site.titleZh'] : ''

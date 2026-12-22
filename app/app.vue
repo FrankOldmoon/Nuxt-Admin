@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { locale } = useI18n()
 const { fetchUser } = useAuth()
+const route = useRoute()
 
 // Register demo field transformers (used by FieldMeta getter/setter keys, e.g.
 // templates.price). See app/composables/useFieldTransform.ts for the API.
@@ -17,6 +18,7 @@ const isZhTw = computed(() => String(locale.value).toLowerCase().startsWith('zh-
 const isRtl = computed(() => String(locale.value).toLowerCase().startsWith('ar'))
 
 const title = computed(() => {
+  if (route.path.includes('/aicareer') || String(route.query.redirect ?? '').includes('/aicareer')) return 'AI Career'
   const configs = publicConfig.value?.configs ?? {}
   const localized = isZhTw.value
     ? (configs['site.titleZhTw'] || configs['site.titleZh'])
