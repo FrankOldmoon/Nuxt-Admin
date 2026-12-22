@@ -995,7 +995,8 @@
       "logout": "Sign out",
       "loggedOut": "Signed out",
       "adminDashboard": "Admin dashboard",
-      "backToHome": "Back to AI Career home"
+      "backToHome": "Back to AI Career home",
+      "careerProfile": "Capability Profile"
     },
     "footer": {
       "disclaimer": "Results are for self-exploration only and do not constitute a psychological diagnosis or career decision; dimensions without norms do not provide percentile rankings."
@@ -1273,7 +1274,10 @@
       "recommendedReason": "Adds the \"{group}\" module",
       "minutes": "About {minutes} min",
       "questions": "{count} questions",
-      "dataTitle": "Data sources and limitations"
+      "dataTitle": "Data sources and limitations",
+      "careerProfileTitle": "Career-Direction Capability Profile",
+      "careerProfileDesc": "Integrate cross-assessment, task and interview evidence by career direction to see capability gaps and next evidence suggestions.",
+      "careerProfileCta": "View Career Capability Profile"
     },
     "sample": {
       "title": "Sample Report",
@@ -1522,6 +1526,10 @@
         "tasks": {
           "title": "Situational Tasks",
           "desc": "Add ability evidence through real tasks and get rubric feedback."
+        },
+        "careerProfile": {
+          "title": "Career Capability Profile",
+          "desc": "Integrate cross-assessment, task and interview evidence by career direction."
         }
       },
       "popular": {
@@ -2262,6 +2270,117 @@
       "cancel": "Cancel",
       "confirm": "Confirm"
     },
-    "layout": {}
+    "layout": {},
+    "careerProfile": {
+      "title": "Career Capability Profile",
+      "metaDescription": "Integrate cross-assessment, task and AI interview evidence into a career-direction capability profile with evidence sources and capability gaps.",
+      "backHome": "Back to Home",
+      "backToComprehensive": "View Comprehensive Profile",
+      "heroKicker": "Career Capability Profile",
+      "heroTitle": "Your Career-Direction Capability Profile",
+      "heroSubtitle": "Turn evidence from assessments, situational tasks and AI interviews into a dynamic profile across eight career competencies, then compare it with specific career directions to see evidence coverage, strengths and gaps. The profile updates automatically with each new piece of evidence.",
+      "loginTitle": "Log in to view your Career Capability Profile",
+      "loginDesc": "Complete capability assessments, situational tasks or an AI interview and this page will aggregate your evidence and suggest what to strengthen for each career direction.",
+      "goLogin": "Log in",
+      "loading": "Generating your Career Capability Profile...",
+      "loadFailed": "Failed to load the Career Capability Profile",
+      "stats": {
+        "evidence": "Evidence items",
+        "competencies": "Competencies covered",
+        "tasks": "Task evidence",
+        "interviews": "Interview notes"
+      },
+      "highlightsTitle": "Profile insights",
+      "lastUpdated": "Last updated: {date}",
+      "emptyTitle": "No capability evidence to aggregate yet",
+      "emptyDesc": "Complete a capability assessment, situational task or AI interview and the system will automatically integrate the evidence into your Career Capability Profile.",
+      "goAssessments": "Browse assessments",
+      "competenciesTitle": "Eight career competency dimensions",
+      "competencyNote": "Dimensions without evidence are shown as 0 and do not mean zero ability; open a card to view evidence sources and update dates.",
+      "scoredEvidenceCount": "{count} scored evidence items",
+      "noScore": "No evidence yet",
+      "strength": {
+        "strong": "Strong evidence",
+        "moderate": "Moderate evidence",
+        "emerging": "Emerging evidence",
+        "insufficient": "Insufficient evidence"
+      },
+      "sourcesCount": "{count} evidence items",
+      "scoredSourcesCount": "{count} scored",
+      "viewSources": "View evidence sources & suggestions",
+      "openReport": "View linked report",
+      "sourcesEmpty": "No evidence sources yet",
+      "directionsTitle": "Career direction fit & capability gaps",
+      "directionsSubtitle": "Fit is calculated only from existing evidence; lower coverage means it is more important to add assessment or real-task evidence first.",
+      "browseOccupations": "Browse occupations",
+      "fitScore": "Evidence-based fit",
+      "coverage": "Evidence coverage",
+      "strengthsTitle": "Matched strengths",
+      "noStrengths": "No covered competency reaches the strong level yet",
+      "gapsTitle": "Suggested strengthening / validation",
+      "noGaps": "Covered competencies currently align with this direction",
+      "gapStatus": {
+        "missing_evidence": "Evidence needed",
+        "priority": "Priority",
+        "developing": "Developing",
+        "solid": "Solid"
+      },
+      "noDirections": "Complete a capability assessment or situational task to see career direction fit and capability gaps here.",
+      "nextTitle": "Next evidence to add",
+      "nextDesc": "Based on current capability gaps, these assessments are recommended first; the profile updates automatically after completion.",
+      "minutes": "About {minutes} min",
+      "questions": "{count} questions",
+      "dataSourcesTitle": "Evidence source counts",
+      "sourceType": {
+        "assessment": "Assessment evidence",
+        "task": "Task evidence",
+        "interview": "Interview notes"
+      },
+      "limitationsTitle": "Data sources & limitations",
+      "competencyShort": {
+        "task_framing": "Framing",
+        "prompt_context": "Prompting",
+        "critical_verification": "Verification",
+        "co_creation": "Co-creation",
+        "workflow_orchestration": "Workflow",
+        "ethics_responsibility": "Ethics",
+        "communication_collaboration": "Communication",
+        "adaptive_learning": "Adaptation"
+      },
+      "competencies": {
+        "task_framing": {
+          "name": "Task Framing & Human-AI Division",
+          "description": "Break ambiguous tasks into clear steps and decide what to delegate to AI and what to own."
+        },
+        "prompt_context": {
+          "name": "Prompt & Context Building",
+          "description": "Describe goals, background, constraints and output requirements to AI clearly, then iterate through follow-ups."
+        },
+        "critical_verification": {
+          "name": "Verification & Critical Evaluation",
+          "description": "Spot uncertainty, errors and bias in AI output and verify it with multiple sources and evidence."
+        },
+        "co_creation": {
+          "name": "Human-AI Co-creation & Integration",
+          "description": "Use AI as a collaborator and iterate ideas into complete, usable outputs with personal judgment."
+        },
+        "workflow_orchestration": {
+          "name": "Workflow Automation & Tool Orchestration",
+          "description": "Break repetitive tasks into executable workflows and combine digital tools or AI features with checkpoints."
+        },
+        "ethics_responsibility": {
+          "name": "Ethics, Privacy & Responsibility",
+          "description": "Attend to privacy, copyright, attribution, bias and responsibility when using AI and digital tools."
+        },
+        "communication_collaboration": {
+          "name": "Communication, Collaboration & Influence",
+          "description": "Express ideas clearly, listen and coordinate in teams, and drive shared goals."
+        },
+        "adaptive_learning": {
+          "name": "Career Adaptability & Continuous Learning",
+          "description": "Set learning goals, reflect and adjust, and continuously update capabilities as tools and tasks change."
+        }
+      }
+    }
   }
 }

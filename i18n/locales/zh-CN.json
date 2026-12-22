@@ -995,7 +995,8 @@
       "logout": "退出登录",
       "loggedOut": "已退出登录",
       "adminDashboard": "管理后台",
-      "backToHome": "返回 AI Career 首页"
+      "backToHome": "返回 AI Career 首页",
+      "careerProfile": "能力画像"
     },
     "footer": {
       "disclaimer": "测评结果仅用于自我探索，不构成心理诊断或职业决定；未建立常模的维度不提供百分位排名。"
@@ -1273,7 +1274,10 @@
       "recommendedReason": "可补充「{group}」模块",
       "minutes": "约 {minutes} 分钟",
       "questions": "{count} 题",
-      "dataTitle": "数据来源与限制说明"
+      "dataTitle": "数据来源与限制说明",
+      "careerProfileTitle": "职业方向能力画像",
+      "careerProfileDesc": "按职业方向整合跨测评、情境任务与 AI 访谈证据，查看能力缺口与下一步补齐建议。",
+      "careerProfileCta": "查看职业方向能力画像"
     },
     "sample": {
       "title": "示例报告",
@@ -1522,6 +1526,10 @@
         "tasks": {
           "title": "情境任务",
           "desc": "用真实任务补充能力证据并获得量规反馈。"
+        },
+        "careerProfile": {
+          "title": "职业能力画像",
+          "desc": "按职业方向整合跨测评、任务与访谈证据，持续完善能力画像。"
         }
       },
       "popular": {
@@ -2262,6 +2270,117 @@
       "cancel": "取消",
       "confirm": "确定"
     },
-    "layout": {}
+    "layout": {},
+    "careerProfile": {
+      "title": "职业方向能力画像",
+      "metaDescription": "整合跨测评、情境任务与 AI 访谈证据，形成按职业方向组织的用户能力画像、证据来源与能力缺口。",
+      "backHome": "返回首页",
+      "backToComprehensive": "查看综合生涯档案",
+      "heroKicker": "Career Capability Profile",
+      "heroTitle": "你的职业方向能力画像",
+      "heroSubtitle": "把分散在不同测评、情境任务与 AI 访谈中的证据，按八项职业素养整合为动态能力画像，并对照具体职业方向显示证据覆盖、匹配优势与待补强能力。每次完成新证据都会自动更新。",
+      "loginTitle": "登录后查看职业方向能力画像",
+      "loginDesc": "完成能力类测评、情境任务或 AI 访谈后，这里会自动汇总你的能力证据，并对照职业方向给出补强建议。",
+      "goLogin": "去登录",
+      "loading": "正在生成职业方向能力画像...",
+      "loadFailed": "加载职业方向能力画像失败",
+      "stats": {
+        "evidence": "证据条目",
+        "competencies": "覆盖能力维度",
+        "tasks": "任务证据",
+        "interviews": "访谈佐证"
+      },
+      "highlightsTitle": "画像解读",
+      "lastUpdated": "最近更新：{date}",
+      "emptyTitle": "还没有可汇总的能力证据",
+      "emptyDesc": "先完成一项能力类测评、情境任务或 AI 访谈，系统会自动把证据整合进职业方向能力画像。",
+      "goAssessments": "去选择测评",
+      "competenciesTitle": "八项职业素养维度",
+      "competencyNote": "无证据的维度按 0 展示，不代表能力为零；点击下方卡片可展开查看证据来源与更新时间。",
+      "scoredEvidenceCount": "{count} 条计分证据",
+      "noScore": "暂无证据",
+      "strength": {
+        "strong": "证据较充分",
+        "moderate": "证据适中",
+        "emerging": "初步证据",
+        "insufficient": "证据不足"
+      },
+      "sourcesCount": "{count} 条证据",
+      "scoredSourcesCount": "{count} 条计分",
+      "viewSources": "查看证据来源与建议",
+      "openReport": "查看对应报告",
+      "sourcesEmpty": "暂无证据来源",
+      "directionsTitle": "职业方向匹配与能力缺口",
+      "directionsSubtitle": "匹配度仅基于已有证据计算；证据覆盖率越低，越建议先通过测评或真实任务补充证据。",
+      "browseOccupations": "浏览职业库",
+      "fitScore": "已有证据匹配度",
+      "coverage": "证据覆盖率",
+      "strengthsTitle": "匹配优势",
+      "noStrengths": "暂无达到突出水平的已覆盖能力",
+      "gapsTitle": "建议补强 / 验证",
+      "noGaps": "当前已覆盖的能力与方向要求较一致",
+      "gapStatus": {
+        "missing_evidence": "待补充证据",
+        "priority": "优先提升",
+        "developing": "继续加强",
+        "solid": "已具备"
+      },
+      "noDirections": "完成能力类测评或情境任务后，这里会显示职业方向匹配与能力缺口。",
+      "nextTitle": "下一步补齐证据",
+      "nextDesc": "根据当前能力缺口优先推荐以下测评，完成后画像会自动更新。",
+      "minutes": "约 {minutes} 分钟",
+      "questions": "{count} 题",
+      "dataSourcesTitle": "数据来源统计",
+      "sourceType": {
+        "assessment": "测评证据",
+        "task": "任务证据",
+        "interview": "访谈佐证"
+      },
+      "limitationsTitle": "数据来源与限制说明",
+      "competencyShort": {
+        "task_framing": "任务拆解",
+        "prompt_context": "提示构建",
+        "critical_verification": "信息核验",
+        "co_creation": "人机共创",
+        "workflow_orchestration": "流程编排",
+        "ethics_responsibility": "伦理责任",
+        "communication_collaboration": "沟通协作",
+        "adaptive_learning": "适应学习"
+      },
+      "competencies": {
+        "task_framing": {
+          "name": "任务拆解与人机分工",
+          "description": "把模糊任务拆成清晰步骤，并判断哪些环节交给 AI、哪些由自己负责。"
+        },
+        "prompt_context": {
+          "name": "提示与上下文构建",
+          "description": "向 AI 清楚表达目标、背景、约束和输出要求，并通过追问迭代结果。"
+        },
+        "critical_verification": {
+          "name": "信息核验与批判评估",
+          "description": "识别 AI 输出中的不确定、错误与偏见，用多种来源和证据进行核验。"
+        },
+        "co_creation": {
+          "name": "人机共创与产出整合",
+          "description": "把 AI 作为协作工具，通过多轮迭代把想法转化为完整、可用且有个人判断的成果。"
+        },
+        "workflow_orchestration": {
+          "name": "工作流自动化与工具编排",
+          "description": "把重复任务拆成可执行流程，组合数字工具或 AI 功能完成任务并设置检查点。"
+        },
+        "ethics_responsibility": {
+          "name": "伦理、隐私与责任判断",
+          "description": "在使用 AI 与数字工具时关注隐私、版权、署名、偏见与责任边界。"
+        },
+        "communication_collaboration": {
+          "name": "沟通表达与协作影响",
+          "description": "在团队与真实场景中清楚表达、倾听协作，并推动共同目标达成。"
+        },
+        "adaptive_learning": {
+          "name": "职业适应与持续学习",
+          "description": "面对工具、任务和环境变化，能设定学习目标、复盘调整并持续更新能力。"
+        }
+      }
+    }
   }
 }
