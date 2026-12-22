@@ -1,0 +1,167 @@
+fetched doc 59 sections 43
+fetched doc 60 sections 43
+fetched doc 61 sections 48
+fetched doc 71 sections 92
+fetched doc 72 sections 28
+fetched doc 73 sections 7
+fetched doc 74 sections 21
+
+=== TARGET DOC 71 (92) ===
+4073 p=4068 "一年级上册 · 用加、减法解决问题" ref=- len=321 NO-HASH-MATCH
+4070 p=4067 "一年级上册 · 5以内的加、减法" ref=- len=307 NO-HASH-MATCH
+4066 p=null "数的认识" ref=- len=1086 NO-HASH-MATCH
+3963 p=4072 "简单的小数加、减法" ref=- len=88936 HASH->61/3524 (sameTitle)
+3962 p=3961 "认识小数与大小比较" ref=- len=88276 HASH->61/3523 (sameTitle)
+3957 p=3956 "口算除法" ref=- len=98041 HASH->61/3505 (sameTitle)
+3955 p=4071 "分数的简单计算与解决问题" ref=- len=107498 HASH->61/3499 (sameTitle)
+3953 p=3952 "认识几分之一和几分之几" ref=- len=94822 HASH->61/3497 (sameTitle)
+3949 p=3948 "口算乘法（整十、整百、整千数乘一位数）" ref=- len=87964 HASH->61/3489 (sameTitle)
+3945 p=3944 "同级运算：从左往右按顺序算" ref=- len=76859 HASH->61/3481 (sameTitle)
+3942 p=4074 "加减法各部分间的关系与解决问题" ref=- len=78030 HASH->60/3427 (sameTitle)
+3940 p=3939 "笔算加法（不进位、进位、连续进位）与验算" ref=- len=103527 HASH->60/3425 (sameTitle)
+3936 p=3935 "1000以内数的认识与读写" ref=- len=91063 HASH->60/3421 (sameTitle)
+3932 p=3931 "倍的认识：求一个数是另一个数的几倍" ref=- len=93448 HASH->60/3417 (sameTitle)
+3928 p=3927 "余数的含义与余数、除数的关系" ref=- len=95795 HASH->60/3413 (sameTitle)
+3924 p=3923 "7、8、9的乘法口诀" ref=- len=98190 HASH->60/3405 (sameTitle)
+3920 p=3919 "平均分与除法的初步认识" ref=- len=86789 HASH->60/3396 (sameTitle)
+3915 p=3914 "乘法的初步认识（几个几相加）" ref=- len=85156 HASH->60/3391 (sameTitle)
+3911 p=3910 "求比一个数多几、少几的数" ref=- len=87294 HASH->59/3383 (sameTitle)
+3908 p=3907 "笔算加法（不进位、进位）" ref=- len=91943 HASH->59/3380 (sameTitle)
+3903 p=3904 "整十数与两位数的简单加减、整理复习" ref=- len=92552 HASH->59/3375 (sameTitle)
+3901 p=3900 "数数、数的组成与读数写数" ref=- len=98110 HASH->59/3373 (sameTitle)
+3897 p=3896 "十几减9" ref=- len=79740 HASH->59/3369 (sameTitle)
+3893 p=3892 "9加几" ref=- len=70744 HASH->59/3363 (sameTitle)
+3889 p=3888 "10的再认识与11～20的认识" ref=- len=80376 HASH->59/3359 (sameTitle)
+3887 p=4073 "解决问题：求一共有多少、还剩多少" ref=- len=68709 HASH->59/3354 (sameTitle)
+3885 p=3883 "6和7、8和9的加、减法" ref=- len=70682 HASH->59/3352 (sameTitle)
+3884 p=4069 "6～9的认识：数一数、比大小、第几、分与合" ref=- len=94774 HASH->59/3351 (sameTitle)
+3881 p=4070 "1～5的加、减法" ref=- len=79333 HASH->59/3348 (sameTitle)
+3880 p=3879 "1～5的认识：比大小、第几、分与合" ref=- len=113803 HASH->59/3347 (sameTitle)
+3879 p=4066 "一年级上册 · 1～5和0的认识" ref=- len=56749 NO-HASH-MATCH
+4069 p=4066 "一年级上册 · 6～9的认识" ref=- len=318 NO-HASH-MATCH
+4067 p=null "数的运算" ref=- len=1098 NO-HASH-MATCH
+3958 p=3956 "笔算除法（两位数除以一位数）" ref=- len=101030 HASH->61/3506 (sameTitle)
+3954 p=3952 "比较分数的大小" ref=- len=87500 HASH->61/3498 (sameTitle)
+3950 p=3948 "笔算乘法（不进位、进位）" ref=- len=102209 HASH->61/3490 (sameTitle)
+3946 p=3944 "两级运算：先乘除，后加减" ref=- len=94493 HASH->61/3482 (sameTitle)
+3941 p=3939 "笔算减法（不退位、退位、连续退位、隔位退位）与验算" ref=- len=103750 HASH->60/3426 (sameTitle)
+3937 p=3935 "10000以内数的认识、算盘与数位顺序表" ref=- len=93056 HASH->60/3422 (sameTitle)
+3933 p=3931 "求一个数的几倍是多少" ref=- len=75845 HASH->60/3418 (sameTitle)
+3929 p=3927 "除法竖式与试商" ref=- len=106830 HASH->60/3414 (sameTitle)
+3925 p=3923 "用7～9的乘法口诀求商" ref=- len=69774 HASH->60/3406 (sameTitle)
+3921 p=3919 "用1～6的乘法口诀求商" ref=- len=70009 HASH->60/3397 (sameTitle)
+3916 p=3914 "1～6的乘法口诀（2～6的乘法口诀）" ref=- len=88877 HASH->60/3392 (sameTitle)
+3912 p=3910 "求两数相差多少与连续两问" ref=- len=87864 HASH->59/3384 (sameTitle)
+3910 p=4068 "一年级下册 · 数量间的加减关系" ref=- len=56101 HASH->59/3382 (DIFF TITLE)
+3909 p=3907 "笔算减法（不退位、退位）与整理复习" ref=- len=82625 HASH->59/3381 (sameTitle)
+3905 p=3904 "两位数加、减一位数和整十数（不进位、不退位）" ref=- len=92566 HASH->59/3377 (sameTitle)
+3902 p=3900 "数的顺序与比较大小" ref=- len=77497 HASH->59/3374 (sameTitle)
+3898 p=3896 "十几减8、7、6和十几减5、4、3、2" ref=- len=101815 HASH->59/3370 (sameTitle)
+3894 p=3892 "8、7、6、5、4、3、2加几" ref=- len=90400 HASH->59/3364 (sameTitle)
+3891 p=4073 "解决问题：两个数之间有几" ref=- len=58608 HASH->59/3361 (sameTitle)
+3890 p=3888 "11～20的顺序、比较大小与简单加、减法" ref=- len=79415 HASH->59/3360 (sameTitle)
+3886 p=3883 "10的认识、连加连减与加减混合" ref=- len=80107 HASH->59/3353 (sameTitle)
+3883 p=4067 "一年级上册 · 6～10的加、减法" ref=- len=56787 NO-HASH-MATCH
+3882 p=3879 "0的认识、加、减法与整理复习" ref=- len=77374 HASH->59/3349 (sameTitle)
+4068 p=null "数量关系" ref=- len=1018 NO-HASH-MATCH
+3959 p=3956 "三位数除以一位数（商中间或末尾有0）" ref=- len=100810 HASH->61/3507 (sameTitle)
+3951 p=3948 "因数中间或末尾有0的乘法与估算" ref=- len=81483 HASH->61/3491 (sameTitle)
+3947 p=3944 "含小括号的混合运算" ref=- len=96249 HASH->61/3483 (sameTitle)
+3938 p=3935 "近似数、整百整千的简单加减与整理复习" ref=- len=95493 HASH->60/3423 (sameTitle)
+3934 p=3931 "已知几倍求 1 倍数、补充条件与整理复习" ref=- len=85785 HASH->60/3419 (sameTitle)
+3931 p=4068 "二年级下册 · 数量间的乘除关系" ref=- len=55466 HASH->60/3416 (DIFF TITLE)
+3930 p=3927 "解决问题与整理复习：有余数的除法" ref=- len=68595 HASH->60/3415 (sameTitle)
+3926 p=3923 "解决问题与整理复习：7～9的表内乘、除法" ref=- len=77930 HASH->60/3407 (sameTitle)
+3922 p=3919 "解决问题与整理复习：1～6的表内除法" ref=- len=86607 HASH->60/3398 (sameTitle)
+3917 p=3914 "乘加、乘减与解决问题" ref=- len=78232 HASH->60/3393 (sameTitle)
+3906 p=3904 "进位加法、退位减法与整理复习" ref=- len=93572 HASH->59/3378 (sameTitle)
+3899 p=3896 "解决问题与整理复习：20以内的退位减法" ref=- len=88618 HASH->59/3371 (sameTitle)
+3895 p=3892 "解决问题与整理复习：20以内的进位加法" ref=- len=68874 HASH->59/3365 (sameTitle)
+3892 p=4067 "一年级上册 · 20以内的进位加法" ref=- len=58168 HASH->59/3362 (DIFF TITLE)
+3888 p=4066 "一年级上册 · 11～20的认识" ref=- len=57424 NO-HASH-MATCH
+4074 p=4068 "二年级下册 · 加减法各部分间的关系与解决问题" ref=- len=310 NO-HASH-MATCH
+3960 p=3956 "除法的验算与解决问题" ref=- len=96971 HASH->61/3508 (sameTitle)
+3918 p=3914 "整理和复习：1～6的乘法口诀" ref=- len=87504 HASH->60/3394 (sameTitle)
+3900 p=4066 "一年级下册 · 100以内数的认识" ref=- len=56533 NO-HASH-MATCH
+3896 p=4067 "一年级下册 · 20以内的退位减法" ref=- len=57558 HASH->59/3368 (DIFF TITLE)
+3935 p=4066 "二年级下册 · 万以内数的认识" ref=- len=57715 HASH->60/3420 (DIFF TITLE)
+3904 p=4067 "一年级下册 · 100以内的口算加、减法" ref=- len=58568 NO-HASH-MATCH
+3952 p=4066 "三年级上册 · 分数的初步认识" ref=- len=56806 NO-HASH-MATCH
+3907 p=4067 "一年级下册 · 100以内的笔算加、减法" ref=- len=58156 HASH->59/3379 (DIFF TITLE)
+3961 p=4066 "三年级下册 · 小数的初步认识" ref=- len=61114 NO-HASH-MATCH
+3914 p=4067 "二年级上册 · 1～6的表内乘法" ref=- len=56549 HASH->60/3390 (DIFF TITLE)
+3919 p=4067 "二年级上册 · 1～6的表内除法" ref=- len=56045 HASH->60/3395 (DIFF TITLE)
+3923 p=4067 "二年级上册 · 7～9的表内乘、除法" ref=- len=56425 HASH->60/3404 (DIFF TITLE)
+3927 p=4067 "二年级下册 · 有余数的除法" ref=- len=55925 HASH->60/3412 (DIFF TITLE)
+3939 p=4067 "二年级下册 · 万以内的加法和减法" ref=- len=58876 NO-HASH-MATCH
+3944 p=4067 "三年级上册 · 混合运算" ref=- len=55812 HASH->61/3480 (DIFF TITLE)
+3948 p=4067 "三年级上册 · 多位数乘一位数" ref=- len=57895 HASH->61/3488 (DIFF TITLE)
+4071 p=4067 "三年级上册 · 分数的简单计算" ref=- len=304 NO-HASH-MATCH
+3956 p=4067 "三年级下册 · 除数是一位数的除法" ref=- len=57833 HASH->61/3504 (DIFF TITLE)
+4072 p=4067 "三年级下册 · 简单的小数加、减法" ref=- len=299 NO-HASH-MATCH
+hash-matches=75, no-match=17
+
+=== TARGET DOC 72 (28) ===
+3989 p=3988 "面积和面积单位" ref=- len=76946 HASH->61/3513 (sameTitle)
+3986 p=3985 "四边形、长方形和正方形的特征" ref=- len=85294 HASH->61/3510 (sameTitle)
+3983 p=3982 "轴对称图形" ref=- len=86191 HASH->61/3502 (sameTitle)
+3980 p=3979 "线段、射线和直线" ref=- len=86473 HASH->61/3494 (sameTitle)
+3977 p=3976 "毫米和分米的认识" ref=- len=105915 HASH->61/3485 (sameTitle)
+3975 p=3974 "从不同方向观察物体" ref=- len=97342 HASH->61/3479 (sameTitle)
+3972 p=3971 "认识厘米、米和线段" ref=- len=96768 HASH->60/3401 (sameTitle)
+3970 p=3969 "上册 · 校园小导游（认识东、南、西、北）" ref=- len=97143 HASH->60/3399 (sameTitle)
+3966 p=3965 "长方体、正方体、圆柱和球" ref=- len=72166 HASH->59/3356 (sameTitle)
+3965 p=3964 "上册 · 认识立体图形" ref=- len=59529 HASH->59/3355 (sameTitle)
+3964 p=null "一年级" ref=- len=48374 HASH->59/3344 (DIFF TITLE)
+3990 p=3988 "长方形和正方形的面积" ref=- len=87681 HASH->61/3514 (sameTitle)
+3987 p=3985 "周长与长方形、正方形的周长" ref=- len=87927 HASH->61/3511 (sameTitle)
+3984 p=3982 "平移和旋转" ref=- len=68401 HASH->61/3503 (sameTitle)
+3981 p=3979 "角的认识与直角、锐角、钝角" ref=- len=86342 HASH->61/3495 (sameTitle)
+3978 p=3976 "千米的认识与长度单位换算" ref=- len=77668 HASH->61/3486 (sameTitle)
+3976 p=3974 "上册 · 毫米、分米和千米" ref=- len=55986 HASH->61/3484 (sameTitle)
+3973 p=3971 "选择合适的长度单位与整理复习" ref=- len=67883 HASH->60/3402 (sameTitle)
+3971 p=3969 "上册 · 厘米和米" ref=- len=57017 HASH->60/3400 (sameTitle)
+3969 p=null "二年级" ref=- len=48254 HASH->60/3387 (DIFF TITLE)
+3968 p=3964 "下册 · 认识平面图形" ref=- len=119782 HASH->59/3367 (sameTitle)
+3967 p=3965 "拼一拼、搭一搭" ref=- len=58421 HASH->59/3357 (sameTitle)
+3991 p=3988 "面积单位间的进率与铺砖问题" ref=- len=68645 HASH->61/3515 (sameTitle)
+3979 p=3974 "上册 · 线和角" ref=- len=55903 HASH->61/3493 (sameTitle)
+3974 p=null "三年级" ref=- len=48580 HASH->61/3478 (DIFF TITLE)
+3982 p=3974 "下册 · 生活中的运动现象" ref=- len=56243 HASH->61/3501 (sameTitle)
+3985 p=3974 "下册 · 长方形和正方形" ref=- len=56091 HASH->61/3509 (sameTitle)
+3988 p=3974 "下册 · 图形的面积" ref=- len=56130 HASH->61/3512 (sameTitle)
+hash-matches=28, no-match=0
+
+=== TARGET DOC 73 (7) ===
+3997 p=3996 "数据的收集整理与条形统计图" ref=- len=78187 HASH->61/3517 (sameTitle)
+3996 p=3995 "下册 · 数据的收集与整理" ref=- len=56183 HASH->61/3516 (sameTitle)
+3994 p=3993 "按标准分类，用图表整理" ref=- len=87718 HASH->60/3389 (sameTitle)
+3993 p=3992 "上册 · 分类与整理" ref=- len=56276 HASH->60/3388 (sameTitle)
+3998 p=3996 "平均数" ref=- len=77304 HASH->61/3518 (sameTitle)
+3992 p=null "二年级" ref=- len=48254 HASH->60/3387 (DIFF TITLE)
+3995 p=null "三年级" ref=- len=48580 HASH->61/3478 (DIFF TITLE)
+hash-matches=7, no-match=0
+
+=== TARGET DOC 74 (21) ===
+4017 p=4016 "年、月、日与平年、闰年" ref=- len=78094 HASH->61/3520 (sameTitle)
+4013 p=4012 "曹冲称象的故事：认识克、千克、吨" ref=- len=96994 HASH->61/3487 (sameTitle)
+4008 p=4007 "认识时间：时、分、秒" ref=- len=92844 HASH->60/3410 (sameTitle)
+4005 p=4004 "上册 · 身体上的尺子" ref=- len=77364 HASH->60/3403 (sameTitle)
+4000 p=3999 "数学游戏（入学准备）" ref=- len=122457 HASH->59/3345 (sameTitle)
+3999 p=null "一年级" ref=- len=48374 HASH->59/3344 (DIFF TITLE)
+4018 p=4016 "24时计时法" ref=- len=87855 HASH->61/3521 (sameTitle)
+4014 p=4012 "数字编码：身份证、邮政编码与学号" ref=- len=92311 HASH->61/3492 (sameTitle)
+4009 p=4007 "认读时间与时间小书" ref=- len=99514 HASH->60/3411 (sameTitle)
+4006 p=4004 "上册 · 复习与关联" ref=- len=76881 HASH->60/3408 (sameTitle)
+4004 p=null "二年级" ref=- len=48254 HASH->60/3387 (DIFF TITLE)
+4001 p=3999 "上册 · 复习与关联" ref=- len=90570 HASH->59/3366 (sameTitle)
+4015 p=4012 "复习与关联：全册回顾与搭配问题" ref=- len=104293 HASH->61/3500 (sameTitle)
+4012 p=null "三年级" ref=- len=48580 HASH->61/3478 (DIFF TITLE)
+4007 p=4004 "下册 · 时间在哪里" ref=- len=57754 HASH->60/3409 (sameTitle)
+4002 p=3999 "下册 · 欢乐购物街（认识人民币）" ref=- len=117338 HASH->59/3385 (sameTitle)
+4016 p=4012 "下册 · 年、月、日的秘密" ref=- len=55711 HASH->61/3519 (sameTitle)
+4010 p=4004 "下册 · 数学连环画（综合与实践）" ref=- len=68012 HASH->60/3428 (sameTitle)
+4003 p=3999 "下册 · 复习与关联" ref=- len=100193 HASH->59/3386 (sameTitle)
+4019 p=4012 "复习与关联：全册回顾与重叠问题" ref=- len=114568 HASH->61/3525 (sameTitle)
+4011 p=4004 "下册 · 复习与关联" ref=- len=118910 HASH->60/3429 (sameTitle)
+hash-matches=21, no-match=0

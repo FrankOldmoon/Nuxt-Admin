@@ -29,6 +29,7 @@
     "test:contributions": "vitest run --config test/config/vitest-contributions.config.mjs --configLoader native"
   },
   "dependencies": {
+    "@andresaya/edge-tts": "^1.9.2",
     "@iconify-json/lucide": "^1.2.121",
     "@iconify-json/simple-icons": "^1.2.92",
     "@mdit/plugin-katex": "^1.1.0",

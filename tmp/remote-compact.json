@@ -1,0 +1,2554 @@
+{
+  "59": [
+    {
+      "id": 3383,
+      "parentId": 3382,
+      "title": "求比一个数多几、少几的数",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 87294,
+      "hash": "14aa4af1de60"
+    },
+    {
+      "id": 3380,
+      "parentId": 3379,
+      "title": "笔算加法（不进位、进位）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 91943,
+      "hash": "7b2b4a39d7c8"
+    },
+    {
+      "id": 3377,
+      "parentId": 3376,
+      "title": "两位数加、减一位数和整十数（不进位、不退位）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 92566,
+      "hash": "550f06711db2"
+    },
+    {
+      "id": 3373,
+      "parentId": 3372,
+      "title": "数数、数的组成与读数写数",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 98110,
+      "hash": "758be9717de7"
+    },
+    {
+      "id": 3369,
+      "parentId": 3368,
+      "title": "十几减9",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 79740,
+      "hash": "3a7d098dd84c"
+    },
+    {
+      "id": 3363,
+      "parentId": 3362,
+      "title": "9加几",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 70744,
+      "hash": "cb6ae6d90a35"
+    },
+    {
+      "id": 3359,
+      "parentId": 3358,
+      "title": "10的再认识与11～20的认识",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 80376,
+      "hash": "88749815341e"
+    },
+    {
+      "id": 3356,
+      "parentId": 3355,
+      "title": "长方体、正方体、圆柱和球",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 72166,
+      "hash": "bccd216aa5c5"
+    },
+    {
+      "id": 3351,
+      "parentId": 3350,
+      "title": "6～9的认识：数一数、比大小、第几、分与合",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 94774,
+      "hash": "3dbfe97a1786"
+    },
+    {
+      "id": 3347,
+      "parentId": 3346,
+      "title": "1～5的认识：比大小、第几、分与合",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 113803,
+      "hash": "9485addc3779"
+    },
+    {
+      "id": 3344,
+      "parentId": null,
+      "title": "📘 课程说明 · 一年级数学（上册 + 下册）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 48374,
+      "hash": "28b1a14d628a"
+    },
+    {
+      "id": 3384,
+      "parentId": 3382,
+      "title": "求两数相差多少与连续两问",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 87864,
+      "hash": "c677ab6b7a22"
+    },
+    {
+      "id": 3381,
+      "parentId": 3379,
+      "title": "笔算减法（不退位、退位）与整理复习",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 82625,
+      "hash": "c2e1c1032a37"
+    },
+    {
+      "id": 3378,
+      "parentId": 3376,
+      "title": "进位加法、退位减法与整理复习",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 93572,
+      "hash": "6a5352f95f2e"
+    },
+    {
+      "id": 3374,
+      "parentId": 3372,
+      "title": "数的顺序与比较大小",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 77497,
+      "hash": "1ac4e70439db"
+    },
+    {
+      "id": 3370,
+      "parentId": 3368,
+      "title": "十几减8、7、6和十几减5、4、3、2",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 101815,
+      "hash": "282ae98a6cb3"
+    },
+    {
+      "id": 3364,
+      "parentId": 3362,
+      "title": "8、7、6、5、4、3、2加几",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 90400,
+      "hash": "9bae234fbad2"
+    },
+    {
+      "id": 3360,
+      "parentId": 3358,
+      "title": "11～20的顺序、比较大小与简单加、减法",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 79415,
+      "hash": "08ac23650d0a"
+    },
+    {
+      "id": 3357,
+      "parentId": 3355,
+      "title": "拼一拼、搭一搭",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 58421,
+      "hash": "59bf387d4c63"
+    },
+    {
+      "id": 3352,
+      "parentId": 3350,
+      "title": "6和7、8和9的加、减法",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 70682,
+      "hash": "be0df1217a3b"
+    },
+    {
+      "id": 3348,
+      "parentId": 3346,
+      "title": "1～5的加、减法",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 79333,
+      "hash": "eb108fc8bea5"
+    },
+    {
+      "id": 3345,
+      "parentId": null,
+      "title": "数学游戏（入学准备）",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 122457,
+      "hash": "b81e622a71e7"
+    },
+    {
+      "id": 3375,
+      "parentId": 3372,
+      "title": "整十数与两位数的简单加减、整理复习",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 92552,
+      "hash": "904622828b59"
+    },
+    {
+      "id": 3371,
+      "parentId": 3368,
+      "title": "解决问题与整理复习：20以内的退位减法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 88618,
+      "hash": "fd5bece532fa"
+    },
+    {
+      "id": 3365,
+      "parentId": 3362,
+      "title": "解决问题与整理复习：20以内的进位加法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 68874,
+      "hash": "1ffe045e9979"
+    },
+    {
+      "id": 3361,
+      "parentId": 3358,
+      "title": "解决问题：两个数之间有几",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 58608,
+      "hash": "e4dbd58d2693"
+    },
+    {
+      "id": 3353,
+      "parentId": 3350,
+      "title": "10的认识、连加连减与加减混合",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 80107,
+      "hash": "8b0be82279c9"
+    },
+    {
+      "id": 3349,
+      "parentId": 3346,
+      "title": "0的认识、加、减法与整理复习",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 77374,
+      "hash": "ed1ca387edf4"
+    },
+    {
+      "id": 3346,
+      "parentId": null,
+      "title": "上册 · 5以内数的认识和加、减法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 56607,
+      "hash": "cc7baedf2094"
+    },
+    {
+      "id": 3354,
+      "parentId": 3350,
+      "title": "解决问题：求一共有多少、还剩多少",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 68709,
+      "hash": "015a9376c2a4"
+    },
+    {
+      "id": 3350,
+      "parentId": null,
+      "title": "上册 · 6～10的认识和加、减法",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 56632,
+      "hash": "89c5299e1db6"
+    },
+    {
+      "id": 3355,
+      "parentId": null,
+      "title": "上册 · 认识立体图形",
+      "sortOrder": 50,
+      "refSectionId": null,
+      "len": 59529,
+      "hash": "90666c108043"
+    },
+    {
+      "id": 3358,
+      "parentId": null,
+      "title": "上册 · 11～20的认识",
+      "sortOrder": 60,
+      "refSectionId": null,
+      "len": 57281,
+      "hash": "448e43289465"
+    },
+    {
+      "id": 3362,
+      "parentId": null,
+      "title": "上册 · 20以内的进位加法",
+      "sortOrder": 70,
+      "refSectionId": null,
+      "len": 58168,
+      "hash": "c437f4952798"
+    },
+    {
+      "id": 3366,
+      "parentId": null,
+      "title": "上册 · 复习与关联",
+      "sortOrder": 80,
+      "refSectionId": null,
+      "len": 90570,
+      "hash": "afbe20cc7c36"
+    },
+    {
+      "id": 3367,
+      "parentId": null,
+      "title": "下册 · 认识平面图形",
+      "sortOrder": 90,
+      "refSectionId": null,
+      "len": 119782,
+      "hash": "487fcaedcdd8"
+    },
+    {
+      "id": 3368,
+      "parentId": null,
+      "title": "下册 · 20以内的退位减法",
+      "sortOrder": 100,
+      "refSectionId": null,
+      "len": 57558,
+      "hash": "f31b20a3bbcd"
+    },
+    {
+      "id": 3372,
+      "parentId": null,
+      "title": "下册 · 100以内数的认识",
+      "sortOrder": 110,
+      "refSectionId": null,
+      "len": 56381,
+      "hash": "f0fd9a825433"
+    },
+    {
+      "id": 3376,
+      "parentId": null,
+      "title": "下册 · 100以内的口算加、减法",
+      "sortOrder": 120,
+      "refSectionId": null,
+      "len": 58413,
+      "hash": "482a9b898e7d"
+    },
+    {
+      "id": 3379,
+      "parentId": null,
+      "title": "下册 · 100以内的笔算加、减法",
+      "sortOrder": 130,
+      "refSectionId": null,
+      "len": 58156,
+      "hash": "5aec3c757079"
+    },
+    {
+      "id": 3382,
+      "parentId": null,
+      "title": "下册 · 数量间的加减关系",
+      "sortOrder": 140,
+      "refSectionId": null,
+      "len": 56101,
+      "hash": "25d0a0b8e7ba"
+    },
+    {
+      "id": 3385,
+      "parentId": null,
+      "title": "下册 · 欢乐购物街（认识人民币）",
+      "sortOrder": 150,
+      "refSectionId": null,
+      "len": 117338,
+      "hash": "be58f8aabb6e"
+    },
+    {
+      "id": 3386,
+      "parentId": null,
+      "title": "下册 · 复习与关联",
+      "sortOrder": 160,
+      "refSectionId": null,
+      "len": 100193,
+      "hash": "a1d2bbfd92f7"
+    }
+  ],
+  "60": [
+    {
+      "id": 3425,
+      "parentId": 3424,
+      "title": "笔算加法（不进位、进位、连续进位）与验算",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 103527,
+      "hash": "0976305cc11b"
+    },
+    {
+      "id": 3421,
+      "parentId": 3420,
+      "title": "1000以内数的认识与读写",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 91063,
+      "hash": "e3b1acfd3bee"
+    },
+    {
+      "id": 3417,
+      "parentId": 3416,
+      "title": "倍的认识：求一个数是另一个数的几倍",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 93448,
+      "hash": "129714ca2fc5"
+    },
+    {
+      "id": 3413,
+      "parentId": 3412,
+      "title": "余数的含义与余数、除数的关系",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 95795,
+      "hash": "5b87c86a94ce"
+    },
+    {
+      "id": 3410,
+      "parentId": 3409,
+      "title": "认识时间：时、分、秒",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 92844,
+      "hash": "e66662769513"
+    },
+    {
+      "id": 3405,
+      "parentId": 3404,
+      "title": "7、8、9的乘法口诀",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 98190,
+      "hash": "a091b219d1a9"
+    },
+    {
+      "id": 3401,
+      "parentId": 3400,
+      "title": "认识厘米、米和线段",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 96768,
+      "hash": "6c97b3961d69"
+    },
+    {
+      "id": 3396,
+      "parentId": 3395,
+      "title": "平均分与除法的初步认识",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 86789,
+      "hash": "cbf6b4810e1a"
+    },
+    {
+      "id": 3391,
+      "parentId": 3390,
+      "title": "乘法的初步认识（几个几相加）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 85156,
+      "hash": "dafae88c6f1b"
+    },
+    {
+      "id": 3389,
+      "parentId": 3388,
+      "title": "按标准分类，用图表整理",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 87718,
+      "hash": "0a1ba630d9a9"
+    },
+    {
+      "id": 3387,
+      "parentId": null,
+      "title": "📘 课程说明 · 二年级数学（上册 + 下册）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 48254,
+      "hash": "8a18509e1654"
+    },
+    {
+      "id": 3426,
+      "parentId": 3424,
+      "title": "笔算减法（不退位、退位、连续退位、隔位退位）与验算",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 103750,
+      "hash": "279a42b38ca7"
+    },
+    {
+      "id": 3422,
+      "parentId": 3420,
+      "title": "10000以内数的认识、算盘与数位顺序表",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 93056,
+      "hash": "b9f2746ade00"
+    },
+    {
+      "id": 3418,
+      "parentId": 3416,
+      "title": "求一个数的几倍是多少",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 75845,
+      "hash": "70976ef54626"
+    },
+    {
+      "id": 3414,
+      "parentId": 3412,
+      "title": "除法竖式与试商",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 106830,
+      "hash": "cda711f0708b"
+    },
+    {
+      "id": 3411,
+      "parentId": 3409,
+      "title": "认读时间与时间小书",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 99514,
+      "hash": "bc148b189bf7"
+    },
+    {
+      "id": 3406,
+      "parentId": 3404,
+      "title": "用7～9的乘法口诀求商",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 69774,
+      "hash": "b86171e380d5"
+    },
+    {
+      "id": 3402,
+      "parentId": 3400,
+      "title": "选择合适的长度单位与整理复习",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 67883,
+      "hash": "810472773c0a"
+    },
+    {
+      "id": 3397,
+      "parentId": 3395,
+      "title": "用1～6的乘法口诀求商",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 70009,
+      "hash": "712570c1c07a"
+    },
+    {
+      "id": 3392,
+      "parentId": 3390,
+      "title": "1～6的乘法口诀（2～6的乘法口诀）",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 88877,
+      "hash": "1e4dd9f8bdf9"
+    },
+    {
+      "id": 3388,
+      "parentId": null,
+      "title": "上册 · 分类与整理",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 56276,
+      "hash": "ad622aa0d4b8"
+    },
+    {
+      "id": 3427,
+      "parentId": 3424,
+      "title": "加减法各部分间的关系与解决问题",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 78030,
+      "hash": "a661bf7fe08c"
+    },
+    {
+      "id": 3423,
+      "parentId": 3420,
+      "title": "近似数、整百整千的简单加减与整理复习",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 95493,
+      "hash": "42f0e972647e"
+    },
+    {
+      "id": 3419,
+      "parentId": 3416,
+      "title": "已知几倍求 1 倍数、补充条件与整理复习",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 85785,
+      "hash": "bcfbe0a6ef81"
+    },
+    {
+      "id": 3415,
+      "parentId": 3412,
+      "title": "解决问题与整理复习：有余数的除法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 68595,
+      "hash": "e9b9c95002dc"
+    },
+    {
+      "id": 3407,
+      "parentId": 3404,
+      "title": "解决问题与整理复习：7～9的表内乘、除法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 77930,
+      "hash": "a65846df14a2"
+    },
+    {
+      "id": 3398,
+      "parentId": 3395,
+      "title": "解决问题与整理复习：1～6的表内除法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 86607,
+      "hash": "1dd6c515524a"
+    },
+    {
+      "id": 3393,
+      "parentId": 3390,
+      "title": "乘加、乘减与解决问题",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 78232,
+      "hash": "d9232890037f"
+    },
+    {
+      "id": 3390,
+      "parentId": null,
+      "title": "上册 · 1～6的表内乘法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 56549,
+      "hash": "3f31f04a6f46"
+    },
+    {
+      "id": 3395,
+      "parentId": null,
+      "title": "上册 · 1～6的表内除法",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 56045,
+      "hash": "bbeeb380933b"
+    },
+    {
+      "id": 3394,
+      "parentId": 3390,
+      "title": "整理和复习：1～6的乘法口诀",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 87504,
+      "hash": "4c1263a9ec2d"
+    },
+    {
+      "id": 3399,
+      "parentId": null,
+      "title": "上册 · 校园小导游（认识东、南、西、北）",
+      "sortOrder": 50,
+      "refSectionId": null,
+      "len": 97143,
+      "hash": "f78be64b1d07"
+    },
+    {
+      "id": 3400,
+      "parentId": null,
+      "title": "上册 · 厘米和米",
+      "sortOrder": 60,
+      "refSectionId": null,
+      "len": 57017,
+      "hash": "4d53505ae39e"
+    },
+    {
+      "id": 3403,
+      "parentId": null,
+      "title": "上册 · 身体上的尺子",
+      "sortOrder": 70,
+      "refSectionId": null,
+      "len": 77364,
+      "hash": "65cd6ac08805"
+    },
+    {
+      "id": 3404,
+      "parentId": null,
+      "title": "上册 · 7～9的表内乘、除法",
+      "sortOrder": 80,
+      "refSectionId": null,
+      "len": 56425,
+      "hash": "51eaeee076b9"
+    },
+    {
+      "id": 3408,
+      "parentId": null,
+      "title": "上册 · 复习与关联",
+      "sortOrder": 90,
+      "refSectionId": null,
+      "len": 76881,
+      "hash": "878b90e49c6a"
+    },
+    {
+      "id": 3409,
+      "parentId": null,
+      "title": "下册 · 时间在哪里",
+      "sortOrder": 100,
+      "refSectionId": null,
+      "len": 57754,
+      "hash": "5c2063f8ade1"
+    },
+    {
+      "id": 3412,
+      "parentId": null,
+      "title": "下册 · 有余数的除法",
+      "sortOrder": 110,
+      "refSectionId": null,
+      "len": 55925,
+      "hash": "c3774540287f"
+    },
+    {
+      "id": 3416,
+      "parentId": null,
+      "title": "下册 · 数量间的乘除关系",
+      "sortOrder": 120,
+      "refSectionId": null,
+      "len": 55466,
+      "hash": "5d3269163323"
+    },
+    {
+      "id": 3420,
+      "parentId": null,
+      "title": "下册 · 万以内数的认识",
+      "sortOrder": 130,
+      "refSectionId": null,
+      "len": 57715,
+      "hash": "4e02cbaf62f0"
+    },
+    {
+      "id": 3424,
+      "parentId": null,
+      "title": "下册 · 万以内的加法和减法",
+      "sortOrder": 140,
+      "refSectionId": null,
+      "len": 58721,
+      "hash": "459030931002"
+    },
+    {
+      "id": 3428,
+      "parentId": null,
+      "title": "下册 · 数学连环画（综合与实践）",
+      "sortOrder": 150,
+      "refSectionId": null,
+      "len": 68012,
+      "hash": "7cc936e6ef08"
+    },
+    {
+      "id": 3429,
+      "parentId": null,
+      "title": "下册 · 复习与关联",
+      "sortOrder": 160,
+      "refSectionId": null,
+      "len": 118910,
+      "hash": "b487d9967fed"
+    }
+  ],
+  "61": [
+    {
+      "id": 3523,
+      "parentId": 3522,
+      "title": "认识小数与大小比较",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 88276,
+      "hash": "559e9c9734ac"
+    },
+    {
+      "id": 3520,
+      "parentId": 3519,
+      "title": "年、月、日与平年、闰年",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 78094,
+      "hash": "c82c0de637bc"
+    },
+    {
+      "id": 3517,
+      "parentId": 3516,
+      "title": "数据的收集整理与条形统计图",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 78187,
+      "hash": "410335ea95d6"
+    },
+    {
+      "id": 3513,
+      "parentId": 3512,
+      "title": "面积和面积单位",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 76946,
+      "hash": "5e6299432bbd"
+    },
+    {
+      "id": 3510,
+      "parentId": 3509,
+      "title": "四边形、长方形和正方形的特征",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 85294,
+      "hash": "07c771390fcf"
+    },
+    {
+      "id": 3505,
+      "parentId": 3504,
+      "title": "口算除法",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 98041,
+      "hash": "7ab5bb6b4ea9"
+    },
+    {
+      "id": 3502,
+      "parentId": 3501,
+      "title": "轴对称图形",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 86191,
+      "hash": "a8591c9ee104"
+    },
+    {
+      "id": 3497,
+      "parentId": 3496,
+      "title": "认识几分之一和几分之几",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 94822,
+      "hash": "76a507609278"
+    },
+    {
+      "id": 3494,
+      "parentId": 3493,
+      "title": "线段、射线和直线",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 86473,
+      "hash": "e0eba442175c"
+    },
+    {
+      "id": 3489,
+      "parentId": 3488,
+      "title": "口算乘法（整十、整百、整千数乘一位数）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 87964,
+      "hash": "8ce5735b031f"
+    },
+    {
+      "id": 3485,
+      "parentId": 3484,
+      "title": "毫米和分米的认识",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 105915,
+      "hash": "948a0f246f02"
+    },
+    {
+      "id": 3481,
+      "parentId": 3480,
+      "title": "同级运算：从左往右按顺序算",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 76859,
+      "hash": "06147ce8e28e"
+    },
+    {
+      "id": 3478,
+      "parentId": null,
+      "title": "📘 课程说明 · 三年级数学（上册 + 下册）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 48580,
+      "hash": "3cd733f9fdd8"
+    },
+    {
+      "id": 3524,
+      "parentId": 3522,
+      "title": "简单的小数加、减法",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 88936,
+      "hash": "67deb98913db"
+    },
+    {
+      "id": 3521,
+      "parentId": 3519,
+      "title": "24时计时法",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 87855,
+      "hash": "330ab7a9fad5"
+    },
+    {
+      "id": 3518,
+      "parentId": 3516,
+      "title": "平均数",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 77304,
+      "hash": "9d7416da2b4d"
+    },
+    {
+      "id": 3514,
+      "parentId": 3512,
+      "title": "长方形和正方形的面积",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 87681,
+      "hash": "4988a9c9d1de"
+    },
+    {
+      "id": 3511,
+      "parentId": 3509,
+      "title": "周长与长方形、正方形的周长",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 87927,
+      "hash": "08d472ad3d3a"
+    },
+    {
+      "id": 3506,
+      "parentId": 3504,
+      "title": "笔算除法（两位数除以一位数）",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 101030,
+      "hash": "be526dbec741"
+    },
+    {
+      "id": 3503,
+      "parentId": 3501,
+      "title": "平移和旋转",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 68401,
+      "hash": "70ca657863fe"
+    },
+    {
+      "id": 3498,
+      "parentId": 3496,
+      "title": "比较分数的大小",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 87500,
+      "hash": "de6aca8e8336"
+    },
+    {
+      "id": 3495,
+      "parentId": 3493,
+      "title": "角的认识与直角、锐角、钝角",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 86342,
+      "hash": "6978bec8f9df"
+    },
+    {
+      "id": 3490,
+      "parentId": 3488,
+      "title": "笔算乘法（不进位、进位）",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 102209,
+      "hash": "8d7aa41e3dee"
+    },
+    {
+      "id": 3486,
+      "parentId": 3484,
+      "title": "千米的认识与长度单位换算",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 77668,
+      "hash": "1eddf355a2e6"
+    },
+    {
+      "id": 3482,
+      "parentId": 3480,
+      "title": "两级运算：先乘除，后加减",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 94493,
+      "hash": "e83ecb4ad430"
+    },
+    {
+      "id": 3479,
+      "parentId": null,
+      "title": "从不同方向观察物体",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 97342,
+      "hash": "62f6b3207ca0"
+    },
+    {
+      "id": 3515,
+      "parentId": 3512,
+      "title": "面积单位间的进率与铺砖问题",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 68645,
+      "hash": "a23f3fbfb489"
+    },
+    {
+      "id": 3507,
+      "parentId": 3504,
+      "title": "三位数除以一位数（商中间或末尾有0）",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 100810,
+      "hash": "dda90aec9ec8"
+    },
+    {
+      "id": 3499,
+      "parentId": 3496,
+      "title": "分数的简单计算与解决问题",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 107498,
+      "hash": "bb2ecb17fdcf"
+    },
+    {
+      "id": 3491,
+      "parentId": 3488,
+      "title": "因数中间或末尾有0的乘法与估算",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 81483,
+      "hash": "8d7928e9fb2e"
+    },
+    {
+      "id": 3483,
+      "parentId": 3480,
+      "title": "含小括号的混合运算",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 96249,
+      "hash": "dd28b2fd5168"
+    },
+    {
+      "id": 3480,
+      "parentId": null,
+      "title": "上册 · 混合运算",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 55812,
+      "hash": "f9a71ae5f93e"
+    },
+    {
+      "id": 3508,
+      "parentId": 3504,
+      "title": "除法的验算与解决问题",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 96971,
+      "hash": "e2e03e3a8b69"
+    },
+    {
+      "id": 3484,
+      "parentId": null,
+      "title": "上册 · 毫米、分米和千米",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 55986,
+      "hash": "19289b3a6df4"
+    },
+    {
+      "id": 3487,
+      "parentId": null,
+      "title": "曹冲称象的故事：认识克、千克、吨",
+      "sortOrder": 50,
+      "refSectionId": null,
+      "len": 96994,
+      "hash": "ea7d8bdc6d4e"
+    },
+    {
+      "id": 3488,
+      "parentId": null,
+      "title": "上册 · 多位数乘一位数",
+      "sortOrder": 60,
+      "refSectionId": null,
+      "len": 57895,
+      "hash": "184c3d7e3402"
+    },
+    {
+      "id": 3492,
+      "parentId": null,
+      "title": "数字编码：身份证、邮政编码与学号",
+      "sortOrder": 70,
+      "refSectionId": null,
+      "len": 92311,
+      "hash": "5c0e1b9ae89b"
+    },
+    {
+      "id": 3493,
+      "parentId": null,
+      "title": "上册 · 线和角",
+      "sortOrder": 80,
+      "refSectionId": null,
+      "len": 55903,
+      "hash": "a4c5956dbbbb"
+    },
+    {
+      "id": 3496,
+      "parentId": null,
+      "title": "上册 · 分数的初步认识",
+      "sortOrder": 90,
+      "refSectionId": null,
+      "len": 56663,
+      "hash": "06457e9f27fe"
+    },
+    {
+      "id": 3500,
+      "parentId": null,
+      "title": "复习与关联：全册回顾与搭配问题",
+      "sortOrder": 100,
+      "refSectionId": null,
+      "len": 104293,
+      "hash": "03219718c550"
+    },
+    {
+      "id": 3501,
+      "parentId": null,
+      "title": "下册 · 生活中的运动现象",
+      "sortOrder": 110,
+      "refSectionId": null,
+      "len": 56243,
+      "hash": "dd5ef9674d9c"
+    },
+    {
+      "id": 3504,
+      "parentId": null,
+      "title": "下册 · 除数是一位数的除法",
+      "sortOrder": 120,
+      "refSectionId": null,
+      "len": 57833,
+      "hash": "5d48eb3d5fa0"
+    },
+    {
+      "id": 3509,
+      "parentId": null,
+      "title": "下册 · 长方形和正方形",
+      "sortOrder": 130,
+      "refSectionId": null,
+      "len": 56091,
+      "hash": "a2f74b825e9f"
+    },
+    {
+      "id": 3512,
+      "parentId": null,
+      "title": "下册 · 图形的面积",
+      "sortOrder": 140,
+      "refSectionId": null,
+      "len": 56130,
+      "hash": "4e1dc9313a24"
+    },
+    {
+      "id": 3516,
+      "parentId": null,
+      "title": "下册 · 数据的收集与整理",
+      "sortOrder": 150,
+      "refSectionId": null,
+      "len": 56183,
+      "hash": "18a28311f9f4"
+    },
+    {
+      "id": 3519,
+      "parentId": null,
+      "title": "下册 · 年、月、日的秘密",
+      "sortOrder": 160,
+      "refSectionId": null,
+      "len": 55711,
+      "hash": "c4db1d698a54"
+    },
+    {
+      "id": 3522,
+      "parentId": null,
+      "title": "下册 · 小数的初步认识",
+      "sortOrder": 170,
+      "refSectionId": null,
+      "len": 60974,
+      "hash": "348c21c1faac"
+    },
+    {
+      "id": 3525,
+      "parentId": null,
+      "title": "复习与关联：全册回顾与重叠问题",
+      "sortOrder": 180,
+      "refSectionId": null,
+      "len": 114568,
+      "hash": "ce619538c72d"
+    }
+  ],
+  "71": [
+    {
+      "id": 4073,
+      "parentId": 4068,
+      "title": "一年级上册 · 用加、减法解决问题",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 321,
+      "hash": "0a0f2b5363ba"
+    },
+    {
+      "id": 4070,
+      "parentId": 4067,
+      "title": "一年级上册 · 5以内的加、减法",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 307,
+      "hash": "4a12a9796c00"
+    },
+    {
+      "id": 4066,
+      "parentId": null,
+      "title": "数的认识",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 1086,
+      "hash": "45fbadea7fda"
+    },
+    {
+      "id": 3963,
+      "parentId": 4072,
+      "title": "简单的小数加、减法",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 88936,
+      "hash": "67deb98913db"
+    },
+    {
+      "id": 3962,
+      "parentId": 3961,
+      "title": "认识小数与大小比较",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 88276,
+      "hash": "559e9c9734ac"
+    },
+    {
+      "id": 3957,
+      "parentId": 3956,
+      "title": "口算除法",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 98041,
+      "hash": "7ab5bb6b4ea9"
+    },
+    {
+      "id": 3955,
+      "parentId": 4071,
+      "title": "分数的简单计算与解决问题",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 107498,
+      "hash": "bb2ecb17fdcf"
+    },
+    {
+      "id": 3953,
+      "parentId": 3952,
+      "title": "认识几分之一和几分之几",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 94822,
+      "hash": "76a507609278"
+    },
+    {
+      "id": 3949,
+      "parentId": 3948,
+      "title": "口算乘法（整十、整百、整千数乘一位数）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 87964,
+      "hash": "8ce5735b031f"
+    },
+    {
+      "id": 3945,
+      "parentId": 3944,
+      "title": "同级运算：从左往右按顺序算",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 76859,
+      "hash": "06147ce8e28e"
+    },
+    {
+      "id": 3942,
+      "parentId": 4074,
+      "title": "加减法各部分间的关系与解决问题",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 78030,
+      "hash": "a661bf7fe08c"
+    },
+    {
+      "id": 3940,
+      "parentId": 3939,
+      "title": "笔算加法（不进位、进位、连续进位）与验算",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 103527,
+      "hash": "0976305cc11b"
+    },
+    {
+      "id": 3936,
+      "parentId": 3935,
+      "title": "1000以内数的认识与读写",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 91063,
+      "hash": "e3b1acfd3bee"
+    },
+    {
+      "id": 3932,
+      "parentId": 3931,
+      "title": "倍的认识：求一个数是另一个数的几倍",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 93448,
+      "hash": "129714ca2fc5"
+    },
+    {
+      "id": 3928,
+      "parentId": 3927,
+      "title": "余数的含义与余数、除数的关系",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 95795,
+      "hash": "5b87c86a94ce"
+    },
+    {
+      "id": 3924,
+      "parentId": 3923,
+      "title": "7、8、9的乘法口诀",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 98190,
+      "hash": "a091b219d1a9"
+    },
+    {
+      "id": 3920,
+      "parentId": 3919,
+      "title": "平均分与除法的初步认识",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 86789,
+      "hash": "cbf6b4810e1a"
+    },
+    {
+      "id": 3915,
+      "parentId": 3914,
+      "title": "乘法的初步认识（几个几相加）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 85156,
+      "hash": "dafae88c6f1b"
+    },
+    {
+      "id": 3911,
+      "parentId": 3910,
+      "title": "求比一个数多几、少几的数",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 87294,
+      "hash": "14aa4af1de60"
+    },
+    {
+      "id": 3908,
+      "parentId": 3907,
+      "title": "笔算加法（不进位、进位）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 91943,
+      "hash": "7b2b4a39d7c8"
+    },
+    {
+      "id": 3903,
+      "parentId": 3904,
+      "title": "整十数与两位数的简单加减、整理复习",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 92552,
+      "hash": "904622828b59"
+    },
+    {
+      "id": 3901,
+      "parentId": 3900,
+      "title": "数数、数的组成与读数写数",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 98110,
+      "hash": "758be9717de7"
+    },
+    {
+      "id": 3897,
+      "parentId": 3896,
+      "title": "十几减9",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 79740,
+      "hash": "3a7d098dd84c"
+    },
+    {
+      "id": 3893,
+      "parentId": 3892,
+      "title": "9加几",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 70744,
+      "hash": "cb6ae6d90a35"
+    },
+    {
+      "id": 3889,
+      "parentId": 3888,
+      "title": "10的再认识与11～20的认识",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 80376,
+      "hash": "88749815341e"
+    },
+    {
+      "id": 3887,
+      "parentId": 4073,
+      "title": "解决问题：求一共有多少、还剩多少",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 68709,
+      "hash": "015a9376c2a4"
+    },
+    {
+      "id": 3885,
+      "parentId": 3883,
+      "title": "6和7、8和9的加、减法",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 70682,
+      "hash": "be0df1217a3b"
+    },
+    {
+      "id": 3884,
+      "parentId": 4069,
+      "title": "6～9的认识：数一数、比大小、第几、分与合",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 94774,
+      "hash": "3dbfe97a1786"
+    },
+    {
+      "id": 3881,
+      "parentId": 4070,
+      "title": "1～5的加、减法",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 79333,
+      "hash": "eb108fc8bea5"
+    },
+    {
+      "id": 3880,
+      "parentId": 3879,
+      "title": "1～5的认识：比大小、第几、分与合",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 113803,
+      "hash": "9485addc3779"
+    },
+    {
+      "id": 3879,
+      "parentId": 4066,
+      "title": "一年级上册 · 1～5和0的认识",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 56749,
+      "hash": "4438ae4fffef"
+    },
+    {
+      "id": 4069,
+      "parentId": 4066,
+      "title": "一年级上册 · 6～9的认识",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 318,
+      "hash": "6c9a50337ece"
+    },
+    {
+      "id": 4067,
+      "parentId": null,
+      "title": "数的运算",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 1098,
+      "hash": "83c2ead12cd7"
+    },
+    {
+      "id": 3958,
+      "parentId": 3956,
+      "title": "笔算除法（两位数除以一位数）",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 101030,
+      "hash": "be526dbec741"
+    },
+    {
+      "id": 3954,
+      "parentId": 3952,
+      "title": "比较分数的大小",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 87500,
+      "hash": "de6aca8e8336"
+    },
+    {
+      "id": 3950,
+      "parentId": 3948,
+      "title": "笔算乘法（不进位、进位）",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 102209,
+      "hash": "8d7aa41e3dee"
+    },
+    {
+      "id": 3946,
+      "parentId": 3944,
+      "title": "两级运算：先乘除，后加减",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 94493,
+      "hash": "e83ecb4ad430"
+    },
+    {
+      "id": 3941,
+      "parentId": 3939,
+      "title": "笔算减法（不退位、退位、连续退位、隔位退位）与验算",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 103750,
+      "hash": "279a42b38ca7"
+    },
+    {
+      "id": 3937,
+      "parentId": 3935,
+      "title": "10000以内数的认识、算盘与数位顺序表",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 93056,
+      "hash": "b9f2746ade00"
+    },
+    {
+      "id": 3933,
+      "parentId": 3931,
+      "title": "求一个数的几倍是多少",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 75845,
+      "hash": "70976ef54626"
+    },
+    {
+      "id": 3929,
+      "parentId": 3927,
+      "title": "除法竖式与试商",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 106830,
+      "hash": "cda711f0708b"
+    },
+    {
+      "id": 3925,
+      "parentId": 3923,
+      "title": "用7～9的乘法口诀求商",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 69774,
+      "hash": "b86171e380d5"
+    },
+    {
+      "id": 3921,
+      "parentId": 3919,
+      "title": "用1～6的乘法口诀求商",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 70009,
+      "hash": "712570c1c07a"
+    },
+    {
+      "id": 3916,
+      "parentId": 3914,
+      "title": "1～6的乘法口诀（2～6的乘法口诀）",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 88877,
+      "hash": "1e4dd9f8bdf9"
+    },
+    {
+      "id": 3912,
+      "parentId": 3910,
+      "title": "求两数相差多少与连续两问",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 87864,
+      "hash": "c677ab6b7a22"
+    },
+    {
+      "id": 3910,
+      "parentId": 4068,
+      "title": "一年级下册 · 数量间的加减关系",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 56101,
+      "hash": "25d0a0b8e7ba"
+    },
+    {
+      "id": 3909,
+      "parentId": 3907,
+      "title": "笔算减法（不退位、退位）与整理复习",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 82625,
+      "hash": "c2e1c1032a37"
+    },
+    {
+      "id": 3905,
+      "parentId": 3904,
+      "title": "两位数加、减一位数和整十数（不进位、不退位）",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 92566,
+      "hash": "550f06711db2"
+    },
+    {
+      "id": 3902,
+      "parentId": 3900,
+      "title": "数的顺序与比较大小",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 77497,
+      "hash": "1ac4e70439db"
+    },
+    {
+      "id": 3898,
+      "parentId": 3896,
+      "title": "十几减8、7、6和十几减5、4、3、2",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 101815,
+      "hash": "282ae98a6cb3"
+    },
+    {
+      "id": 3894,
+      "parentId": 3892,
+      "title": "8、7、6、5、4、3、2加几",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 90400,
+      "hash": "9bae234fbad2"
+    },
+    {
+      "id": 3891,
+      "parentId": 4073,
+      "title": "解决问题：两个数之间有几",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 58608,
+      "hash": "e4dbd58d2693"
+    },
+    {
+      "id": 3890,
+      "parentId": 3888,
+      "title": "11～20的顺序、比较大小与简单加、减法",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 79415,
+      "hash": "08ac23650d0a"
+    },
+    {
+      "id": 3886,
+      "parentId": 3883,
+      "title": "10的认识、连加连减与加减混合",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 80107,
+      "hash": "8b0be82279c9"
+    },
+    {
+      "id": 3883,
+      "parentId": 4067,
+      "title": "一年级上册 · 6～10的加、减法",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 56787,
+      "hash": "9b35d303f67a"
+    },
+    {
+      "id": 3882,
+      "parentId": 3879,
+      "title": "0的认识、加、减法与整理复习",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 77374,
+      "hash": "ed1ca387edf4"
+    },
+    {
+      "id": 4068,
+      "parentId": null,
+      "title": "数量关系",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 1018,
+      "hash": "8965db2324b3"
+    },
+    {
+      "id": 3959,
+      "parentId": 3956,
+      "title": "三位数除以一位数（商中间或末尾有0）",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 100810,
+      "hash": "dda90aec9ec8"
+    },
+    {
+      "id": 3951,
+      "parentId": 3948,
+      "title": "因数中间或末尾有0的乘法与估算",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 81483,
+      "hash": "8d7928e9fb2e"
+    },
+    {
+      "id": 3947,
+      "parentId": 3944,
+      "title": "含小括号的混合运算",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 96249,
+      "hash": "dd28b2fd5168"
+    },
+    {
+      "id": 3938,
+      "parentId": 3935,
+      "title": "近似数、整百整千的简单加减与整理复习",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 95493,
+      "hash": "42f0e972647e"
+    },
+    {
+      "id": 3934,
+      "parentId": 3931,
+      "title": "已知几倍求 1 倍数、补充条件与整理复习",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 85785,
+      "hash": "bcfbe0a6ef81"
+    },
+    {
+      "id": 3931,
+      "parentId": 4068,
+      "title": "二年级下册 · 数量间的乘除关系",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 55466,
+      "hash": "5d3269163323"
+    },
+    {
+      "id": 3930,
+      "parentId": 3927,
+      "title": "解决问题与整理复习：有余数的除法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 68595,
+      "hash": "e9b9c95002dc"
+    },
+    {
+      "id": 3926,
+      "parentId": 3923,
+      "title": "解决问题与整理复习：7～9的表内乘、除法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 77930,
+      "hash": "a65846df14a2"
+    },
+    {
+      "id": 3922,
+      "parentId": 3919,
+      "title": "解决问题与整理复习：1～6的表内除法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 86607,
+      "hash": "1dd6c515524a"
+    },
+    {
+      "id": 3917,
+      "parentId": 3914,
+      "title": "乘加、乘减与解决问题",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 78232,
+      "hash": "d9232890037f"
+    },
+    {
+      "id": 3906,
+      "parentId": 3904,
+      "title": "进位加法、退位减法与整理复习",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 93572,
+      "hash": "6a5352f95f2e"
+    },
+    {
+      "id": 3899,
+      "parentId": 3896,
+      "title": "解决问题与整理复习：20以内的退位减法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 88618,
+      "hash": "fd5bece532fa"
+    },
+    {
+      "id": 3895,
+      "parentId": 3892,
+      "title": "解决问题与整理复习：20以内的进位加法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 68874,
+      "hash": "1ffe045e9979"
+    },
+    {
+      "id": 3892,
+      "parentId": 4067,
+      "title": "一年级上册 · 20以内的进位加法",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 58168,
+      "hash": "c437f4952798"
+    },
+    {
+      "id": 3888,
+      "parentId": 4066,
+      "title": "一年级上册 · 11～20的认识",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 57424,
+      "hash": "758c6b538d53"
+    },
+    {
+      "id": 4074,
+      "parentId": 4068,
+      "title": "二年级下册 · 加减法各部分间的关系与解决问题",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 310,
+      "hash": "54932bdf96d8"
+    },
+    {
+      "id": 3960,
+      "parentId": 3956,
+      "title": "除法的验算与解决问题",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 96971,
+      "hash": "e2e03e3a8b69"
+    },
+    {
+      "id": 3918,
+      "parentId": 3914,
+      "title": "整理和复习：1～6的乘法口诀",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 87504,
+      "hash": "4c1263a9ec2d"
+    },
+    {
+      "id": 3900,
+      "parentId": 4066,
+      "title": "一年级下册 · 100以内数的认识",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 56533,
+      "hash": "174355c5a9de"
+    },
+    {
+      "id": 3896,
+      "parentId": 4067,
+      "title": "一年级下册 · 20以内的退位减法",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 57558,
+      "hash": "f31b20a3bbcd"
+    },
+    {
+      "id": 3935,
+      "parentId": 4066,
+      "title": "二年级下册 · 万以内数的认识",
+      "sortOrder": 50,
+      "refSectionId": null,
+      "len": 57715,
+      "hash": "4e02cbaf62f0"
+    },
+    {
+      "id": 3904,
+      "parentId": 4067,
+      "title": "一年级下册 · 100以内的口算加、减法",
+      "sortOrder": 50,
+      "refSectionId": null,
+      "len": 58568,
+      "hash": "e87206e61acf"
+    },
+    {
+      "id": 3952,
+      "parentId": 4066,
+      "title": "三年级上册 · 分数的初步认识",
+      "sortOrder": 60,
+      "refSectionId": null,
+      "len": 56806,
+      "hash": "12dfe0ec6c0b"
+    },
+    {
+      "id": 3907,
+      "parentId": 4067,
+      "title": "一年级下册 · 100以内的笔算加、减法",
+      "sortOrder": 60,
+      "refSectionId": null,
+      "len": 58156,
+      "hash": "5aec3c757079"
+    },
+    {
+      "id": 3961,
+      "parentId": 4066,
+      "title": "三年级下册 · 小数的初步认识",
+      "sortOrder": 70,
+      "refSectionId": null,
+      "len": 61114,
+      "hash": "37322ffdd209"
+    },
+    {
+      "id": 3914,
+      "parentId": 4067,
+      "title": "二年级上册 · 1～6的表内乘法",
+      "sortOrder": 70,
+      "refSectionId": null,
+      "len": 56549,
+      "hash": "3f31f04a6f46"
+    },
+    {
+      "id": 3919,
+      "parentId": 4067,
+      "title": "二年级上册 · 1～6的表内除法",
+      "sortOrder": 80,
+      "refSectionId": null,
+      "len": 56045,
+      "hash": "bbeeb380933b"
+    },
+    {
+      "id": 3923,
+      "parentId": 4067,
+      "title": "二年级上册 · 7～9的表内乘、除法",
+      "sortOrder": 90,
+      "refSectionId": null,
+      "len": 56425,
+      "hash": "51eaeee076b9"
+    },
+    {
+      "id": 3927,
+      "parentId": 4067,
+      "title": "二年级下册 · 有余数的除法",
+      "sortOrder": 100,
+      "refSectionId": null,
+      "len": 55925,
+      "hash": "c3774540287f"
+    },
+    {
+      "id": 3939,
+      "parentId": 4067,
+      "title": "二年级下册 · 万以内的加法和减法",
+      "sortOrder": 110,
+      "refSectionId": null,
+      "len": 58876,
+      "hash": "37b4c6a3f6c1"
+    },
+    {
+      "id": 3944,
+      "parentId": 4067,
+      "title": "三年级上册 · 混合运算",
+      "sortOrder": 120,
+      "refSectionId": null,
+      "len": 55812,
+      "hash": "f9a71ae5f93e"
+    },
+    {
+      "id": 3948,
+      "parentId": 4067,
+      "title": "三年级上册 · 多位数乘一位数",
+      "sortOrder": 130,
+      "refSectionId": null,
+      "len": 57895,
+      "hash": "184c3d7e3402"
+    },
+    {
+      "id": 4071,
+      "parentId": 4067,
+      "title": "三年级上册 · 分数的简单计算",
+      "sortOrder": 140,
+      "refSectionId": null,
+      "len": 304,
+      "hash": "5296078cafda"
+    },
+    {
+      "id": 3956,
+      "parentId": 4067,
+      "title": "三年级下册 · 除数是一位数的除法",
+      "sortOrder": 150,
+      "refSectionId": null,
+      "len": 57833,
+      "hash": "5d48eb3d5fa0"
+    },
+    {
+      "id": 4072,
+      "parentId": 4067,
+      "title": "三年级下册 · 简单的小数加、减法",
+      "sortOrder": 160,
+      "refSectionId": null,
+      "len": 299,
+      "hash": "55126a51a494"
+    }
+  ],
+  "72": [
+    {
+      "id": 3989,
+      "parentId": 3988,
+      "title": "面积和面积单位",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 76946,
+      "hash": "5e6299432bbd"
+    },
+    {
+      "id": 3986,
+      "parentId": 3985,
+      "title": "四边形、长方形和正方形的特征",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 85294,
+      "hash": "07c771390fcf"
+    },
+    {
+      "id": 3983,
+      "parentId": 3982,
+      "title": "轴对称图形",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 86191,
+      "hash": "a8591c9ee104"
+    },
+    {
+      "id": 3980,
+      "parentId": 3979,
+      "title": "线段、射线和直线",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 86473,
+      "hash": "e0eba442175c"
+    },
+    {
+      "id": 3977,
+      "parentId": 3976,
+      "title": "毫米和分米的认识",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 105915,
+      "hash": "948a0f246f02"
+    },
+    {
+      "id": 3975,
+      "parentId": 3974,
+      "title": "从不同方向观察物体",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 97342,
+      "hash": "62f6b3207ca0"
+    },
+    {
+      "id": 3972,
+      "parentId": 3971,
+      "title": "认识厘米、米和线段",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 96768,
+      "hash": "6c97b3961d69"
+    },
+    {
+      "id": 3970,
+      "parentId": 3969,
+      "title": "上册 · 校园小导游（认识东、南、西、北）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 97143,
+      "hash": "f78be64b1d07"
+    },
+    {
+      "id": 3966,
+      "parentId": 3965,
+      "title": "长方体、正方体、圆柱和球",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 72166,
+      "hash": "bccd216aa5c5"
+    },
+    {
+      "id": 3965,
+      "parentId": 3964,
+      "title": "上册 · 认识立体图形",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 59529,
+      "hash": "90666c108043"
+    },
+    {
+      "id": 3964,
+      "parentId": null,
+      "title": "一年级",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 48374,
+      "hash": "28b1a14d628a"
+    },
+    {
+      "id": 3990,
+      "parentId": 3988,
+      "title": "长方形和正方形的面积",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 87681,
+      "hash": "4988a9c9d1de"
+    },
+    {
+      "id": 3987,
+      "parentId": 3985,
+      "title": "周长与长方形、正方形的周长",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 87927,
+      "hash": "08d472ad3d3a"
+    },
+    {
+      "id": 3984,
+      "parentId": 3982,
+      "title": "平移和旋转",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 68401,
+      "hash": "70ca657863fe"
+    },
+    {
+      "id": 3981,
+      "parentId": 3979,
+      "title": "角的认识与直角、锐角、钝角",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 86342,
+      "hash": "6978bec8f9df"
+    },
+    {
+      "id": 3978,
+      "parentId": 3976,
+      "title": "千米的认识与长度单位换算",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 77668,
+      "hash": "1eddf355a2e6"
+    },
+    {
+      "id": 3976,
+      "parentId": 3974,
+      "title": "上册 · 毫米、分米和千米",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 55986,
+      "hash": "19289b3a6df4"
+    },
+    {
+      "id": 3973,
+      "parentId": 3971,
+      "title": "选择合适的长度单位与整理复习",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 67883,
+      "hash": "810472773c0a"
+    },
+    {
+      "id": 3971,
+      "parentId": 3969,
+      "title": "上册 · 厘米和米",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 57017,
+      "hash": "4d53505ae39e"
+    },
+    {
+      "id": 3969,
+      "parentId": null,
+      "title": "二年级",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 48254,
+      "hash": "8a18509e1654"
+    },
+    {
+      "id": 3968,
+      "parentId": 3964,
+      "title": "下册 · 认识平面图形",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 119782,
+      "hash": "487fcaedcdd8"
+    },
+    {
+      "id": 3967,
+      "parentId": 3965,
+      "title": "拼一拼、搭一搭",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 58421,
+      "hash": "59bf387d4c63"
+    },
+    {
+      "id": 3991,
+      "parentId": 3988,
+      "title": "面积单位间的进率与铺砖问题",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 68645,
+      "hash": "a23f3fbfb489"
+    },
+    {
+      "id": 3979,
+      "parentId": 3974,
+      "title": "上册 · 线和角",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 55903,
+      "hash": "a4c5956dbbbb"
+    },
+    {
+      "id": 3974,
+      "parentId": null,
+      "title": "三年级",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 48580,
+      "hash": "3cd733f9fdd8"
+    },
+    {
+      "id": 3982,
+      "parentId": 3974,
+      "title": "下册 · 生活中的运动现象",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 56243,
+      "hash": "dd5ef9674d9c"
+    },
+    {
+      "id": 3985,
+      "parentId": 3974,
+      "title": "下册 · 长方形和正方形",
+      "sortOrder": 50,
+      "refSectionId": null,
+      "len": 56091,
+      "hash": "a2f74b825e9f"
+    },
+    {
+      "id": 3988,
+      "parentId": 3974,
+      "title": "下册 · 图形的面积",
+      "sortOrder": 60,
+      "refSectionId": null,
+      "len": 56130,
+      "hash": "4e1dc9313a24"
+    }
+  ],
+  "73": [
+    {
+      "id": 3997,
+      "parentId": 3996,
+      "title": "数据的收集整理与条形统计图",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 78187,
+      "hash": "410335ea95d6"
+    },
+    {
+      "id": 3996,
+      "parentId": 3995,
+      "title": "下册 · 数据的收集与整理",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 56183,
+      "hash": "18a28311f9f4"
+    },
+    {
+      "id": 3994,
+      "parentId": 3993,
+      "title": "按标准分类，用图表整理",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 87718,
+      "hash": "0a1ba630d9a9"
+    },
+    {
+      "id": 3993,
+      "parentId": 3992,
+      "title": "上册 · 分类与整理",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 56276,
+      "hash": "ad622aa0d4b8"
+    },
+    {
+      "id": 3998,
+      "parentId": 3996,
+      "title": "平均数",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 77304,
+      "hash": "9d7416da2b4d"
+    },
+    {
+      "id": 3992,
+      "parentId": null,
+      "title": "二年级",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 48254,
+      "hash": "8a18509e1654"
+    },
+    {
+      "id": 3995,
+      "parentId": null,
+      "title": "三年级",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 48580,
+      "hash": "3cd733f9fdd8"
+    }
+  ],
+  "74": [
+    {
+      "id": 4017,
+      "parentId": 4016,
+      "title": "年、月、日与平年、闰年",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 78094,
+      "hash": "c82c0de637bc"
+    },
+    {
+      "id": 4013,
+      "parentId": 4012,
+      "title": "曹冲称象的故事：认识克、千克、吨",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 96994,
+      "hash": "ea7d8bdc6d4e"
+    },
+    {
+      "id": 4008,
+      "parentId": 4007,
+      "title": "认识时间：时、分、秒",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 92844,
+      "hash": "e66662769513"
+    },
+    {
+      "id": 4005,
+      "parentId": 4004,
+      "title": "上册 · 身体上的尺子",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 77364,
+      "hash": "65cd6ac08805"
+    },
+    {
+      "id": 4000,
+      "parentId": 3999,
+      "title": "数学游戏（入学准备）",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 122457,
+      "hash": "b81e622a71e7"
+    },
+    {
+      "id": 3999,
+      "parentId": null,
+      "title": "一年级",
+      "sortOrder": 10,
+      "refSectionId": null,
+      "len": 48374,
+      "hash": "28b1a14d628a"
+    },
+    {
+      "id": 4018,
+      "parentId": 4016,
+      "title": "24时计时法",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 87855,
+      "hash": "330ab7a9fad5"
+    },
+    {
+      "id": 4014,
+      "parentId": 4012,
+      "title": "数字编码：身份证、邮政编码与学号",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 92311,
+      "hash": "5c0e1b9ae89b"
+    },
+    {
+      "id": 4009,
+      "parentId": 4007,
+      "title": "认读时间与时间小书",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 99514,
+      "hash": "bc148b189bf7"
+    },
+    {
+      "id": 4006,
+      "parentId": 4004,
+      "title": "上册 · 复习与关联",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 76881,
+      "hash": "878b90e49c6a"
+    },
+    {
+      "id": 4004,
+      "parentId": null,
+      "title": "二年级",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 48254,
+      "hash": "8a18509e1654"
+    },
+    {
+      "id": 4001,
+      "parentId": 3999,
+      "title": "上册 · 复习与关联",
+      "sortOrder": 20,
+      "refSectionId": null,
+      "len": 90570,
+      "hash": "afbe20cc7c36"
+    },
+    {
+      "id": 4015,
+      "parentId": 4012,
+      "title": "复习与关联：全册回顾与搭配问题",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 104293,
+      "hash": "03219718c550"
+    },
+    {
+      "id": 4012,
+      "parentId": null,
+      "title": "三年级",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 48580,
+      "hash": "3cd733f9fdd8"
+    },
+    {
+      "id": 4007,
+      "parentId": 4004,
+      "title": "下册 · 时间在哪里",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 57754,
+      "hash": "5c2063f8ade1"
+    },
+    {
+      "id": 4002,
+      "parentId": 3999,
+      "title": "下册 · 欢乐购物街（认识人民币）",
+      "sortOrder": 30,
+      "refSectionId": null,
+      "len": 117338,
+      "hash": "be58f8aabb6e"
+    },
+    {
+      "id": 4016,
+      "parentId": 4012,
+      "title": "下册 · 年、月、日的秘密",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 55711,
+      "hash": "c4db1d698a54"
+    },
+    {
+      "id": 4010,
+      "parentId": 4004,
+      "title": "下册 · 数学连环画（综合与实践）",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 68012,
+      "hash": "7cc936e6ef08"
+    },
+    {
+      "id": 4003,
+      "parentId": 3999,
+      "title": "下册 · 复习与关联",
+      "sortOrder": 40,
+      "refSectionId": null,
+      "len": 100193,
+      "hash": "a1d2bbfd92f7"
+    },
+    {
+      "id": 4019,
+      "parentId": 4012,
+      "title": "复习与关联：全册回顾与重叠问题",
+      "sortOrder": 50,
+      "refSectionId": null,
+      "len": 114568,
+      "hash": "ce619538c72d"
+    },
+    {
+      "id": 4011,
+      "parentId": 4004,
+      "title": "下册 · 复习与关联",
+      "sortOrder": 50,
+      "refSectionId": null,
+      "len": 118910,
+      "hash": "b487d9967fed"
+    }
+  ]
+}
