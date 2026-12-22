@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RouteLocationNormalized } from 'vue-router'
-import { schoolEntryDestination } from '../../../app/middleware/school-entry.global'
+import { aicareerEntryDestination, schoolEntryDestination } from '../../../app/middleware/school-entry.global'
 
 function visit(path: string, saved?: string | null, query: Record<string, string | string[]> = {}, hash = '') {
   const route = { path, query, hash } as unknown as RouteLocationNormalized
@@ -27,5 +27,23 @@ describe('school language entry', () => {
 
   it.each(['/sms', '/sms/chat/42', '/zh-CN/sms/chat/42', '/dashboard', '/login'])('does not redirect an existing page %s', (path) => {
     expect(visit(path, 'zh-CN')).toBeUndefined()
+  })
+})
+
+describe('aicareer module entry', () => {
+  function visitCareer(path: string, saved?: string | null) {
+    const route = { path, query: {}, hash: '' } as unknown as RouteLocationNormalized
+    return aicareerEntryDestination(route, saved)
+  }
+
+  it('opens AI Career for a new visitor and keeps the saved locale', () => {
+    expect(visitCareer('/')).toEqual({ path: '/aicareer', query: {}, hash: '' })
+    expect(visitCareer('/zh-CN', 'zh-CN')).toEqual({ path: '/zh-CN/aicareer', query: {}, hash: '' })
+    expect(visitCareer('/', 'zh-TW')).toEqual({ path: '/zh-TW/aicareer', query: {}, hash: '' })
+  })
+
+  it('does not redirect non-home pages', () => {
+    expect(visitCareer('/aicareer', 'en')).toBeUndefined()
+    expect(visitCareer('/dashboard', 'en')).toBeUndefined()
   })
 })
