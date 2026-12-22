@@ -56,8 +56,10 @@ const items = computed(() =>
       icon="i-lucide-languages"
       color="neutral"
       variant="ghost"
+      class="min-h-11 min-w-11"
       :label="showLabel ? current : undefined"
       :aria-label="t('nav.language')"
+      :title="t('nav.language')"
       :loading="switching"
     />
   </UDropdownMenu>

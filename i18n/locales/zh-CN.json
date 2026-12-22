@@ -981,7 +981,20 @@
       "reports": "成长报告",
       "plans": "行动计划",
       "occupations": "职业探索",
-      "login": "登录"
+      "login": "登录",
+      "primary": "主导航",
+      "menuTitle": "导航",
+      "openMenu": "打开导航菜单",
+      "skipToMain": "跳到主要内容",
+      "account": "账户菜单",
+      "myAccount": "我的账户",
+      "profile": "个人生涯档案",
+      "myReports": "我的报告",
+      "myPlans": "我的行动计划",
+      "logout": "退出登录",
+      "loggedOut": "已退出登录",
+      "adminDashboard": "管理后台",
+      "backToHome": "返回 AI Career 首页"
     },
     "footer": {
       "disclaimer": "测评结果仅用于自我探索，不构成心理诊断或职业决定；未建立常模的维度不提供百分位排名。"
