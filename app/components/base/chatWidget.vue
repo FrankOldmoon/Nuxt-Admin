@@ -4,7 +4,7 @@ import type { ChatAttachment, ToolCallOutput, ToolCallRequest } from '~/composab
 import { buildAttachmentNote, buildChatSystemPrompt, executeToolCall, parseToolReply } from '~/composables/useChatTools'
 import type { ChatUiInstance } from '~/composables/useChatUi'
 import { chatUiRegistry, buildUiSystemPrompt, parseUiReply } from '~/composables/useChatUi'
-import { applyChatCardSeed, chatExtensionsVersion, findChatTool, getChatCatalogProvider, getChatPersona, quoteChatTool } from '~/composables/useChatExtensions'
+import { applyChatCardSeed, chatExtensionsVersion, findChatTool, getChatCatalogProvider, getChatContext, getChatPersona, quoteChatTool } from '~/composables/useChatExtensions'
 import ChatRealtimeVoice from '~/components/chat/ChatRealtimeVoice.vue'
 import { useRealtimeVoice } from '~/composables/useRealtimeVoice'
 
@@ -83,6 +83,7 @@ const ATTACH_EXT = /\.(pdf|csv|xlsx|xls|zip)$/i
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
+const route = useRoute()
 const { isLoggedIn } = useAuth()
 const { streamLlmChat } = useLlmChat()
 
@@ -149,10 +150,32 @@ onMounted(() => {
   }
 })
 
-function startRealtimeVoice() {
+function routeParams(): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [key, value] of Object.entries(route.params)) {
+    if (Array.isArray(value)) out[key] = value.map(String).join('/')
+    else if (value != null) out[key] = String(value)
+  }
+  return out
+}
+
+/** Persona (default tool assistant or module override) plus page knowledge. */
+async function buildSystemPrompt(): Promise<string> {
+  const persona = getChatPersona({ loggedIn: isLoggedIn.value, region: region.value })
+  const base = persona
+    || `${buildChatSystemPrompt()}\n\n${buildUiSystemPrompt(isLoggedIn.value, region.value, allowedToolIds.value)}`
+  const pageContext = await getChatContext({ path: route.path, params: routeParams() })
+  return pageContext ? `${base}\n\n${pageContext}` : base
+}
+
+async function startRealtimeVoice() {
   if (!isLoggedIn.value) return
-  voiceInstructions.value = getChatPersona({ loggedIn: isLoggedIn.value, region: region.value }) || REALTIME_DEFAULT_INSTRUCTIONS
+  const base = getChatPersona({ loggedIn: isLoggedIn.value, region: region.value }) || REALTIME_DEFAULT_INSTRUCTIONS
+  voiceInstructions.value = base
   voiceOpen.value = true
+  const pageContext = await getChatContext({ path: route.path, params: routeParams() })
+  if (!voiceOpen.value) return
+  voiceInstructions.value = pageContext ? `${base}\n\n${pageContext}` : base
   realtimeVoice.start({ instructions: voiceInstructions.value })
 }
 
@@ -299,12 +322,11 @@ async function run(prompt: string, appendUser = true, attachments: ChatAttachmen
   const baseHistory: LlmChatMessage[] = messages.value
     .filter(m => m.id !== assistant.id && m.parts[0]?.text)
     .map(m => ({ role: m.role, content: messageText(m) + buildAttachmentNote(m.attachments ?? []) }))
-  // A module (e.g. igclass) may supply its own persona; otherwise fall back to
-  // the base tool/UI assistant protocol.
-  const persona = getChatPersona({ loggedIn: isLoggedIn.value, region: region.value })
+  // Persona (possibly module override) + page-specific course knowledge.
+  const systemContent = await buildSystemPrompt()
   const systemMsg: LlmChatMessage = {
     role: 'system',
-    content: persona || `${buildChatSystemPrompt()}\n\n${buildUiSystemPrompt(isLoggedIn.value, region.value, allowedToolIds.value)}`
+    content: systemContent
   }
 
   status.value = 'submitted'

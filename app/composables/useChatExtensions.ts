@@ -108,12 +108,29 @@ export interface ChatPersonaContext {
 /** A module may replace the widget's default "website tool assistant" persona. */
 export type ChatPersonaBuilder = (ctx: ChatPersonaContext) => string | null | undefined
 
+/** Current page info handed to a context provider when building a chat turn. */
+export interface ChatRequestContext {
+  /** Current route path, e.g. `/zh-CN/doc/44/2354`. */
+  path: string
+  /** Current route params (locale-stripped values as strings). */
+  params: Record<string, string>
+}
+
+/**
+ * A module may add page-specific knowledge (e.g. the current course and
+ * chapter) to the agent's system prompt.
+ */
+export type ChatContextProvider = (
+  ctx: ChatRequestContext
+) => Promise<string | null | undefined> | string | null | undefined
+
 const uiCards = new Map<string, ChatUiCard>()
 const toolEntries = new Map<string, ChatToolEntry>()
 const seedHandlers = new Map<string, (payload: ChatCardSeedPayload) => void>()
 let billing: ChatToolBillingHandler | null = null
 let catalog: ChatCatalogProvider | null = null
 let personaBuilder: ChatPersonaBuilder | null = null
+let contextProvider: ChatContextProvider | null = null
 
 /**
  * Bumped whenever a module registers something. Modules load after the first
@@ -223,6 +240,22 @@ export function getChatPersona(ctx: ChatPersonaContext): string | null {
   }
 }
 
+/** Register page-knowledge context injected into the system prompt. */
+export function registerChatContextProvider(provider: ChatContextProvider): void {
+  contextProvider = provider
+  bump()
+}
+
+export async function getChatContext(ctx: ChatRequestContext): Promise<string | null> {
+  if (!contextProvider) return null
+  try {
+    const text = await contextProvider(ctx)
+    return typeof text === 'string' && text.trim() ? text.trim() : null
+  } catch {
+    return null
+  }
+}
+
 /** Test helper: drop everything a module registered. */
 export function resetChatExtensions(): void {
   uiCards.clear()
@@ -231,4 +264,5 @@ export function resetChatExtensions(): void {
   billing = null
   catalog = null
   personaBuilder = null
+  contextProvider = null
 }
