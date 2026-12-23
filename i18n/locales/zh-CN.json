@@ -1012,14 +1012,18 @@
       "loggedOut": "已退出登录",
       "adminDashboard": "管理后台",
       "backToHome": "返回 AI Career 首页",
-      "careerProfile": "能力画像"
+      "careerProfile": "人物画像",
+      "literacy": "AI 素养测评",
+      "portrait": "人物画像",
+      "roadmap": "建议方案",
+      "supplements": "补充测评"
     },
     "footer": {
       "disclaimer": "测评结果仅用于自我探索，不构成心理诊断或职业决定；未建立常模的维度不提供百分位排名。"
     },
     "title": {
-      "home": "AI Career · 生涯评测",
-      "assessments": "测评中心",
+      "home": "AI 个人素养测评 · AI Career",
+      "assessments": "补充测评",
       "assessmentDetail": "测评详情",
       "quiz": "测评作答",
       "explore": "AI 探索",
@@ -1033,7 +1037,8 @@
       "share": "测评报告分享",
       "tasks": "情境任务",
       "directory": "行业与升学资料库",
-      "roadmap": "个性化提升路线图"
+      "roadmap": "学习与职业建议方案",
+      "literacy": "AI 个人素养测评"
     },
     "interview": {
       "title": "AI 生涯深度访谈",
@@ -1394,97 +1399,93 @@
     },
     "home": {
       "meta": {
-        "description": "通过标准化测评与真实任务探索，认识自己的兴趣、性格、优势与价值观。"
+        "description": "通过原创的 AI 时代个人素养测评，生成你的个人素养画像，并获得学习与职业发展建议方案。"
       },
       "guest": {
-        "title": "欢迎来到 AI Career",
-        "subtitle": "通过标准化测评、AI 深度访谈与真实任务探索，认识自己的兴趣、性格、优势与价值观，获得可解释的报告和可执行的成长计划。",
-        "loginCta": "登录，开启个性化测评",
-        "browseCta": "浏览测评中心"
+        "title": "欢迎来到 AI 个人素养",
+        "subtitle": "先完成一套原创的 AI 时代个人素养测评，生成你的个人素养画像，再根据画像获得学习与职业发展建议方案。其他测评全部放在一边，按需自由补充。",
+        "coreCta": "登录并开始 AI 素养测评",
+        "learnCta": "了解测评维度",
+        "browseCta": "查看补充测评",
+        "loginCta": "登录并开始 AI 素养测评"
       },
       "hero": {
-        "badge": "AI 生涯评测 · 探索你的更多可能",
-        "titleA": "看见自己的",
-        "titleB": "兴趣、优势与未来",
-        "chip1": "13 套标准化测评",
-        "chip2": "AI 深度访谈",
-        "chip3": "可解释成长报告",
-        "chip4": "行动计划与复盘",
-        "statAssessments": "测评工具",
-        "statAssessmentsUnit": "套",
-        "statDimensions": "探索维度",
-        "statPlan": "行动计划周期"
+        "badge": "AI 个人素养测评 · 原创探索版",
+        "titleA": "看见你的",
+        "titleB": "AI 时代个人素养",
+        "chip1": "8 项核心素养维度",
+        "chip2": "32 道情境判断",
+        "chip3": "1 份个人素养画像",
+        "chip4": "学习 + 职业建议方案",
+        "statAssessments": "核心素养维度",
+        "statAssessmentsUnit": "项",
+        "statDimensions": "情境判断题目",
+        "statPlan": "画像到方案"
       },
       "preview": {
-        "eyebrow": "Exploration Report",
-        "title": "你的探索结果预览",
+        "eyebrow": "AI Personal Literacy",
+        "title": "你的个人素养画像预览",
         "badge": "示例",
-        "dimR": "现实型",
-        "dimI": "研究型",
-        "dimA": "艺术型",
-        "dimS": "社会型",
-        "dimE": "企业型",
-        "dimC": "常规型",
-        "bar1": "研究型 I",
-        "bar2": "社会型 S",
-        "bar3": "常规型 C",
-        "float1": "AI 深度访谈",
-        "float2": "行动计划"
+        "float1": "个人素养画像",
+        "float2": "学习与职业建议方案",
+        "bar1": "信息核验与批判评估",
+        "bar2": "沟通表达与协作影响",
+        "bar3": "职业适应与持续学习"
       },
       "highlights": {
-        "kicker": "Why AI Career",
-        "title": "不只是做一次测试",
-        "subtitle": "从自我认识、真实证据到下一步行动，形成完整的生涯探索闭环。",
+        "kicker": "Why AI Personal Literacy",
+        "title": "一套核心测评，串起画像与方案",
+        "subtitle": "把分散的自我认识收束到一条主线：先了解自己的 AI 时代素养，再让其他证据为画像补充细节。",
         "scales": {
-          "title": "多维度标准化测评",
-          "desc": "兴趣、性格、价值观、能力、适应力与 AI 时代素养，十余套探索量表自由组合。"
+          "title": "原创 AI 个人素养测评",
+          "desc": "围绕任务拆解、提示构建、信息核验、人机共创、流程编排、伦理责任、沟通协作与持续学习 8 个维度。"
         },
         "interview": {
-          "title": "AI 深度访谈与情境任务",
-          "desc": "通过自适应追问和结构化证据提取，把真实经历转化为可追溯的发现。"
+          "title": "个人素养人物画像",
+          "desc": "核心测评结果为主，其他测评、情境任务与 AI 访谈作为可选补充证据，自动汇入画像。"
         },
         "report": {
-          "title": "可解释的成长报告",
-          "desc": "雷达图、维度排序、推荐理由与限制说明清晰呈现，拒绝黑盒结论。"
+          "title": "个性化学习建议",
+          "desc": "根据画像中较弱的素养维度，给出具体可执行的学习方向与练习内容。"
         },
         "plan": {
-          "title": "7/30/90/1 年行动计划",
-          "desc": "把探索结果转化为具体行动，配合复盘记录、提醒与成长导师周报。"
+          "title": "职业与发展建议方案",
+          "desc": "对照职业方向的能力要求，给出阶段化提升路线图，并可一键生成行动计划。"
         }
       },
       "steps": {
         "kicker": "How It Works",
-        "title": "四步开启你的生涯探索",
-        "subtitle": "无需准备，跟随引导即可完成从测评到行动的完整流程。",
+        "title": "三步从测评到行动",
+        "subtitle": "以 AI 个人素养测评为主线，其他内容都围绕它服务。",
         "s1": {
-          "title": "完善生涯档案",
-          "desc": "填写年龄段、教育或职业背景与成长目标，获得个性化推荐。"
+          "title": "完成 AI 个人素养测评",
+          "desc": "约 12 分钟、32 道原创自评与情境判断题，完成后立即得到 8 个维度的结果。"
         },
         "s2": {
-          "title": "完成测评 / AI 访谈",
-          "desc": "选择标准化问卷、混合测评或情境任务，随时保存断点续测。"
+          "title": "生成个人素养画像",
+          "desc": "画像整合核心测评结果，并可按需补充其他测评、情境任务与 AI 访谈证据。"
         },
         "s3": {
-          "title": "查看成长报告",
-          "desc": "获得结构化计分、AI 综合解释、推荐方向与分享海报 / PDF。"
+          "title": "查看学习与职业建议",
+          "desc": "根据画像中的优势与待提升维度，生成学习重点、方向匹配与分阶段提升方案。"
         },
         "s4": {
-          "title": "执行行动计划",
-          "desc": "拆解为近期到长期目标，记录复盘并持续调整方向。"
+          "title": "按需补充测评或行动计划",
+          "desc": "其他测评在「补充测评」中自由选择；把建议方案转成行动计划并持续复盘。"
         }
       },
       "cta": {
-        "title": "准备好更了解自己了吗？",
-        "desc": "免费完成第一套测评，获得属于你的探索报告与下一步建议。",
-        "primary": "免费开始探索",
-        "secondary": "逛逛职业探索"
+        "title": "准备好认识你的 AI 时代个人素养了吗？",
+        "desc": "完成一份约 12 分钟的原创测评，获得个人素养画像、学习建议与职业发展建议方案。",
+        "primary": "开始 AI 个人素养测评",
+        "secondary": "按需查看补充测评"
       },
       "trust": {
         "kicker": "Trust & Transparency",
         "title": "专业方法与透明边界",
         "subtitle": "我们更希望你知道结果从哪里来、能用来做什么、不能用来做什么。",
         "methodTitle": "量表与方法来源",
-        "methodDesc": "RIASEC、Big Five、职业锚、职业适应力等均有明确理论来源；内置版本为自行编写的探索版，未建立常模，不冒充官方量表。",
+        "methodDesc": "核心 AI 个人素养测评为原创框架，参考通用能力与情境判断题型自行编写；其他补充测评也标注理论来源，不冒充官方量表。",
         "privacyTitle": "隐私与数据控制",
         "privacyDesc": "测评前需完成隐私与 AI 处理授权；未成年人支持监护人授权；登录后可随时导出或删除个人数据。",
         "teamTitle": "跨学科研发原则",
@@ -1497,8 +1498,8 @@
         "case3Title": "职场人转型",
         "case3Desc": "用职业锚、决策效能与学习策略，复盘下一步成长路径。",
         "faqTitle": "常见问题",
-        "q1": "这些测评收费吗？",
-        "a1": "当前 13 套测评全部免费开放，完成测评即可查看在线报告和行动计划。",
+        "q1": "这套测评收费吗？",
+        "a1": "核心 AI 个人素养测评与补充测评当前全部免费开放。",
         "q2": "结果准确吗？有常模吗？",
         "a2": "内置量表为探索版，尚未建立本地常模，因此不提供百分位或人群排名；请把结果当作自我探索线索，而不是诊断或定论。",
         "q3": "AI 会给我贴标签或做心理诊断吗？",
@@ -1517,9 +1518,9 @@
       },
       "entries": {
         "assessments": {
-          "title": "测评中心",
-          "guestDesc": "浏览标准化问卷与情境任务测评。",
-          "desc": "选择适合你的标准化测评或情境任务。"
+          "title": "补充测评（可选）",
+          "guestDesc": "按需浏览其他补充测评。",
+          "desc": "自由选择是否补充其他测评，结果自动汇入画像。"
         },
         "explore": {
           "title": "AI 探索",
@@ -1535,7 +1536,7 @@
         },
         "comprehensive": {
           "title": "综合生涯档案",
-          "desc": "整合兴趣、性格、价值观与能力，查看跨测评综合画像。"
+          "desc": "可选：查看更广的跨测评综合信息。"
         },
         "plans": {
           "title": "行动计划",
@@ -1546,23 +1547,27 @@
           "desc": "用真实任务补充能力证据并获得量规反馈。"
         },
         "careerProfile": {
-          "title": "职业能力画像",
-          "desc": "按职业方向整合跨测评、任务与访谈证据，持续完善能力画像。"
+          "title": "个人素养画像",
+          "desc": "查看 AI 个人素养结果、学习建议、职业方向与补充证据。"
         },
         "directory": {
           "title": "行业与升学资料库",
           "desc": "查看行业趋势、代表雇主、院校与专业目录，并关联职业方向。"
         },
         "roadmap": {
-          "title": "个性化提升方案",
-          "desc": "根据能力画像与目标方向，生成分阶段学习、实践与升学/求职路线图。"
+          "title": "学习与职业建议方案",
+          "desc": "根据画像生成分阶段学习、实践与职业发展建议路线图。"
+        },
+        "literacy": {
+          "title": "AI 个人素养测评",
+          "desc": "核心原创测评：8 个维度、32 道题，生成个人素养画像。"
         }
       },
       "popular": {
-        "kicker": "Assessments",
-        "title": "热门测评",
-        "subtitle": "覆盖兴趣、性格、能力、价值观与 AI 时代素养，全部免费开放。",
-        "empty": "暂无可用测评。"
+        "kicker": "Optional Supplements",
+        "title": "补充测评（可选，不强制）",
+        "subtitle": "AI 个人素养测评是核心；以下其他测评放在一边，你可以完全自由地选择是否完成，结果会自动作为画像的补充证据。",
+        "empty": "暂无可用补充测评。"
       },
       "viewAll": "全部测评 ›",
       "item": {
@@ -1599,7 +1604,7 @@
         "edit": "编辑档案与授权"
       },
       "recommend": {
-        "title": "推荐测评"
+        "title": "推荐补充测评（可选）"
       },
       "report": {
         "title": "最新报告",
@@ -1612,6 +1617,17 @@
         "title": "今日成长任务",
         "viewPlan": "查看行动计划",
         "empty": "暂无行动计划。完成测评报告后可以生成 7 天 / 30 天 / 90 天 / 1 年行动计划。"
+      },
+      "core": {
+        "doneTitle": "你的 AI 个人素养画像已生成",
+        "doneDesc": "核心测评结果已汇总到个人画像；你还可以查看学习建议、职业方向，或按需补充测评。",
+        "viewPortrait": "查看个人画像",
+        "viewRoadmap": "查看学习与职业建议",
+        "topLabel": "画像中较突出的素养",
+        "learningLabel": "下一步学习重点",
+        "startTitle": "先完成 AI 个人素养测评",
+        "startDesc": "用约 12 分钟完成 32 道原创情境题，生成你的个人素养画像，并获得学习与职业建议方案。",
+        "startCta": "开始 AI 个人素养测评"
       }
     },
     "assessments": {
@@ -1619,8 +1635,8 @@
         "description": "浏览标准化测评与情境任务，按兴趣、性格、能力、价值观等分类探索。"
       },
       "hero": {
-        "title": "测评中心",
-        "subtitle": "选择适合你的测评，开始认识自己的兴趣、性格、能力与价值观。"
+        "title": "补充测评（可选）",
+        "subtitle": "以下测评不是必需的；按兴趣自由选择，结果会自动作为 AI 个人素养画像的补充证据。"
       },
       "tabs": {
         "recommended": "推荐",
@@ -1677,7 +1693,10 @@
       "price": {
         "free": "免费",
         "paid": "会员/付费"
-      }
+      },
+      "coreTitle": "AI 个人素养测评（核心）",
+      "coreDesc": "产品主线是原创的 AI 个人素养测评；完成它会生成个人素养画像，并进一步给出学习与职业建议方案。",
+      "coreCta": "前往核心测评"
     },
     "assessment": {
       "meta": {
@@ -2301,15 +2320,15 @@
     },
     "layout": {},
     "careerProfile": {
-      "title": "职业方向能力画像",
-      "metaDescription": "整合跨测评、情境任务与 AI 访谈证据，形成按职业方向组织的用户能力画像、证据来源与能力缺口。",
+      "title": "个人素养画像",
+      "metaDescription": "整合 AI 个人素养测评核心结果与可选补充证据，形成个人素养画像、学习建议与职业方向建议。",
       "backHome": "返回首页",
       "backToComprehensive": "查看综合生涯档案",
-      "heroKicker": "Career Capability Profile",
-      "heroTitle": "你的职业方向能力画像",
-      "heroSubtitle": "把分散在不同测评、情境任务与 AI 访谈中的证据，按八项职业素养整合为动态能力画像，并对照具体职业方向显示证据覆盖、匹配优势与待补强能力。每次完成新证据都会自动更新。",
-      "loginTitle": "登录后查看职业方向能力画像",
-      "loginDesc": "完成能力类测评、情境任务或 AI 访谈后，这里会自动汇总你的能力证据，并对照职业方向给出补强建议。",
+      "heroKicker": "Personal Literacy Portrait",
+      "heroTitle": "你的 AI 个人素养画像",
+      "heroSubtitle": "以 AI 个人素养核心测评为主要依据，其他测评、情境任务与 AI 访谈作为可选补充证据；在这里查看素养结果、学习建议与职业方向。",
+      "loginTitle": "登录后查看个人素养画像",
+      "loginDesc": "完成 AI 个人素养测评后，这里会展示你的核心素养结果、学习建议、职业方向以及补充证据。",
       "goLogin": "去登录",
       "loading": "正在生成职业方向能力画像...",
       "loadFailed": "加载职业方向能力画像失败",
@@ -2321,11 +2340,11 @@
       },
       "highlightsTitle": "画像解读",
       "lastUpdated": "最近更新：{date}",
-      "emptyTitle": "还没有可汇总的能力证据",
-      "emptyDesc": "先完成一项能力类测评、情境任务或 AI 访谈，系统会自动把证据整合进职业方向能力画像。",
-      "goAssessments": "去选择测评",
-      "competenciesTitle": "八项职业素养维度",
-      "competencyNote": "无证据的维度按 0 展示，不代表能力为零；点击下方卡片可展开查看证据来源与更新时间。",
+      "emptyTitle": "还没有可汇总的素养证据",
+      "emptyDesc": "先完成 AI 个人素养测评，系统会自动生成你的个人素养画像；其他测评可作为可选补充。",
+      "goAssessments": "前往 AI 个人素养测评",
+      "competenciesTitle": "素养维度（综合证据）",
+      "competencyNote": "核心测评为主，其他测评、情境任务与 AI 访谈为可选补充证据；无证据的维度按 0 展示，不代表素养为零。点击下方卡片可查看证据来源。",
       "scoredEvidenceCount": "{count} 条计分证据",
       "noScore": "暂无证据",
       "strength": {
@@ -2355,8 +2374,8 @@
         "solid": "已具备"
       },
       "noDirections": "完成能力类测评或情境任务后，这里会显示职业方向匹配与能力缺口。",
-      "nextTitle": "下一步补齐证据",
-      "nextDesc": "根据当前能力缺口优先推荐以下测评，完成后画像会自动更新。",
+      "nextTitle": "可选补充测评",
+      "nextDesc": "以下测评均为可选；完成后会自动补充进画像，让结果更全面。",
       "minutes": "约 {minutes} 分钟",
       "questions": "{count} 题",
       "dataSourcesTitle": "数据来源统计",
@@ -2410,7 +2429,22 @@
           "description": "面对工具、任务和环境变化，能设定学习目标、复盘调整并持续更新能力。"
         }
       },
-      "roadmapLink": "生成个性化提升方案"
+      "roadmapLink": "生成个性化提升方案",
+      "coreTitle": "AI 个人素养核心测评结果",
+      "coreDesc": "来自原创 AI 个人素养测评的 8 项素养得分，是人物画像的主要依据。",
+      "coreDetailCta": "查看测评详情",
+      "coreTopLabel": "较突出的素养",
+      "coreMissingTitle": "先完成 AI 个人素养测评，生成完整个体画像",
+      "coreMissingDesc": "当前画像只包含补充证据。完成核心测评后，这里会展示 8 项核心素养结果，并以此为基础生成学习与职业建议。",
+      "coreStartCta": "开始 AI 个人素养测评",
+      "learningTitle": "根据画像的学习建议",
+      "learningDesc": "以下维度是画像中相对较弱或待验证的部分，可先按建议尝试。",
+      "viewRoadmapCta": "查看完整建议方案",
+      "supplementsTitle": "可选补充测评",
+      "supplementsDesc": "这些补充测评不是必需的，它们的分数与证据会自动汇入画面，帮助补充核心测评没有覆盖的侧面。",
+      "supplementsCta": "添加补充测评",
+      "supplementsEmpty": "还没有补充测评。你完全可以只用核心测评生成画像，也可以按需选择其他测评补充证据。",
+      "supplementTopDimension": "主要贡献维度"
     },
     "directory": {
       "title": "行业与升学资料库",
@@ -2463,16 +2497,16 @@
       "offerUniversitiesTitle": "开设院校（示例）"
     },
     "roadmap": {
-      "title": "个性化提升路线图",
-      "metaDescription": "基于职业方向能力画像、能力缺口与职业资料，生成分阶段的个性化学习、实践与升学求职提升方案。",
-      "backToProfile": "返回职业能力画像",
+      "title": "学习与职业建议方案",
+      "metaDescription": "基于 AI 个人素养画像、能力缺口与职业资料，生成分阶段的学习、实践与职业发展建议方案。",
+      "backToProfile": "返回个人素养画像",
       "directoryLink": "行业与院校资料库",
       "occupationsLink": "职业库",
       "heroKicker": "Personalised roadmap",
-      "heroTitle": "你的个性化提升方案",
-      "heroSubtitle": "结合你的能力证据、目标职业方向、推荐课程证书和相关专业院校，生成从定向探索到学习实践的分阶段路线图，并可一键转为行动计划。",
-      "loginTitle": "登录后生成个性化提升方案",
-      "loginDesc": "完成测评或能力画像后，这里会根据你的目标方向生成具体的提升阶段、学习资源和下一步行动。",
+      "heroTitle": "你的学习与职业建议方案",
+      "heroSubtitle": "基于 AI 个人素养画像中的优势与能力缺口，结合职业方向要求、推荐课程证书、相关专业与院校，生成从定向了解、补齐证据到学习实践的分阶段建议，并可一键转为行动计划。",
+      "loginTitle": "登录后生成学习与职业建议方案",
+      "loginDesc": "完成 AI 个人素养测评后，这里会根据你的画像生成分阶段的学习、实践与职业发展建议。",
       "goLogin": "去登录",
       "loading": "正在生成你的提升方案...",
       "loadFailed": "加载提升方案失败",
@@ -2488,12 +2522,12 @@
       "createPlanAction": "生成行动计划",
       "planTitle": "「{direction}」个性化提升计划",
       "createPlanFailed": "创建行动计划失败",
-      "viewProfile": "查看职业能力画像",
-      "noDirectionTitle": "还没有可生成路线图的方向",
-      "noDirectionDesc": "先完成一项能力类、兴趣类或 AI 时代职业素养测评，系统会根据结果推荐方向并生成提升方案。",
+      "viewProfile": "查看个人素养画像",
+      "noDirectionTitle": "还没有可生成建议方案的方向",
+      "noDirectionDesc": "先完成 AI 个人素养测评（或任意可选补充测评），系统会根据结果生成画像并推荐方向，再给出学习与职业建议方案。",
       "goAssessments": "去选择测评",
-      "stagesTitle": "分阶段提升路线",
-      "stagesSubtitle": "每个阶段都包含目标、具体行动、完成标准与相关资源，可逐步完成并随时回顾。",
+      "stagesTitle": "分阶段学习与职业发展路线",
+      "stagesSubtitle": "每个阶段都包含目标、具体行动、完成标准与资源，可逐步执行并随时复盘。",
       "horizons": {
         "7d": "第 1 周 · 定向了解",
         "30d": "30 天内 · 补齐证据",
@@ -2507,7 +2541,57 @@
       "nextAssessmentsTitle": "建议补齐的测评",
       "minutes": "约 {minutes} 分钟",
       "limitationsTitle": "数据来源与限制说明",
-      "generatedAt": "生成时间：{date}"
+      "generatedAt": "生成时间：{date}",
+      "learningTitle": "根据画像的学习重点",
+      "learningDesc": "以下来自你画像中待提升的素养维度，每个维度都配有可先尝试的学习动作。",
+      "learningFromCore": "来自 AI 个人素养画像",
+      "coreTopLabel": "画像中的突出优势"
+    },
+    "literacy": {
+      "title": "AI 个人素养测评",
+      "metaDescription": "原创 AI 时代个人素养测评：8 个维度、32 道情境题，完成后生成个人素养画像、学习建议与职业发展建议方案。",
+      "backHome": "返回首页",
+      "heroKicker": "AI PERSONAL LITERACY",
+      "heroTitle": "AI 个人素养测评",
+      "heroSubtitle": "通过原创的自评与情境判断题，了解你在 AI 时代的 8 项个人素养，并生成用于学习与职业规划的人物画像。",
+      "loading": "正在加载测评信息...",
+      "loadFailed": "加载 AI 个人素养测评失败",
+      "metaDimensions": "{count} 项素养维度",
+      "metaQuestions": "{count} 道题目",
+      "metaMinutes": "约 {minutes} 分钟",
+      "metaFree": "免费",
+      "loginToStart": "登录并开始测评",
+      "start": "开始 AI 个人素养测评",
+      "starting": "正在创建测评...",
+      "resume": "继续测评",
+      "viewPortrait": "查看个人画像",
+      "viewRoadmap": "查看学习与职业建议",
+      "viewReport": "查看测评报告",
+      "viewSample": "查看示例报告",
+      "completedAt": "完成于 {date}",
+      "statusCompleted": "已完成",
+      "statusInProgress": "进行中",
+      "statusNotStarted": "未开始",
+      "previewKicker": "画像预览",
+      "moreDimensions": "还有 {count} 项素养维度",
+      "resultTitle": "你的 AI 个人素养结果",
+      "resultSubtitle": "以下为本次核心测评的 8 个维度得分，仅作为自我探索与发展参考。",
+      "dimensionsTitle": "测评的 8 项核心素养",
+      "dimensionsSubtitle": "每项素养由 2 道自评反思与 2 道情境判断题共同呈现。",
+      "outcomesTitle": "完成后你会得到什么",
+      "outcomesSubtitle": "测评不是终点，而是画像与建议方案的输入。",
+      "outcomes": {
+        "portraitTitle": "个人素养画像",
+        "portraitDesc": "整合 8 项核心素养结果，其余测评与任务可作为可选补充证据。",
+        "learningTitle": "个性化学习建议",
+        "learningDesc": "针对画像中较弱的维度，给出可执行的学习方向与练习内容。",
+        "careerTitle": "职业与发展建议方案",
+        "careerDesc": "对照职业方向的能力要求，生成阶段化提升路线图，可转成行动计划。"
+      },
+      "notesTitle": "说明与边界",
+      "supplementsTitle": "其他测评只是可选补充",
+      "supplementsDesc": "你完全可以只完成 AI 个人素养测评；如果希望画像更完整，可自由选择其他补充测评、情境任务或 AI 访谈，结果会自动汇入画像。",
+      "supplementsCta": "浏览补充测评"
     }
   }
 }
