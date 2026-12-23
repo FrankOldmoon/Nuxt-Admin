@@ -81,6 +81,22 @@ export default defineEventHandler(async (event): Promise<DashboardMeta> => {
         translatable: isDefault
       })
     }
+    // Built-in standalone pages added after a site saved its custom menu must
+    // still reach admins unless the saved config explicitly hides them.
+    const reportCfg = menuConfig.find(c => c.table === 'report')
+    if (!reportCfg) {
+      const reportDef = defaultMenuMap.get('report')
+      if (reportDef && allowed('report')) {
+        merged.push({
+          table: 'report',
+          label: reportDef.label,
+          icon: reportDef.icon,
+          order: reportDef.order,
+          url: reportDef.url,
+          translatable: true
+        })
+      }
+    }
   } else {
     // No config: show every registered table + every known default page
     // (DEFAULT_MENU may include standalone pages like structure/sessions that
