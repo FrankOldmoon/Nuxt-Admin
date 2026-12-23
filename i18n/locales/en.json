@@ -1003,7 +1003,7 @@
       "openMenu": "Open navigation menu",
       "skipToMain": "Skip to main content",
       "account": "Account menu",
-      "myAccount": "My account",
+      "myAccount": "My Account",
       "comprehensive": "Comprehensive profile",
       "profile": "Career profile",
       "myReports": "My reports",
@@ -1013,17 +1013,17 @@
       "adminDashboard": "Admin dashboard",
       "backToHome": "Back to AI Career home",
       "careerProfile": "Portrait",
-      "literacy": "Literacy",
-      "portrait": "Portrait",
-      "roadmap": "Plan",
-      "supplements": "Supplements"
+      "literacy": "AI Assessment",
+      "portrait": "Capability Portrait",
+      "roadmap": "Growth Plan",
+      "supplements": "Other Assessments"
     },
     "footer": {
       "disclaimer": "Results are for self-exploration only and do not constitute a psychological diagnosis or career decision; dimensions without norms do not provide percentile rankings."
     },
     "title": {
       "home": "AI Personal Literacy · AI Career",
-      "assessments": "Supplementary Assessments",
+      "assessments": "Other Assessments",
       "assessmentDetail": "Assessment Details",
       "quiz": "Take Assessment",
       "explore": "AI Explore",
@@ -1037,7 +1037,7 @@
       "share": "Shared Report",
       "tasks": "Situational Tasks",
       "directory": "Industry & Education Directory",
-      "roadmap": "Learning & Career Plan",
+      "roadmap": "Growth Plan",
       "literacy": "AI Personal Literacy Assessment"
     },
     "interview": {
@@ -1420,7 +1420,8 @@
         "statAssessments": "Core dimensions",
         "statAssessmentsUnit": "",
         "statDimensions": "Situational items",
-        "statPlan": "Portrait to plan"
+        "statPlan": "Portrait to plan",
+        "viewPlan": "View growth plan"
       },
       "preview": {
         "eyebrow": "AI Personal Literacy",
@@ -1635,8 +1636,8 @@
         "description": "Browse standardized assessments and situational tasks by category such as interests, personality, abilities, and values."
       },
       "hero": {
-        "title": "Supplementary Assessments (Optional)",
-        "subtitle": "These assessments are not required. Choose freely by interest; results automatically become supporting evidence for your AI personal literacy portrait."
+        "title": "Other Assessments",
+        "subtitle": "These are all other assessments. They are optional — choose freely, and their results will supplement your capability portrait."
       },
       "tabs": {
         "recommended": "Recommended",
@@ -2320,13 +2321,13 @@
     },
     "layout": {},
     "careerProfile": {
-      "title": "Personal Literacy Portrait",
+      "title": "Capability Portrait",
       "metaDescription": "Integrates the core AI personal literacy result with optional supplementary evidence to form a personal portrait, learning suggestions and career directions.",
       "backHome": "Back to Home",
       "backToComprehensive": "View Comprehensive Profile",
       "heroKicker": "Personal Literacy Portrait",
-      "heroTitle": "Your AI Personal Literacy Portrait",
-      "heroSubtitle": "Primarily based on the core AI personal literacy assessment, with optional evidence from other assessments, tasks and AI interviews; review your literacy results, learning suggestions and career directions here.",
+      "heroTitle": "Your Capability Portrait",
+      "heroSubtitle": "Aggregates every assessment you have completed — the AI personal literacy assessment as the core and other assessments as optional supplements — into one comprehensive data portrait with learning suggestions and career directions.",
       "loginTitle": "Log in to view your personal literacy portrait",
       "loginDesc": "After completing the AI personal literacy assessment, your core results, learning suggestions, career directions and supporting evidence appear here.",
       "goLogin": "Log in",
@@ -2444,7 +2445,10 @@
       "supplementsDesc": "These supplements are optional; their scores and evidence automatically feed the portrait to add detail beyond the core assessment.",
       "supplementsCta": "Add supplementary assessments",
       "supplementsEmpty": "No supplementary assessments yet. You can rely on the core assessment alone, or add others whenever useful.",
-      "supplementTopDimension": "Top contributed dimension"
+      "supplementTopDimension": "Top contributed dimension",
+      "overviewTitle": "Cross-assessment comprehensive data",
+      "overviewDesc": "Combined results from completed interest, personality, values, ability, learning-style and subject-interest assessments.",
+      "overviewModules": "{count} assessments"
     },
     "directory": {
       "title": "Industry & Education Directory",
@@ -2497,14 +2501,14 @@
       "offerUniversitiesTitle": "Universities offering this major (sample)"
     },
     "roadmap": {
-      "title": "Learning & Career Plan",
+      "title": "Growth Plan",
       "metaDescription": "Generate a staged learning, practice and career development plan from your AI personal literacy portrait, gaps and career information.",
       "backToProfile": "Back to personal portrait",
       "directoryLink": "Industry & university directory",
       "occupationsLink": "Occupation library",
       "heroKicker": "Personalised roadmap",
-      "heroTitle": "Your Learning & Career Plan",
-      "heroSubtitle": "Based on the strengths and gaps in your AI personal literacy portrait, combined with career direction requirements, recommended courses/certificates, related majors and universities, this staged plan moves from orientation and evidence-building to learning and practice, and can become an action plan in one click.",
+      "heroTitle": "Your Growth Plan",
+      "heroSubtitle": "Based on your assessment results and capability portrait, this plan organises learning, practice and career development across 7-day, 30-day, 90-day and 1-year horizons, and can become an action plan in one click.",
       "loginTitle": "Log in to generate your learning & career plan",
       "loginDesc": "After completing the AI personal literacy assessment, a staged learning, practice and career development plan will be generated from your portrait.",
       "goLogin": "Log in",
@@ -2545,7 +2549,9 @@
       "learningTitle": "Learning priorities from your portrait",
       "learningDesc": "These come from the dimensions to strengthen in your portrait, each with a concrete first learning action.",
       "learningFromCore": "From your AI personal literacy portrait",
-      "coreTopLabel": "Strongest dimensions in your portrait"
+      "coreTopLabel": "Strongest dimensions in your portrait",
+      "periodsTitle": "Growth plan by time period",
+      "periodsDesc": "Move from near-term actions to a one-year direction, stage by stage."
     },
     "literacy": {
       "title": "AI Personal Literacy Assessment",
