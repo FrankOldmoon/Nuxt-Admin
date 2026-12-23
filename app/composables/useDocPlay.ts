@@ -211,7 +211,7 @@ function detectDocumentLang(root: HTMLElement): DocLang {
   const selector = 'h1, h2, h3, h4, p, li, blockquote, td, th'
   const elements = Array.from(root.querySelectorAll(selector)) as HTMLElement[]
   for (const el of elements) {
-    if (el.closest('.mindmap-card, .tiptap-html-block, .doc-embed-question, button, iframe')) continue
+    if (el.closest('.mindmap-card, .tiptap-html-block, .doc-embed-question, .doc-embed-quiz, button, iframe')) continue
     const text = el.textContent || ''
     for (const ch of text) {
       if (CJK_RE.test(ch)) cjk++
@@ -1152,7 +1152,7 @@ class DocPlayEngine {
           pushItem(el, 'html')
           continue
         }
-        if (el.matches('.doc-embed-question, [data-question-code]')) {
+        if (el.matches('.doc-embed-question, [data-question-code], .doc-embed-quiz')) {
           pushItem(el, 'question')
           continue
         }
@@ -1601,7 +1601,7 @@ class DocPlayEngine {
   private kindOfElement(el: HTMLElement): PlayKind {
     if (/^H[1-6]$/.test(el.tagName)) return 'heading'
     if (el.matches('.tiptap-html-block')) return 'html'
-    if (el.matches('.doc-embed-question, [data-question-code]')) return 'question'
+    if (el.matches('.doc-embed-question, [data-question-code], .doc-embed-quiz')) return 'question'
     if (el.matches('.doc-video-hyperframes')) return 'video'
     if (el.matches('.tiptap-math-block')) return 'math'
     if (el.matches('table')) return 'table'

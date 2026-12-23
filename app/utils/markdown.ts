@@ -1,4 +1,5 @@
 import MarkdownIt from 'markdown-it'
+import { katex } from '@mdit/plugin-katex'
 
 /**
  * Chat Markdown renderer.
@@ -6,6 +7,9 @@ import MarkdownIt from 'markdown-it'
  * Raw HTML stays disabled (model output is untrusted): tags are escaped and
  * only the Markdown subset below becomes markup. Links open in a new tab with
  * `noopener`; markdown-it already rejects `javascript:` URLs.
+ *
+ * KaTeX renders `$...$`, `$$...$$`, `\(...\)` and `\[...\]` so maths answers
+ * (such as IGCSE / A-Level explanations) show real formulas instead of raw TeX.
  */
 const md = new MarkdownIt({
   html: false,
@@ -13,6 +17,8 @@ const md = new MarkdownIt({
   breaks: true,
   typographer: false
 })
+
+md.use(katex, { delimiters: 'all', allowInlineWithSpace: true })
 
 const defaultLinkOpen = md.renderer.rules.link_open
   ?? ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))

@@ -44,6 +44,13 @@ export const IgcseQuestion = blockAtom('igcseQuestion', {
   note: { default: null },
 }, '[Question]', true)
 
+export const IgcseQuiz = blockAtom('igcseQuiz', {
+  title: { default: null },
+  note: { default: null },
+  timeLimit: { default: 0 },
+  questions: { default: () => [] },
+}, '[Quiz]', true)
+
 export const MathInline = Node.create({
   name: 'mathInline',
   group: 'inline',
@@ -65,4 +72,4 @@ export const MathBlock = blockAtom('mathBlock', {
   latex: { default: '' },
 }, '[Math block]')
 
-export default [HtmlBlock, IgcseQuestion, MathInline, MathBlock]
+export default [HtmlBlock, IgcseQuestion, IgcseQuiz, MathInline, MathBlock]

@@ -86,6 +86,32 @@ function buildSegmentsFromJson(json: any, title: string | null | undefined): Rec
     const code = isQuestion ? String(child?.attrs?.code ?? '').trim() : ''
     if (isQuestion && code) {
       next[currentId]!.push({ key: `q:${code}`, kind: 'question', code })
+    } else if (child?.type === 'igcseQuiz') {
+      let raw = child?.attrs?.questions ?? child?.attrs?.codes
+      if (typeof raw === 'string') {
+        try {
+          raw = JSON.parse(raw)
+        } catch {
+          raw = []
+        }
+      }
+      const codes: string[] = Array.isArray(raw)
+        ? raw.flatMap((entry: any): string[] => {
+            if (typeof entry === 'string') return entry.trim() ? [entry.trim()] : []
+            if (entry && typeof entry === 'object') {
+              const value = String(entry.code ?? '').trim()
+              return value ? [value] : []
+            }
+            return []
+          })
+        : []
+      if (codes.length) {
+        for (const quizCode of codes) {
+          next[currentId]!.push({ key: `q:${quizCode}`, kind: 'question', code: quizCode })
+        }
+      } else {
+        next[currentId]!.push({ key: `b:${index}`, kind: 'seen' })
+      }
     } else {
       next[currentId]!.push({ key: `b:${index}`, kind: 'seen' })
     }
@@ -346,7 +372,15 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
       }
 
       const questionCode = child.getAttribute('data-question-code') || ''
-      if (questionCode) {
+      const questionCodes = (child.getAttribute('data-question-codes') || '')
+        .split(',')
+        .map(code => code.trim())
+        .filter(Boolean)
+      if (questionCodes.length) {
+        for (const code of questionCodes) {
+          next[currentId]!.push({ key: `q:${code}`, kind: 'question', code })
+        }
+      } else if (questionCode) {
         next[currentId]!.push({ key: `q:${questionCode}`, kind: 'question', code: questionCode })
       } else {
         const key = `b:${index}`

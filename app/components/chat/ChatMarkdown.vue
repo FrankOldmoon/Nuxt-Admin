@@ -83,4 +83,29 @@ const html = computed(() => renderMarkdown(props.content))
   border-color: var(--ui-border);
 }
 .chat-markdown :deep(strong) { font-weight: 600; }
+.chat-markdown :deep(table) {
+  width: 100%;
+  margin: 0.4rem 0;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.chat-markdown :deep(th),
+.chat-markdown :deep(td) {
+  border: 1px solid var(--ui-border);
+  padding: 0.25rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+}
+.chat-markdown :deep(th) {
+  background: var(--ui-bg-elevated);
+  font-weight: 600;
+}
+.chat-markdown :deep(.katex-display) {
+  margin: 0.45rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.chat-markdown :deep(.katex) {
+  font-size: 1.02em;
+}
 </style>

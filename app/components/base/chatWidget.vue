@@ -6,6 +6,7 @@ import type { ChatUiInstance } from '~/composables/useChatUi'
 import { chatUiRegistry, buildUiSystemPrompt, parseUiReply } from '~/composables/useChatUi'
 import { applyChatCardSeed, chatExtensionsVersion, findChatTool, getChatCatalogProvider, getChatContext, getChatPersona, quoteChatTool } from '~/composables/useChatExtensions'
 import ChatRealtimeVoice from '~/components/chat/ChatRealtimeVoice.vue'
+import ChatMarkdown from '~/components/chat/ChatMarkdown.vue'
 import { useRealtimeVoice } from '~/composables/useRealtimeVoice'
 
 /**
@@ -639,10 +640,10 @@ function onReload() {
         v-if="open"
         role="dialog"
         :aria-label="t('chat.title')"
-        class="relative flex flex-col overflow-hidden rounded-2xl border border-default bg-default shadow-xl"
+        class="flex flex-col overflow-hidden border border-default bg-default shadow-xl"
         :class="expanded
-          ? 'fixed inset-2 z-50 h-auto w-auto sm:inset-6'
-          : 'h-[min(32rem,calc(100dvh-8rem))] w-[min(24rem,calc(100vw-3rem))]'"
+          ? 'fixed inset-0 z-[60] h-dvh w-full max-w-none rounded-none border-0'
+          : 'relative h-[min(32rem,calc(100dvh-8rem))] w-[min(24rem,calc(100vw-3rem))] rounded-2xl'"
         @dragover.prevent="dragging = true"
         @dragleave.prevent="dragging = false"
         @drop.prevent="onDropFiles"
@@ -770,7 +771,11 @@ function onReload() {
                   <span class="max-w-40 truncate">{{ att.name }}</span>
                 </span>
               </div>
-              <div class="whitespace-pre-wrap break-words">
+              <ChatMarkdown
+                v-if="message.role === 'assistant'"
+                :content="messageText(message)"
+              />
+              <div v-else class="whitespace-pre-wrap break-words">
                 {{ messageText(message) }}
               </div>
               <ChatUiBlock
