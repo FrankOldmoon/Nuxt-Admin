@@ -948,6 +948,7 @@ export const DEFAULT_MENU: Array<{
   /** Optional explicit route for standalone (non-CRUD) pages. */
   url?: string
 }> = [
+  { table: 'report', label: 'IGClass Report', icon: 'i-lucide-bar-chart-3', order: 5, url: '/dashboard/report' },
   { table: 'roles', label: 'Roles', icon: 'i-lucide-shield', order: 10 },
   { table: 'users', label: 'Users', icon: 'i-lucide-users', order: 20 },
   { table: 'files', label: 'Files', icon: 'i-lucide-folder-open', order: 30 },

@@ -497,5 +497,10 @@
       "retry": "重試",
       "loading": "載入中..."
     }
+  },
+  "dashboard": {
+    "tables": {
+      "report": "IGClass 數據報表"
+    }
   }
 }

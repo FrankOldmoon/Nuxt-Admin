@@ -897,7 +897,8 @@
       "membershipPlans": "Membership Plans",
       "membershipSubscriptions": "Membership Subscriptions",
       "oauthClients": "OAuth Clients",
-      "templates": "Templates"
+      "templates": "Templates",
+      "report": "IGClass Report"
     },
     "fields": {
       "roles": {

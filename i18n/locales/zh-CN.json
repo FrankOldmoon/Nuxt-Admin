@@ -897,7 +897,8 @@
       "membershipPlans": "会员套餐",
       "membershipSubscriptions": "会员订阅",
       "oauthClients": "OAuth 应用",
-      "templates": "模板管理"
+      "templates": "模板管理",
+      "report": "IGClass 数据报表"
     },
     "fields": {
       "roles": {
