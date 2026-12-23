@@ -65,21 +65,69 @@ export interface WxCode2SessionResult {
   unionid?: string
 }
 
+/**
+ * Local development fallback for WeChat DevTools: when the configured AppID /
+ * AppSecret does not match the AppID of the project open in DevTools,
+ * `jscode2session` rejects the code with 40029. In development only, collapse
+ * to a stable local openid so the rest of the learning flow can be tested.
+ * Production keeps the strict WeChat exchange below.
+ */
+function devWxFallback(): WxCode2SessionResult | null {
+  if (process.env.NODE_ENV === 'production') return null
+  return { openid: 'devtools-local-openid', sessionKey: 'devtools-local-session' }
+}
+
 export async function wxCode2Session(code: string): Promise<WxCode2SessionResult> {
-  const { appid, secret } = await getWxAppIdSecret()
-  const res = await $fetch<{
+  let appid = ''
+  let secret = ''
+  try {
+    const credentials = await getWxAppIdSecret()
+    appid = credentials.appid
+    secret = credentials.secret
+  } catch (error) {
+    const fallback = devWxFallback()
+    if (fallback) {
+      console.warn('[wx] dev mode: wx.appid / wx.secret missing, using local dev login')
+      return fallback
+    }
+    throw error
+  }
+
+  let res: {
     openid?: string
     session_key?: string
     unionid?: string
     errcode?: number
     errmsg?: string
-  }>(`${WX_API_BASE}/sns/jscode2session`, {
-    method: 'GET',
-    query: { appid, secret, js_code: code, grant_type: 'authorization_code' },
-    responseType: 'json'
-  })
+  }
+  try {
+    res = await $fetch<{
+      openid?: string
+      session_key?: string
+      unionid?: string
+      errcode?: number
+      errmsg?: string
+    }>(`${WX_API_BASE}/sns/jscode2session`, {
+      method: 'GET',
+      query: { appid, secret, js_code: code, grant_type: 'authorization_code' },
+      responseType: 'json'
+    })
+  } catch (error) {
+    const fallback = devWxFallback()
+    if (fallback) {
+      console.warn('[wx] dev mode: code2session request failed, using local dev login:', error)
+      return fallback
+    }
+    throw error
+  }
+
   if (!res.openid) {
     console.error('[wx] code2session failed:', res)
+    const fallback = devWxFallback()
+    if (fallback) {
+      console.warn('[wx] dev mode: code2session rejected, using local dev login')
+      return fallback
+    }
     throw createError({
       statusCode: 502,
       statusMessage: 'Bad Gateway',

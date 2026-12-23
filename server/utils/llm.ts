@@ -23,6 +23,9 @@ interface ChatRequest {
   model?: string
   temperature?: number
   maxTokens?: number
+  /** Extra top-level fields merged into the upstream request body (e.g. vendor thinking flags). */
+  extraBody?: Record<string, unknown>
+  signal?: AbortSignal
 }
 
 interface TurnRequest {
@@ -120,6 +123,7 @@ export async function runLlmChatSync(req: ChatRequest): Promise<string> {
     messages.unshift({ role: 'system', content: cfg.systemPrompt })
   }
   const body = {
+    ...(req.extraBody ?? {}),
     model: req.model || cfg.model,
     messages,
     temperature: req.temperature ?? cfg.temperature,
@@ -133,7 +137,8 @@ export async function runLlmChatSync(req: ChatRequest): Promise<string> {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${cfg.apiKey}`
     },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
+    signal: req.signal
   })
   if (!upstream.ok) {
     const errText = await upstream.text()
