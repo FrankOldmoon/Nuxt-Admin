@@ -149,6 +149,9 @@ description: 编写或重写 IGCSE 0580 Mathematics（doc 44）课程章节教�
 - **公共设置（所有 section 共用）**：`configs` 表 key `doc.play.narration`（JSON：`language`、`voiceEn`、`voiceZh`、`rate`、`pitch`、`volume`、`style`、`autoScroll`、`showCursor`），由 `GET /api/doc-play/settings` 返回。
 - **Section 个性化（随 section 入库）**：`doc_sections.meta.narration`（JSONB）字段可选：`language`、`voice`、`rate`、`pitch`、`volume`、`style`、`intro`、`outro`、`keyPoints[]`、`headings{标题文本: 自定义讲解稿}`、`autoScroll`、`showCursor`。每个 subtopic 写 `content` 时同步写 `meta`；topic 导览页 `meta` 可为 `{}`。
 - **讲解验收**：`GET /api/doc/doc/44/<sectionId>` 返回 `section.meta.narration`；Play 时 `/api/tts` 的 voice/rate/pitch 与生效配置一致；`/api/doc-play/narration` 请求带 `personalization.style/keyPoints`；`intro/outro/headings` 覆盖项锁定且不被 AI 改写；长内容自动跟随滚动、鼠标连续移动。
+- **讲解动作时间线（`meta.narration.script`，可选）**：播放器按句子级 `speak / spotlight / laser / annotate / click / wait_for_user / play_video / wait` 动作执行；未提供 script 时会按扫描到的标题/段落/互动块自动编译时间线。自定义 script 的 `scenes[].heading` 匹配标题文本，`target` 使用相对 `.doc-article` 的 CSS 选择器（如 `#heading-3`、`[data-play-id="..."]`、`.tiptap-math-block`）。
+- **检查点状态机**：互动 `htmlBlock` 与 `igcseQuestion` 在讲完提示后进入 `waiting` 状态，先等待学习者在页面上操作或点击 HUD「Continue」，超时时间由 `meta.narration.checkpointTimeoutMs` 控制（默认 15s）；用户未操作超时后才自动演示互动，题目在用户作答/继续后给出简短口语反馈。
+- **舞台叠加层**：讲解时自动显示 spotlight 聚光灯、激光笔光点与公式/标题标注层；暂停或等待操作时隐藏叠加层，允许自由滚动和交互。
 
 ## HyperFrames 视频规范
 

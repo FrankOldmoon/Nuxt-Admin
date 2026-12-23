@@ -273,6 +273,7 @@ HYPERFRAMES_CHROME_SANDBOX=0 PRODUCER_BROWSER_GPU_MODE=software \
   - 控制条：播放/暂停、进度条、时间、**倍速按钮**（0.75×/1×/1.25×/1.5×/2×，同步 `audio.playbackRate`）、重播、CC 字幕开关；播放中 2.2s 后自动隐藏，移动鼠标/点击显示
   - 音频同步：`mix.currentTime` 对齐 `tl.time()`，漂移 >0.35s 时重同步；倍速改变时 `last = performance.now()` 防止时间跳变
   - 支持空格播放/暂停；`prefers-reduced-motion` 可选静态展示
+  - **教师讲解自动播放桥**：播放器脚本需监听 `message`：收到 `{ type: 'doc-play:start-demo', token }` 时自动点击封面/播放按钮并把按钮中心坐标以 `video-node-play-focus` 回传父页面；`doc-play:pause-demo` / `doc-play:resume-demo` / `doc-play:stop-demo` 控制暂停、继续、停止；`#hf-mix` 触发 `ended` 时回传 `{ type: 'video-node-ended', token }`，供阅读页教师模式自动播放视频并等待结束后继续讲解。
 
 > 可直接从 `public/videos/math-g1-5-numbers.html` 或 `math-g2-remainders.html` 抽取
 > `<style id="hf-player-style">` 与最后一段 `(function () { var tl = window.__timelines...)` 脚本，

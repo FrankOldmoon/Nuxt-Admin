@@ -228,7 +228,12 @@ const DEFAULT_CONFIGS = [
   { key: 'llm.model', value: 'gpt-4o-mini', type: 'string', description: 'Default chat model name' },
   { key: 'llm.temperature', value: '0.7', type: 'number', description: 'Default temperature parameter (0-2)' },
   { key: 'llm.maxTokens', value: '2048', type: 'number', description: 'Default maximum number of generated tokens' },
-  { key: 'llm.systemPrompt', value: 'You are a helpful assistant.', type: 'string', description: 'Default system prompt' }
+  { key: 'llm.systemPrompt', value: 'You are a helpful assistant.', type: 'string', description: 'Default system prompt' },
+  // ---- Realtime voice (Qwen-Omni-Realtime WebSocket proxy) ----
+  { key: 'realtime.apiKey', value: '', type: 'string', description: 'DashScope API key for Qwen-Omni-Realtime (env DASHSCOPE_API_KEY overrides)' },
+  { key: 'realtime.url', value: 'wss://llm-ah9nj9rrxgvw01kj.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime', type: 'string', description: 'Qwen-Omni-Realtime WebSocket endpoint' },
+  { key: 'realtime.model', value: 'qwen3.8-omni-flash-realtime', type: 'string', description: 'Realtime voice model name' },
+  { key: 'realtime.voice', value: 'Tina', type: 'string', description: 'Realtime voice name' }
 ]
 
 export async function seed(db: Database): Promise<void> {

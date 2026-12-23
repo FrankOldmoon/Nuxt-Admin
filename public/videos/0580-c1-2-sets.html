@@ -742,5 +742,61 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
       })();
     
     </script>
+
+<script id="doc-play-bridge">
+(function(){
+  var currentToken = '';
+  function post(type, extra){
+    var data = { type: type, token: currentToken };
+    if (extra) { for (var k in extra) data[k] = extra[k]; }
+    try { parent.postMessage(data, '*'); } catch (e) {}
+  }
+  function posterEl(){ return document.getElementById('hf-poster'); }
+  function playEl(){ return document.getElementById('hf-play'); }
+  function audioEl(){ return document.getElementById('hf-mix'); }
+  function visible(el){ if(!el) return false; var r=el.getBoundingClientRect(); return r.width>0 && r.height>0 && getComputedStyle(el).display !== 'none'; }
+  function focusTarget(){
+    var p = posterEl();
+    if (visible(p)) return p;
+    return playEl();
+  }
+  function startPlayback(){
+    var p = posterEl();
+    if (visible(p)) { p.click(); return; }
+    var a = audioEl(); var b = playEl();
+    if (a && a.paused && b) b.click();
+  }
+  window.addEventListener('message', function(e){
+    var d = e && e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'doc-play:start-demo') {
+      currentToken = d.token || '';
+      var t = focusTarget();
+      if (t) { var r = t.getBoundingClientRect(); post('video-node-play-focus', { x: r.left + r.width / 2, y: r.top + r.height / 2 }); }
+      setTimeout(startPlayback, 550);
+    } else if (d.type === 'doc-play:pause-demo') {
+      var a = audioEl();
+      if (a && !a.paused) { window.__docPlayPausedByTeacher = true; a.pause(); }
+    } else if (d.type === 'doc-play:resume-demo') {
+      var a = audioEl();
+      if (a && a.paused && window.__docPlayPausedByTeacher) { window.__docPlayPausedByTeacher = false; a.play().catch(function(){}); }
+    } else if (d.type === 'doc-play:stop-demo') {
+      var a = audioEl();
+      if (a && !a.paused) a.pause();
+      window.__docPlayPausedByTeacher = false;
+      currentToken = '';
+    }
+  });
+  document.addEventListener('DOMContentLoaded', function(){
+    var a = audioEl();
+    if (a) {
+      a.addEventListener('ended', function(){ post('video-node-ended'); });
+      a.addEventListener('play', function(){ window.__docPlayPausedByTeacher = false; });
+    }
+  });
+  var a0 = audioEl();
+  if (a0) a0.addEventListener('ended', function(){ post('video-node-ended'); });
+})();
+</script>
 </body>
 </html>

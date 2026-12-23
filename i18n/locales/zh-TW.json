@@ -179,16 +179,16 @@
     "uploadFailed": "上傳失敗"
   },
   "chat": {
-    "title": "AI 助手",
-    "subtitle": "檔案處理、課堂雜事，直接說",
-    "open": "開啟 AI 助手",
-    "close": "關閉 AI 助手",
+    "title": "課程問答",
+    "subtitle": "課程知識點、題目與考試答疑",
+    "open": "開啟課程問答",
+    "close": "關閉課程問答",
     "clear": "開始新對話",
     "placeholder": "輸入你的問題...",
     "hint": "Enter 傳送 · Shift+Enter 換行",
-    "welcomeTitle": "有什麼可以幫你？",
-    "welcomeHint": "隨便問，回答會即時串流輸出。",
-    "loginHint": "登入後即可與 AI 助手對話。",
+    "welcomeTitle": "想問什麼課程問題？",
+    "welcomeHint": "可以問概念、公式、解題思路或考試技巧，回答會即時串流輸出。",
+    "loginHint": "登入後即可開始課程問答。",
     "login": "去登入",
     "error": "出了點問題，請稍後重試。",
     "attach": "加入檔案",
@@ -213,7 +213,7 @@
     "creditCancelled": "已取消，未扣積分。",
     "creditInsufficient": "積分不足，請先到積分頁儲值。",
     "papers": {
-      "example": "試試：幫我下載 2024 年 AQA GCSE Chemistry 真題",
+      "example": "試試：幫我講講這道 0580 數列題的思路",
       "found": "在 {course} 找到 {count} 份檔案：",
       "choose": "請在下面選擇需要的檔案下載：",
       "downloading": "已開始下載：{title}",
@@ -224,6 +224,22 @@
       "openCourse": "開啟課程真題頁",
       "questionPaper": "試卷",
       "markScheme": "評分標準"
+    },
+    "realtime": {
+      "button": "即時語音對話",
+      "title": "即時語音對話",
+      "connecting": "正在連接即時語音…",
+      "listening": "請說話，我在聽",
+      "speaking": "AI 正在回答…",
+      "muted": "麥克風已靜音",
+      "you": "你",
+      "assistant": "AI",
+      "hint": "點擊下方按鈕結束對話；你可以直接打斷 AI 說話。",
+      "mute": "靜音",
+      "unmute": "取消靜音",
+      "stop": "結束對話",
+      "retry": "重試",
+      "error": "語音連線發生問題"
     }
   },
   "profile": {

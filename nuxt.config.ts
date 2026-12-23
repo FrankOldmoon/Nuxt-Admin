@@ -143,6 +143,14 @@ export default defineNuxtConfig({
   // cross-origin isolated. Scope the headers to the igclass pages so the rest of
   // the site (OAuth popups, third-party embeds) keeps working normally.
   routeRules: {
+    // KaTeX woff2 fonts used by section HTML blocks inside sandboxed iframes:
+    // cross-origin font fetches need CORS and the files never change.
+    '/fonts/katex/**': {
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'public, max-age=31536000, immutable'
+      }
+    },
     '/igclass/**': {
       headers: {
         'Cross-Origin-Opener-Policy': 'same-origin',

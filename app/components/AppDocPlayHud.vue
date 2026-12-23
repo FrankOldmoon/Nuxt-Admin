@@ -21,11 +21,24 @@
                 {{ caption || t('igclass.toc.playStarting') }}
               </p>
               <p class="doc-play-hud__meta">
-                {{ t('igclass.toc.playStep', { current: step + 1, total: total || 0 }) }}
+                <span
+                  v-if="waiting"
+                  class="font-semibold text-primary"
+                >{{ t('igclass.toc.waitingHint') }}</span>
+                <span v-else>{{ t('igclass.toc.playStep', { current: step + 1, total: total || 0 }) }}</span>
               </p>
             </div>
           </div>
           <div class="flex shrink-0 items-center gap-1">
+            <UButton
+              v-if="waiting"
+              icon="i-lucide-play"
+              size="sm"
+              color="primary"
+              variant="solid"
+              :label="t('igclass.toc.continue')"
+              @click="continueWait"
+            />
             <UButton
               icon="i-lucide-chevron-up"
               size="sm"
@@ -78,9 +91,11 @@ const {
   step,
   total,
   paused,
+  waiting,
   caption,
   status,
   togglePause,
+  continueWait,
   nextStep,
   prevStep,
   exitPlay
@@ -89,6 +104,7 @@ const {
 const statusIcon = computed(() => {
   if (status.value === 'done') return 'i-lucide-circle-check-big'
   if (status.value === 'error') return 'i-lucide-triangle-alert'
+  if (status.value === 'waiting') return 'i-lucide-hand'
   if (status.value === 'loading') return 'i-lucide-loader-circle'
   return paused.value ? 'i-lucide-pause' : 'i-lucide-audio-lines'
 })

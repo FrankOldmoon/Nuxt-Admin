@@ -179,16 +179,16 @@
     "uploadFailed": "Error al subir"
   },
   "chat": {
-    "title": "Asistente de IA",
-    "subtitle": "Archivos y tareas de clase: solo pregunta",
-    "open": "Abrir asistente de IA",
-    "close": "Cerrar asistente de IA",
+    "title": "Preguntas de curso",
+    "subtitle": "Conceptos, preguntas y exámenes",
+    "open": "Abrir preguntas de curso",
+    "close": "Cerrar preguntas de curso",
     "clear": "Nueva conversación",
     "placeholder": "Escribe tu pregunta...",
     "hint": "Enter para enviar · Mayús+Enter para nueva línea",
-    "welcomeTitle": "¿En qué puedo ayudarte?",
-    "welcomeHint": "Pregunta lo que quieras: las respuestas llegan en tiempo real.",
-    "loginHint": "Inicia sesión para hablar con el asistente de IA.",
+    "welcomeTitle": "¿Qué pregunta de curso tienes?",
+    "welcomeHint": "Pregunta por conceptos, fórmulas, resolución o consejos de examen: las respuestas llegan en tiempo real.",
+    "loginHint": "Inicia sesión para hacer preguntas de curso.",
     "login": "Iniciar sesión",
     "error": "Algo salió mal. Inténtalo de nuevo.",
     "attach": "Adjuntar archivos",
@@ -213,7 +213,7 @@
     "creditCancelled": "Cancelado: no se gastaron créditos.",
     "creditInsufficient": "Créditos insuficientes. Recarga en la página de créditos.",
     "papers": {
-      "example": "Prueba: descargar el examen 2024 AQA GCSE Chemistry",
+      "example": "Prueba: explícame cómo resolver este ejercicio de sucesiones 0580",
       "found": "Se encontraron {count} archivo(s) para {course}:",
       "choose": "Elige el archivo que necesitas:",
       "downloading": "Iniciando descarga: {title}",
@@ -224,6 +224,22 @@
       "openCourse": "Abrir exámenes del curso",
       "questionPaper": "Examen",
       "markScheme": "Criterios de corrección"
+    },
+    "realtime": {
+      "button": "Voz en vivo",
+      "title": "Conversación de voz en vivo",
+      "connecting": "Conectando voz en tiempo real…",
+      "listening": "Habla — estoy escuchando",
+      "speaking": "La IA está respondiendo…",
+      "muted": "Micrófono silenciado",
+      "you": "Tú",
+      "assistant": "IA",
+      "hint": "Finaliza la conversación abajo; puedes interrumpir a la IA mientras habla.",
+      "mute": "Silenciar",
+      "unmute": "Reactivar",
+      "stop": "Finalizar conversación",
+      "retry": "Reintentar",
+      "error": "Error en la conexión de voz"
     }
   },
   "profile": {

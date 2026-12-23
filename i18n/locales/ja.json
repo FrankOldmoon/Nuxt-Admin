@@ -179,16 +179,16 @@
     "uploadFailed": "アップロードに失敗しました"
   },
   "chat": {
-    "title": "AI アシスタント",
-    "subtitle": "ファイル作業も授業の雑務も、聞くだけ",
-    "open": "AI アシスタントを開く",
-    "close": "AI アシスタントを閉じる",
+    "title": "コース質問",
+    "subtitle": "コースの知識・問題・試験の質問に回答",
+    "open": "コース質問を開く",
+    "close": "コース質問を閉じる",
     "clear": "新しいチャット",
     "placeholder": "質問を入力...",
     "hint": "Enter で送信 · Shift+Enter で改行",
-    "welcomeTitle": "何をお手伝いしましょう？",
-    "welcomeHint": "何でも聞いてください。回答はリアルタイムで届きます。",
-    "loginHint": "ログインすると AI アシスタントと会話できます。",
+    "welcomeTitle": "どんな課程の質問がありますか？",
+    "welcomeHint": "概念・公式・解法・試験のコツなどを質問できます。回答はリアルタイムで届きます。",
+    "loginHint": "ログインするとコースの質問ができます。",
     "login": "ログイン",
     "error": "問題が発生しました。もう一度お試しください。",
     "attach": "ファイルを添付",
@@ -213,7 +213,7 @@
     "creditCancelled": "キャンセルしました。クレジットは消費されていません。",
     "creditInsufficient": "クレジットが不足しています。クレジットページでチャージしてください。",
     "papers": {
-      "example": "例：2024 年 AQA GCSE Chemistry の過去問をダウンロード",
+      "example": "例：この 0580 数列問題の解き方を教えて",
       "found": "{course} で {count} 件見つかりました：",
       "choose": "ダウンロードするファイルを選んでください：",
       "downloading": "ダウンロードを開始：{title}",
@@ -224,6 +224,22 @@
       "openCourse": "コースの過去問を開く",
       "questionPaper": "問題用紙",
       "markScheme": "採点基準"
+    },
+    "realtime": {
+      "button": "リアルタイム音声",
+      "title": "リアルタイム音声会話",
+      "connecting": "リアルタイム音声に接続中…",
+      "listening": "お話しください",
+      "speaking": "AI が回答中…",
+      "muted": "マイクはミュート中",
+      "you": "あなた",
+      "assistant": "AI",
+      "hint": "下のボタンで会話を終了できます。AI の発話中に割り込めます。",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "stop": "会話を終了",
+      "retry": "再試行",
+      "error": "音声接続でエラーが発生しました"
     }
   },
   "profile": {

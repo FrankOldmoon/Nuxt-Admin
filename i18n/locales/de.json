@@ -179,16 +179,16 @@
     "uploadFailed": "Hochladen fehlgeschlagen"
   },
   "chat": {
-    "title": "KI-Assistent",
-    "subtitle": "Dateien und Unterrichtsalltag – einfach fragen",
-    "open": "KI-Assistent öffnen",
-    "close": "KI-Assistent schließen",
+    "title": "Kursfragen",
+    "subtitle": "Kursinhalte, Aufgaben und Prüfungsfragen",
+    "open": "Kursfragen öffnen",
+    "close": "Kursfragen schließen",
     "clear": "Neuen Chat starten",
     "placeholder": "Frage eingeben...",
     "hint": "Enter zum Senden · Umschalt+Enter für neue Zeile",
-    "welcomeTitle": "Wie kann ich helfen?",
-    "welcomeHint": "Fragen Sie alles – Antworten erscheinen in Echtzeit.",
-    "loginHint": "Melden Sie sich an, um mit dem KI-Assistenten zu chatten.",
+    "welcomeTitle": "Welche Kursfrage hast du?",
+    "welcomeHint": "Frage nach Begriffen, Formeln, Lösungswegen oder Prüfungstipps – Antworten erscheinen in Echtzeit.",
+    "loginHint": "Melden Sie sich an, um Kursfragen zu stellen.",
     "login": "Anmelden",
     "error": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
     "attach": "Dateien anhängen",
@@ -213,7 +213,7 @@
     "creditCancelled": "Abgebrochen – keine Credits verbraucht.",
     "creditInsufficient": "Nicht genug Credits. Bitte auf der Credit-Seite aufladen.",
     "papers": {
-      "example": "Beispiel: Prüfung 2024 AQA GCSE Chemistry herunterladen",
+      "example": "Beispiel: Erkläre mir den Lösungsweg dieser 0580-Folgenaufgabe",
       "found": "{count} Datei(en) für {course} gefunden:",
       "choose": "Wählen Sie die gewünschte Datei:",
       "downloading": "Download startet: {title}",
@@ -224,6 +224,22 @@
       "openCourse": "Prüfungen des Kurses öffnen",
       "questionPaper": "Prüfungsaufgaben",
       "markScheme": "Lösungsschema"
+    },
+    "realtime": {
+      "button": "Live-Sprache",
+      "title": "Live-Sprachdialog",
+      "connecting": "Echtzeit-Sprache wird verbunden…",
+      "listening": "Sprechen Sie – ich höre zu",
+      "speaking": "Die KI antwortet…",
+      "muted": "Mikrofon stummgeschaltet",
+      "you": "Du",
+      "assistant": "KI",
+      "hint": "Beende das Gespräch unten; du kannst die KI beim Sprechen unterbrechen.",
+      "mute": "Stumm",
+      "unmute": "Stummschaltung aus",
+      "stop": "Gespräch beenden",
+      "retry": "Erneut versuchen",
+      "error": "Fehler bei der Sprachverbindung"
     }
   },
   "profile": {

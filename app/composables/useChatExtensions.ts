@@ -99,11 +99,21 @@ export interface ChatCatalogProvider {
   allowedToolIds?: () => Promise<Set<string> | undefined>
 }
 
+/** Context handed to a module-provided chat persona builder. */
+export interface ChatPersonaContext {
+  loggedIn: boolean
+  region?: ChatRegion
+}
+
+/** A module may replace the widget's default "website tool assistant" persona. */
+export type ChatPersonaBuilder = (ctx: ChatPersonaContext) => string | null | undefined
+
 const uiCards = new Map<string, ChatUiCard>()
 const toolEntries = new Map<string, ChatToolEntry>()
 const seedHandlers = new Map<string, (payload: ChatCardSeedPayload) => void>()
 let billing: ChatToolBillingHandler | null = null
 let catalog: ChatCatalogProvider | null = null
+let personaBuilder: ChatPersonaBuilder | null = null
 
 /**
  * Bumped whenever a module registers something. Modules load after the first
@@ -194,6 +204,25 @@ export function getChatCatalogProvider(): ChatCatalogProvider | null {
   return catalog
 }
 
+/**
+ * Register a module-specific chat persona. When present the widget sends this
+ * text as the system prompt instead of the base file-tool assistant prompt.
+ */
+export function registerChatPersona(builder: ChatPersonaBuilder): void {
+  personaBuilder = builder
+  bump()
+}
+
+export function getChatPersona(ctx: ChatPersonaContext): string | null {
+  if (!personaBuilder) return null
+  try {
+    const text = personaBuilder(ctx)
+    return typeof text === 'string' && text.trim() ? text.trim() : null
+  } catch {
+    return null
+  }
+}
+
 /** Test helper: drop everything a module registered. */
 export function resetChatExtensions(): void {
   uiCards.clear()
@@ -201,4 +230,5 @@ export function resetChatExtensions(): void {
   seedHandlers.clear()
   billing = null
   catalog = null
+  personaBuilder = null
 }

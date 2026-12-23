@@ -4,7 +4,9 @@ import type { ChatAttachment, ToolCallOutput, ToolCallRequest } from '~/composab
 import { buildAttachmentNote, buildChatSystemPrompt, executeToolCall, parseToolReply } from '~/composables/useChatTools'
 import type { ChatUiInstance } from '~/composables/useChatUi'
 import { chatUiRegistry, buildUiSystemPrompt, parseUiReply } from '~/composables/useChatUi'
-import { applyChatCardSeed, chatExtensionsVersion, findChatTool, getChatCatalogProvider, quoteChatTool } from '~/composables/useChatExtensions'
+import { applyChatCardSeed, chatExtensionsVersion, findChatTool, getChatCatalogProvider, getChatPersona, quoteChatTool } from '~/composables/useChatExtensions'
+import ChatRealtimeVoice from '~/components/chat/ChatRealtimeVoice.vue'
+import { useRealtimeVoice } from '~/composables/useRealtimeVoice'
 
 /**
  * Floating AI chat widget (bottom-right).
@@ -86,6 +88,13 @@ const { streamLlmChat } = useLlmChat()
 
 const open = ref(false)
 const expanded = ref(false)
+const voiceOpen = ref(false)
+const voiceInstructions = ref('')
+const realtimeVoice = useRealtimeVoice()
+const { active: playActive, pauseNarration, resumeNarration } = useDocPlay()
+let pausedNarrationForChat = false
+
+const REALTIME_DEFAULT_INSTRUCTIONS = 'You are a helpful course knowledge Q&A tutor. Reply in the user\'s language. Explain concepts, formulas and problem-solving steps clearly, and help the student understand the method.'
 const input = ref('')
 const messages = ref<ChatUiMessage[]>([])
 const status = ref<ChatStatus>('ready')
@@ -95,10 +104,10 @@ const attachError = ref('')
 const fileInput = ref<HTMLInputElement | null>(null)
 const dragging = ref(false)
 
-/** Starter prompts: most teachers do not know the bot can touch files. */
+/** Starter prompts for the course knowledge Q&A persona. */
 const suggestions = computed(() => String(locale.value).toLowerCase().startsWith('zh')
-  ? ['删掉这个 PDF 的第 2 页', '把图片压缩到 1 MB 以内', '这个表格按班级拆成多个文件', '把这几个文件打包成 ZIP']
-  : ['Delete page 2 of this PDF', 'Compress these photos under 1 MB', 'Split this sheet by class', 'Zip these files together'])
+  ? ['解释一下这道数学题的解题思路', '这个物理公式什么时候适用？', '帮我梳理这个章节的考试重点', '这道真题的易错点在哪里？']
+  : ['Explain the approach to this maths problem', 'When does this physics formula apply?', 'Summarise the exam focus of this chapter', 'What are the common mistakes in this question?'])
 
 function useSuggestion(text: string) {
   input.value = text
@@ -138,6 +147,39 @@ onMounted(() => {
   } catch {
     skipConfirm.value = false
   }
+})
+
+function startRealtimeVoice() {
+  if (!isLoggedIn.value) return
+  voiceInstructions.value = getChatPersona({ loggedIn: isLoggedIn.value, region: region.value }) || REALTIME_DEFAULT_INSTRUCTIONS
+  voiceOpen.value = true
+  realtimeVoice.start({ instructions: voiceInstructions.value })
+}
+
+function closeRealtimeVoice() {
+  realtimeVoice.stop()
+  voiceOpen.value = false
+}
+
+// In teacher playback mode: opening the chat pauses narration, closing it resumes.
+watch(open, (isOpen) => {
+  if (isOpen) {
+    if (playActive.value && pauseNarration()) pausedNarrationForChat = true
+    return
+  }
+  if (voiceOpen.value) closeRealtimeVoice()
+  if (pausedNarrationForChat) {
+    pausedNarrationForChat = false
+    resumeNarration()
+  }
+})
+
+watch(playActive, (active) => {
+  if (!active) {
+    pausedNarrationForChat = false
+    return
+  }
+  if (open.value && pauseNarration()) pausedNarrationForChat = true
 })
 
 watch(skipConfirm, (value) => {
@@ -214,7 +256,10 @@ function reset() {
   status.value = 'ready'
 }
 
-onBeforeUnmount(revokeOutputUrls)
+onBeforeUnmount(() => {
+  revokeOutputUrls()
+  realtimeVoice.stop()
+})
 
 /**
  * One streaming LLM turn. The tool-protocol system prompt is prepended
@@ -254,9 +299,12 @@ async function run(prompt: string, appendUser = true, attachments: ChatAttachmen
   const baseHistory: LlmChatMessage[] = messages.value
     .filter(m => m.id !== assistant.id && m.parts[0]?.text)
     .map(m => ({ role: m.role, content: messageText(m) + buildAttachmentNote(m.attachments ?? []) }))
+  // A module (e.g. igclass) may supply its own persona; otherwise fall back to
+  // the base tool/UI assistant protocol.
+  const persona = getChatPersona({ loggedIn: isLoggedIn.value, region: region.value })
   const systemMsg: LlmChatMessage = {
     role: 'system',
-    content: `${buildChatSystemPrompt()}\n\n${buildUiSystemPrompt(isLoggedIn.value, region.value, allowedToolIds.value)}`
+    content: persona || `${buildChatSystemPrompt()}\n\n${buildUiSystemPrompt(isLoggedIn.value, region.value, allowedToolIds.value)}`
   }
 
   status.value = 'submitted'
@@ -604,6 +652,16 @@ function onReload() {
             </p>
           </div>
           <UButton
+            v-if="isLoggedIn && !voiceOpen"
+            icon="i-lucide-audio-lines"
+            color="primary"
+            variant="soft"
+            size="xs"
+            class="shrink-0"
+            :label="t('chat.realtime.button')"
+            @click="startRealtimeVoice"
+          />
+          <UButton
             :icon="expanded ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'"
             color="neutral"
             variant="ghost"
@@ -630,6 +688,7 @@ function onReload() {
           />
         </div>
 
+        <template v-if="!voiceOpen">
         <!-- Messages -->
         <div class="min-h-0 flex-1 overflow-y-auto px-1 py-3">
           <div
@@ -868,6 +927,13 @@ function onReload() {
             class="rounded-xl border border-default"
           />
         </div>
+        </template>
+
+        <ChatRealtimeVoice
+          v-else
+          :instructions="voiceInstructions"
+          @close="closeRealtimeVoice"
+        />
       </div>
     </Transition>
 

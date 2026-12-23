@@ -2,6 +2,10 @@
 const { locale } = useI18n()
 const { fetchUser } = useAuth()
 const route = useRoute()
+// Floating AI assistant lives on the app shell so pages with `layout: false`
+// (igclass subject/records/paper etc.) get it too; hidden only on embed-only pages.
+// It stays available in teacher play mode (opening it pauses narration).
+const hideChat = computed(() => /(?:^|\/)embed\/?/.test(route.path))
 
 // Register demo field transformers (used by FieldMeta getter/setter keys, e.g.
 // templates.price). See app/composables/useFieldTransform.ts for the API.
@@ -131,5 +135,6 @@ useSeoMeta({
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <BaseChatWidget v-if="!hideChat" />
   </UApp>
 </template>

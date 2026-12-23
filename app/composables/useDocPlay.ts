@@ -15,7 +15,7 @@ import type { Ref } from 'vue'
  * 状态用 useState 共享（TOC、布局、HUD 都要读取）；播放引擎是客户端单例。
  */
 
-export type DocPlayStatus = 'idle' | 'loading' | 'speaking' | 'done' | 'error'
+export type DocPlayStatus = 'idle' | 'loading' | 'speaking' | 'paused' | 'waiting' | 'done' | 'error'
 
 type DocLang = 'zh' | 'en'
 
@@ -35,6 +35,45 @@ export interface DocPlayGlobalSettings {
 }
 
 /** Per-section narration personalization (doc_sections.meta.narration). */
+export type DocPlayActionType
+  = | 'speak'
+    | 'spotlight'
+    | 'laser'
+    | 'annotate'
+    | 'click'
+    | 'wait_for_user'
+    | 'play_video'
+    | 'wait'
+
+/** Declarative teacher-play script action stored in `meta.narration.script`. */
+export interface DocPlayScriptAction {
+  type: DocPlayActionType
+  /** Spoken sentence for `speak` actions. */
+  text?: string
+  /** CSS selector relative to `.doc-article` for spotlight/laser/annotate/click. */
+  target?: string
+  /** Prompt shown in the HUD while waiting for learner interaction. */
+  prompt?: string
+  /** Timeout for `wait_for_user` checkpoints (ms). */
+  timeoutMs?: number
+  /** `question` waits for an answer; `interactive` waits for widget interaction. */
+  variant?: 'question' | 'interactive'
+  /** Optional duration for `wait` actions (ms). */
+  ms?: number
+  style?: 'box' | 'underline'
+}
+
+export interface DocPlayScriptScene {
+  id?: string
+  heading?: string
+  actions: DocPlayScriptAction[]
+}
+
+export interface DocPlayScript {
+  version?: number
+  scenes: DocPlayScriptScene[]
+}
+
 export interface DocSectionNarrationMeta {
   language?: 'auto' | 'en' | 'zh'
   voice?: string
@@ -49,6 +88,10 @@ export interface DocSectionNarrationMeta {
   headings?: Record<string, string>
   autoScroll?: boolean
   showCursor?: boolean
+  /** Optional per-section custom storyboard/action timeline. */
+  script?: DocPlayScript
+  /** How long to wait for learner interaction at checkpoints before auto-demo. */
+  checkpointTimeoutMs?: number
 }
 
 export const DEFAULT_DOC_PLAY_SETTINGS: DocPlayGlobalSettings = {
@@ -68,6 +111,7 @@ interface DocPlayState {
   step: Ref<number>
   total: Ref<number>
   paused: Ref<boolean>
+  waiting: Ref<boolean>
   caption: Ref<string>
   status: Ref<DocPlayStatus>
   error: Ref<string>
@@ -102,6 +146,16 @@ interface PlayClip {
   charEnd: number
   totalChars: number
 }
+
+type RuntimeAction
+  = | { type: 'spotlight', el: HTMLElement, kind: PlayKind }
+    | { type: 'laser', el: HTMLElement }
+    | { type: 'annotate', el: HTMLElement, style: 'box' | 'underline' }
+    | { type: 'speak', clip: PlayClip }
+    | { type: 'click', el?: HTMLElement, selector?: string }
+    | { type: 'wait_for_user', el: HTMLElement, variant: 'question' | 'interactive', prompt: string, timeoutMs: number }
+    | { type: 'video', el: HTMLElement }
+    | { type: 'wait', ms: number }
 
 const CONTAINER_SELECTOR = '.doc-article'
 const MAX_BLOCK_CHARS = 900
@@ -551,11 +605,27 @@ class DocPlayEngine {
   private audioUrls = new Map<string, Promise<string>>()
   private resolvedUrls = new Set<string>()
   private disposed = false
+  private activeDemo: { el: HTMLElement, iframe: HTMLIFrameElement, kind: PlayKind, token: string } | null = null
+  private demoSeq = 0
+  private cursorOverride: { iframe?: HTMLIFrameElement, el?: HTMLElement, relX?: number, relY?: number, until: number } | null = null
+  private videoWaitEnd: (() => void) | null = null
+  private videoWaitCancel: (() => void) | null = null
+  private checkpointResolve: ((reason: 'user' | 'continue' | 'timeout') => void) | null = null
+  private checkpointCancel: (() => void) | null = null
+  private spotlightEl: HTMLElement | null = null
+  private annotationEl: HTMLElement | null = null
+  private annotationStyle: 'box' | 'underline' = 'underline'
+  private spotlightNode: HTMLElement | null = null
+  private laserNode: HTMLElement | null = null
+  private annotationNode: HTMLElement | null = null
 
   constructor(state: DocPlayState) {
     this.state = state
     document.addEventListener('fullscreenchange', this.onFullscreenChange)
     document.addEventListener('keydown', this.onKeydown)
+    window.addEventListener('message', this.onWindowMessage)
+    window.addEventListener('wheel', this.onUserWheel, { passive: true })
+    window.addEventListener('touchstart', this.onUserWheel, { passive: true })
   }
 
   // ---- Fullscreen + play lifecycle ----
@@ -576,9 +646,12 @@ class DocPlayEngine {
     this.state.error.value = ''
     this.state.status.value = 'loading'
     this.state.caption.value = ''
+    this.state.waiting.value = false
     this.activeItemProgress = 0
     this.currentClipMeta = null
     document.documentElement.classList.add('doc-play-mode')
+    this.mountOverlays()
+    this.applyEmbeddedPlayMode(true)
     this.startCursorLoop()
 
     await nextTick()
@@ -615,14 +688,20 @@ class DocPlayEngine {
     this.stopRun()
     this.state.active.value = false
     this.state.paused.value = false
+    this.state.waiting.value = false
     this.state.status.value = 'idle'
     this.state.caption.value = ''
     this.state.error.value = ''
     this.state.step.value = 0
     this.activeItemProgress = 0
     this.currentClipMeta = null
+    this.stopItemDemo()
+    this.cancelVideoWait()
+    this.cancelCheckpoint()
     document.documentElement.classList.remove('doc-play-mode')
+    this.applyEmbeddedPlayMode(false)
     this.clearHighlight()
+    this.unmountOverlays()
     this.stopCursorLoop()
     this.unmountCursor()
     this.revokeAudio()
@@ -641,7 +720,40 @@ class DocPlayEngine {
     this.exit()
     document.removeEventListener('fullscreenchange', this.onFullscreenChange)
     document.removeEventListener('keydown', this.onKeydown)
+    window.removeEventListener('message', this.onWindowMessage)
+    window.removeEventListener('wheel', this.onUserWheel)
+    window.removeEventListener('touchstart', this.onUserWheel)
     if (this.clickTimer) clearTimeout(this.clickTimer)
+  }
+
+  private onUserWheel = () => {
+    if (this.state.active.value) {
+      // Let the reader scroll freely for a moment without the teacher cursor snapping back.
+      this.followSuppressUntil = performance.now() + 3500
+    }
+  }
+
+  private onWindowMessage = (e: MessageEvent) => {
+    if (!this.state.active.value) return
+    const data = e.data as Record<string, unknown> | null
+    if (!data || typeof data !== 'object') return
+    const active = this.activeDemo
+    if (!active || data.token !== active.token) return
+    if (data.type === 'html-node-play-focus' || data.type === 'video-node-play-focus') {
+      const x = Number(data.x)
+      const y = Number(data.y)
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        this.cursorOverride = { iframe: active.iframe, relX: x, relY: y, until: performance.now() + 1400 }
+      }
+      return
+    }
+    if (data.type === 'html-node-user-interact' && this.checkpointResolve) {
+      this.checkpointResolve('user')
+      return
+    }
+    if (data.type === 'video-node-ended') {
+      this.videoWaitEnd?.()
+    }
   }
 
   private tryRequestFullscreen() {
@@ -690,57 +802,120 @@ class DocPlayEngine {
       this.nextStep()
     } else if (e.key === ' ' || e.code === 'Space') {
       e.preventDefault()
-      this.togglePause()
+      if (this.state.waiting.value) this.continueWait()
+      else this.togglePause()
     }
+  }
+
+  continueWait() {
+    if (!this.state.waiting.value) return
+    this.checkpointResolve?.('continue')
   }
 
   // ---- Step controls (called from TOC / HUD) ----
 
   togglePause() {
     if (!this.state.active.value) return
-    if (this.state.status.value === 'done' || this.state.status.value === 'error') {
-      this.goToStep(this.state.step.value)
+    if (this.state.waiting.value) {
+      this.continueWait()
       return
     }
-    this.state.paused.value = !this.state.paused.value
-    if (this.state.paused.value) {
+    if (this.state.status.value === 'done' || this.state.status.value === 'error') {
+      this.goToStep(this.state.step.value, false)
+      return
+    }
+    const willPause = !this.state.paused.value
+    this.state.paused.value = willPause
+    const demo = this.activeDemo
+    if (willPause) {
       try {
         this.currentAudio?.pause()
       } catch {
         // ignore
       }
-    } else {
-      const audio = this.currentAudio
-      if (audio) void audio.play().catch(() => {})
+      demo?.iframe?.contentWindow?.postMessage({ type: 'doc-play:pause-demo', token: demo.token }, '*')
+      return
     }
+    if (this.currentAudio) {
+      void this.currentAudio.play().catch(() => {})
+      demo?.iframe?.contentWindow?.postMessage({ type: 'doc-play:resume-demo', token: demo.token }, '*')
+      return
+    }
+    if (this.state.status.value === 'paused') {
+      this.goToStep(this.state.step.value, false)
+      return
+    }
+    demo?.iframe?.contentWindow?.postMessage({ type: 'doc-play:resume-demo', token: demo.token }, '*')
   }
 
-  goToStep(index: number) {
+  /** Pause narration while another overlay (e.g. the chat widget) is open. */
+  pauseForOverlay(): boolean {
+    if (!this.state.active.value || this.state.paused.value) return false
+    this.state.paused.value = true
+    try {
+      this.currentAudio?.pause()
+    } catch {
+      // ignore
+    }
+    const demo = this.activeDemo
+    demo?.iframe?.contentWindow?.postMessage({ type: 'doc-play:pause-demo', token: demo.token }, '*')
+    return true
+  }
+
+  /** Resume narration that was paused for an overlay, without restarting a finished step. */
+  resumeFromOverlay(): void {
+    if (!this.state.active.value || !this.state.paused.value) return
+    this.state.paused.value = false
+    const demo = this.activeDemo
+    if (this.currentAudio) {
+      void this.currentAudio.play().catch(() => {})
+      demo?.iframe?.contentWindow?.postMessage({ type: 'doc-play:resume-demo', token: demo.token }, '*')
+      return
+    }
+    if (this.state.status.value === 'paused') {
+      this.goToStep(this.state.step.value, false)
+      return
+    }
+    demo?.iframe?.contentWindow?.postMessage({ type: 'doc-play:resume-demo', token: demo.token }, '*')
+  }
+
+  goToStep(index: number, keepPaused = false) {
     if (!this.state.active.value || !this.steps.length) return
     const next = Math.max(0, Math.min(this.steps.length - 1, index))
+    const pausedNavigation = keepPaused && this.state.paused.value
     this.stopRun()
     this.state.step.value = next
-    this.state.paused.value = false
+    this.state.paused.value = pausedNavigation
     this.state.error.value = ''
+    if (pausedNavigation) {
+      this.state.status.value = 'paused'
+      const step = this.steps[next]
+      if (step) {
+        const token = ++this.token
+        this.state.caption.value = step.items[0]?.text || ''
+        void this.focusElement(step.heading, 'heading', token)
+      }
+      return
+    }
     this.state.status.value = 'loading'
     void this.runFrom(next)
   }
 
   goToHeading(id: string) {
     const index = this.headings.findIndex(el => el.id === id)
-    if (index >= 0) this.goToStep(index)
+    if (index >= 0) this.goToStep(index, this.state.paused.value)
   }
 
   nextStep() {
-    this.goToStep(this.state.step.value + 1)
+    this.goToStep(this.state.step.value + 1, this.state.paused.value)
   }
 
   prevStep() {
-    this.goToStep(this.state.step.value - 1)
+    this.goToStep(this.state.step.value - 1, this.state.paused.value)
   }
 
   replayStep() {
-    this.goToStep(this.state.step.value)
+    this.goToStep(this.state.step.value, false)
   }
 
   private stopRun() {
@@ -751,6 +926,66 @@ class DocPlayEngine {
     this.currentAudio = null
     this.currentClipMeta = null
     this.activeItemProgress = 0
+    this.stopItemDemo()
+    this.cancelVideoWait()
+    this.cancelCheckpoint()
+  }
+
+  private cancelCheckpoint() {
+    const cancel = this.checkpointCancel
+    this.checkpointResolve = null
+    this.checkpointCancel = null
+    cancel?.()
+    this.state.waiting.value = false
+  }
+
+  private stopItemDemo() {
+    const active = this.activeDemo
+    if (active?.iframe?.contentWindow) {
+      try {
+        active.iframe.contentWindow.postMessage({ type: 'doc-play:stop-demo', token: active.token }, '*')
+      } catch {
+        // iframe may have been removed
+      }
+    }
+    this.activeDemo = null
+    this.cursorOverride = null
+  }
+
+  private startItemDemo(el: HTMLElement, kind: PlayKind): void {
+    this.stopItemDemo()
+    if (kind !== 'html' && kind !== 'video') return
+    const iframe = el.querySelector('iframe') as HTMLIFrameElement | null
+    if (!iframe || !iframe.contentWindow) return
+    const token = `docplay-${++this.demoSeq}`
+    this.activeDemo = { el, iframe, kind, token }
+    try {
+      iframe.contentWindow.postMessage({ type: 'doc-play:start-demo', token }, '*')
+    } catch {
+      // ignore
+    }
+  }
+
+  private cancelVideoWait() {
+    const cancel = this.videoWaitCancel
+    this.videoWaitEnd = null
+    this.videoWaitCancel = null
+    cancel?.()
+  }
+
+  private waitForVideoEnd(token: number): Promise<boolean> {
+    return new Promise((resolve) => {
+      let settled = false
+      const done = (ok: boolean) => {
+        if (settled) return
+        settled = true
+        this.videoWaitEnd = null
+        this.videoWaitCancel = null
+        resolve(ok)
+      }
+      this.videoWaitEnd = () => done(token === this.token && this.state.active.value)
+      this.videoWaitCancel = () => done(false)
+    })
   }
 
   // ---- Shared settings + section personalization ----
@@ -814,6 +1049,10 @@ class DocPlayEngine {
     }
     this.autoScroll = (rawNarration.autoScroll ?? globalSettings.autoScroll) !== false
     this.showCursor = (rawNarration.showCursor ?? globalSettings.showCursor) !== false
+    this.checkpointTimeoutMs = clampNumber(rawNarration.checkpointTimeoutMs, 15000, 2000, 120000)
+    this.customScript = rawNarration.script && Array.isArray(rawNarration.script.scenes) && rawNarration.script.scenes.length
+      ? rawNarration.script
+      : null
   }
 
   private applySectionIntroOutro(): void {
@@ -1326,74 +1565,343 @@ class DocPlayEngine {
     }
   }
 
+  /** Compile a step into a sentence-level action timeline and execute it. */
   private async playStep(stepIndex: number, token: number): Promise<boolean> {
     const step = this.steps[stepIndex]
     if (!step) return false
+    const actions = this.compileStepActions(step)
+    if (!actions.length) return true
+    return await this.executeStepActions(actions, token)
+  }
 
-    const clips: PlayClip[] = []
-    for (const item of step.items) {
-      const text = trimSpeech(item.text, item.kind === 'heading' ? 160 : MAX_BLOCK_CHARS)
-      if (!text) continue
-      const chunks = splitIntoChunks(text, item.kind === 'heading' ? 140 : CHUNK_CHARS)
-      if (!chunks.length) continue
-      const lengths = chunks.map(chunk => Math.max(1, chunk.length))
-      const totalChars = lengths.reduce((sum, value) => sum + value, 0)
-      let acc = 0
-      chunks.forEach((chunk, idx) => {
-        const start = acc
-        acc += lengths[idx]!
-        clips.push({
-          el: item.el,
-          kind: item.kind,
-          text: chunk,
-          firstOfEl: idx === 0,
-          lastOfEl: idx === chunks.length - 1,
-          charStart: start,
-          charEnd: acc,
-          totalChars
-        })
-      })
+  private buildClipsFromText(el: HTMLElement, kind: PlayKind, rawText: string): PlayClip[] {
+    const text = trimSpeech(rawText, kind === 'heading' ? 160 : MAX_BLOCK_CHARS)
+    if (!text) return []
+    const chunks = splitIntoChunks(text, kind === 'heading' ? 140 : CHUNK_CHARS)
+    if (!chunks.length) return []
+    const lengths = chunks.map(chunk => Math.max(1, chunk.length))
+    const totalChars = lengths.reduce((sum, value) => sum + value, 0)
+    let acc = 0
+    return chunks.map((chunk, idx) => {
+      const start = acc
+      acc += lengths[idx]!
+      return {
+        el,
+        kind,
+        text: chunk,
+        firstOfEl: idx === 0,
+        lastOfEl: idx === chunks.length - 1,
+        charStart: start,
+        charEnd: acc,
+        totalChars
+      }
+    })
+  }
+
+  private kindOfElement(el: HTMLElement): PlayKind {
+    if (/^H[1-6]$/.test(el.tagName)) return 'heading'
+    if (el.matches('.tiptap-html-block')) return 'html'
+    if (el.matches('.doc-embed-question, [data-question-code]')) return 'question'
+    if (el.matches('.doc-video-hyperframes')) return 'video'
+    if (el.matches('.tiptap-math-block')) return 'math'
+    if (el.matches('table')) return 'table'
+    if (el.matches('.mindmap-card')) return 'mindmap'
+    return 'prose'
+  }
+
+  private resolvePlayTarget(selector: string | undefined, fallback: HTMLElement): HTMLElement {
+    if (!selector) return fallback
+    try {
+      const root = document.querySelector(CONTAINER_SELECTOR) || document
+      const found = root.querySelector(selector) as HTMLElement | null
+      if (found) return found
+    } catch {
+      // invalid selector: use fallback
     }
-    if (!clips.length) return true
+    return fallback
+  }
 
-    for (let i = 0; i < clips.length; i++) {
-      const clip = clips[i]!
+  private isInteractiveHtml(el: HTMLElement): boolean {
+    const iframe = el.querySelector('iframe') as HTMLIFrameElement | null
+    const srcdoc = iframe?.getAttribute('srcdoc') || ''
+    return /data-gx-widget|gx-predict|class="gx-token|class="gx-btn|class="gx-L|class="gx-R|<button|<details/.test(srcdoc)
+  }
+
+  private compileCustomScene(scene: DocPlayScriptScene, step: PlayStep): RuntimeAction[] {
+    const actions: RuntimeAction[] = []
+    const defaultEl = step.items[0]?.el || step.heading
+    for (const item of scene.actions || []) {
+      if (!item || typeof item !== 'object') continue
+      if (item.type === 'speak') {
+        if (!item.text) continue
+        const el = this.resolvePlayTarget(item.target, defaultEl)
+        const kind = this.kindOfElement(el)
+        const clips = this.buildClipsFromText(el, kind, item.text)
+        clips.forEach(clip => actions.push({ type: 'speak', clip }))
+        continue
+      }
+      if (item.type === 'spotlight') {
+        const el = this.resolvePlayTarget(item.target, defaultEl)
+        actions.push({ type: 'spotlight', el, kind: this.kindOfElement(el) })
+        continue
+      }
+      if (item.type === 'laser') {
+        actions.push({ type: 'laser', el: this.resolvePlayTarget(item.target, defaultEl) })
+        continue
+      }
+      if (item.type === 'annotate') {
+        actions.push({ type: 'annotate', el: this.resolvePlayTarget(item.target, defaultEl), style: item.style || 'box' })
+        continue
+      }
+      if (item.type === 'click') {
+        if (item.target) {
+          const el = this.resolvePlayTarget(item.target, defaultEl)
+          actions.push({ type: 'click', el, selector: item.target })
+        }
+        continue
+      }
+      if (item.type === 'wait_for_user') {
+        const el = this.resolvePlayTarget(item.target, defaultEl)
+        actions.push({
+          type: 'wait_for_user',
+          el,
+          variant: item.variant || (this.kindOfElement(el) === 'question' ? 'question' : 'interactive'),
+          prompt: item.prompt || (this.documentLang === 'zh' ? '请在页面上试一试，然后继续。' : 'Try it on screen, then continue when you are ready.'),
+          timeoutMs: clampNumber(item.timeoutMs, this.checkpointTimeoutMs, 1000, 120000)
+        })
+        continue
+      }
+      if (item.type === 'play_video') {
+        const el = this.resolvePlayTarget(item.target, step.items.find(i => i.kind === 'video')?.el || defaultEl)
+        actions.push({ type: 'video', el })
+        continue
+      }
+      if (item.type === 'wait') {
+        actions.push({ type: 'wait', ms: clampNumber(item.ms, 500, 0, 30000) })
+      }
+    }
+    return actions
+  }
+
+  private compileStepActions(step: PlayStep): RuntimeAction[] {
+    if (this.customScript) {
+      const headingKey = normalizeHeadingKey(step.heading.textContent || '')
+      const scene = this.customScript.scenes.find(s => s.heading && normalizeHeadingKey(s.heading) === headingKey)
+      if (scene && Array.isArray(scene.actions) && scene.actions.length) {
+        const custom = this.compileCustomScene(scene, step)
+        if (custom.length) return custom
+      }
+    }
+    const actions: RuntimeAction[] = []
+    const zh = this.documentLang === 'zh'
+    step.items.forEach((item, itemIndex) => {
+      actions.push({ type: 'spotlight', el: item.el, kind: item.kind })
+      const clips = this.buildClipsFromText(item.el, item.kind, item.text)
+      clips.forEach((clip, clipIndex) => {
+        actions.push({ type: 'speak', clip })
+        if (clipIndex < clips.length - 1) actions.push({ type: 'wait', ms: 110 })
+      })
+      if (item.kind === 'question') {
+        actions.push({
+          type: 'wait_for_user',
+          el: item.el,
+          variant: 'question',
+          prompt: zh ? '先试着自己作答，然后点击继续。' : 'Try the question yourself, then continue when you are ready.',
+          timeoutMs: this.checkpointTimeoutMs
+        })
+      } else if (item.kind === 'html' && this.isInteractiveHtml(item.el)) {
+        actions.push({
+          type: 'wait_for_user',
+          el: item.el,
+          variant: 'interactive',
+          prompt: zh ? '先在页面上动手试一试，完成后继续。' : 'Try the interactive block on screen, then continue when you are ready.',
+          timeoutMs: this.checkpointTimeoutMs
+        })
+      } else if (item.kind === 'video') {
+        actions.push({ type: 'video', el: item.el })
+      }
+      if (itemIndex < step.items.length - 1) actions.push({ type: 'wait', ms: 520 })
+    })
+    return actions
+  }
+
+  private async executeStepActions(actions: RuntimeAction[], token: number): Promise<boolean> {
+    for (let i = 0; i < actions.length; i++) {
+      const action = actions[i]!
       if (token !== this.token || !this.state.active.value) return false
-
-      if (clip.firstOfEl) {
-        const focused = await this.focusElement(clip.el, clip.kind === 'heading', token)
-        if (!focused) return false
-      }
-
-      this.currentClipMeta = clip
-      this.state.caption.value = clip.text
-      const url = await this.fetchAudioUrl(clip.text, token).catch(() => null)
-      if (token !== this.token) return false
-      if (!url) {
-        // TTS failed for this chunk: skip it, keep the section moving.
+      if (action.type === 'spotlight') {
+        if (this.activeFocusEl === action.el) {
+          this.setSpotlight(action.el, action.kind)
+        } else {
+          const focused = await this.focusElement(action.el, action.kind, token)
+          if (!focused) return false
+        }
         continue
       }
-
-      const nextClip = clips[i + 1]
-      if (nextClip) void this.fetchAudioUrl(nextClip.text, token).catch(() => {})
-
-      const ready = await this.waitReady(token)
-      if (!ready) return false
-
-      const played = await this.playUrl(url, token)
-      if (token !== this.token) return false
-      if (!played) {
-        if (this.state.status.value === 'error') return false
+      if (action.type === 'laser') {
+        this.cursorOverride = { el: action.el, until: performance.now() + 1400 }
+        this.pulseCursor()
         continue
       }
-
-      const gap = clip.lastOfEl ? 520 : 110
-      if (i < clips.length - 1) {
-        const keep = await this.wait(gap, token)
+      if (action.type === 'annotate') {
+        this.setAnnotation(action.el, action.style)
+        continue
+      }
+      if (action.type === 'speak') {
+        const clip = action.clip
+        if (this.activeFocusEl !== clip.el) {
+          const focused = await this.focusElement(clip.el, clip.kind, token)
+          if (!focused) return false
+        }
+        this.currentClipMeta = clip
+        this.state.caption.value = clip.text
+        const url = await this.fetchAudioUrl(clip.text, token).catch(() => null)
+        if (token !== this.token) return false
+        if (!url) continue
+        for (let j = i + 1; j < actions.length; j++) {
+          const next = actions[j]
+          if (next?.type === 'speak') {
+            void this.fetchAudioUrl(next.clip.text, token).catch(() => {})
+            break
+          }
+        }
+        const ready = await this.waitReady(token)
+        if (!ready) return false
+        const played = await this.playUrl(url, token)
+        if (token !== this.token) return false
+        if (!played && this.state.status.value === 'error') return false
+        continue
+      }
+      if (action.type === 'click') {
+        if (action.el && action.el.isConnected) {
+          this.cursorOverride = { el: action.el, until: performance.now() + 1200 }
+          this.pulseCursor()
+          action.el.click()
+        } else if (action.selector && this.activeDemo?.iframe?.contentWindow) {
+          this.activeDemo.iframe.contentWindow.postMessage({ type: 'doc-play:click-selector', selector: action.selector, token: this.activeDemo.token }, '*')
+        }
+        continue
+      }
+      if (action.type === 'wait_for_user') {
+        const keep = await this.runCheckpoint(action, token)
+        if (!keep) return false
+        continue
+      }
+      if (action.type === 'video') {
+        const ok = await this.playVideoItem(action.el, token)
+        if (!ok || token !== this.token) return false
+        continue
+      }
+      if (action.type === 'wait') {
+        const keep = await this.wait(action.ms, token)
         if (!keep) return false
       }
     }
     return true
+  }
+
+  private questionFeedback(el: HTMLElement, reason: 'user' | 'continue' | 'timeout'): string {
+    const zh = this.documentLang === 'zh'
+    const text = (el.innerText || '').toLowerCase()
+    if (reason === 'timeout') {
+      return zh ? '我们先来看屏幕上的答案和解析。' : 'Let\'s look at the answer and explanation on screen.'
+    }
+    if (/incorrect|not quite|wrong|回答错误|答错/.test(text)) {
+      return zh ? '还差一点，我们一起来看解析，找到需要调整的步骤。' : 'Not quite — let\'s read the explanation and find the step to adjust.'
+    }
+    if (/correct answer|explanation|correct!|正确答案|解析|回答正确|答对/.test(text)) {
+      return zh ? '做得很好，请再核对一下解析和步骤。' : 'Well done — check the explanation to confirm your method.'
+    }
+    return zh ? '完成得不错，我们继续。' : 'Nice work — let us continue.'
+  }
+
+  private async speakAdHoc(text: string, token: number): Promise<boolean> {
+    const cleaned = enforceLanguage(text, this.documentLang).trim()
+    if (!cleaned) return true
+    this.currentClipMeta = null
+    this.state.caption.value = cleaned
+    const url = await this.fetchAudioUrl(cleaned, token).catch(() => null)
+    if (token !== this.token) return false
+    if (!url) return true
+    const ready = await this.waitReady(token)
+    if (!ready) return false
+    await this.playUrl(url, token)
+    return token === this.token && this.state.active.value
+  }
+
+  private async runCheckpoint(action: Extract<RuntimeAction, { type: 'wait_for_user' }>, token: number): Promise<boolean> {
+    this.state.waiting.value = true
+    this.state.status.value = 'waiting'
+    this.state.caption.value = action.prompt
+    const el = action.el
+    const reason = await new Promise<'user' | 'continue' | 'timeout'>((resolve) => {
+      let settled = false
+      let timer: ReturnType<typeof setTimeout> | null = null
+      const cleanups: Array<() => void> = []
+      const done = (value: 'user' | 'continue' | 'timeout') => {
+        if (settled) return
+        settled = true
+        if (timer) clearTimeout(timer)
+        cleanups.forEach(fn => fn())
+        this.checkpointResolve = null
+        this.checkpointCancel = null
+        this.state.waiting.value = false
+        resolve(value)
+      }
+      this.checkpointResolve = done
+      this.checkpointCancel = () => done('continue')
+
+      if (action.variant === 'question') {
+        const buttons = Array.from(el.querySelectorAll('button, [role="button"]')) as HTMLElement[]
+        const actionButtons = buttons.filter(btn => /submit|show answer|check|confirm|提交|查看答案|检查|确认/i.test((btn.textContent || '').trim()))
+        const targets = actionButtons.length ? actionButtons : [el]
+        const onClick = () => done('user')
+        targets.forEach(target => target.addEventListener('click', onClick, true))
+        cleanups.push(() => targets.forEach(target => target.removeEventListener('click', onClick, true)))
+        const onKey = (e: Event) => {
+          if (e instanceof KeyboardEvent && e.key === 'Enter') done('user')
+        }
+        el.addEventListener('keydown', onKey, true)
+        cleanups.push(() => el.removeEventListener('keydown', onKey, true))
+      } else {
+        const iframe = el.querySelector('iframe') as HTMLIFrameElement | null
+        if (iframe?.contentWindow) {
+          const demoToken = `docplay-${++this.demoSeq}`
+          this.activeDemo = { el, iframe, kind: 'html', token: demoToken }
+          iframe.contentWindow.postMessage({ type: 'doc-play:arm', token: demoToken }, '*')
+          cleanups.push(() => this.stopItemDemo())
+        }
+      }
+      timer = setTimeout(() => done('timeout'), action.timeoutMs)
+    })
+
+    if (token !== this.token || !this.state.active.value) return false
+    if (this.state.status.value === 'waiting') this.state.status.value = 'speaking'
+    if (action.variant === 'question') {
+      const feedback = this.questionFeedback(el, reason)
+      if (feedback) {
+        const keep = await this.speakAdHoc(feedback, token)
+        if (!keep) return false
+      }
+    } else if (reason === 'timeout') {
+      this.state.caption.value = this.documentLang === 'zh' ? '我们来看一下它是怎么操作的。' : 'Let me show you how it works.'
+      this.startItemDemo(el, 'html')
+      const keep = await this.wait(3600, token)
+      this.stopItemDemo()
+      if (!keep) return false
+    }
+    return true
+  }
+
+  private async playVideoItem(el: HTMLElement, token: number): Promise<boolean> {
+    const iframe = el.querySelector('iframe') as HTMLIFrameElement | null
+    if (!iframe) return true
+    this.startItemDemo(el, 'video')
+    this.state.caption.value = this.documentLang === 'zh' ? '正在播放视频总览…' : 'Playing the video overview…'
+    const ended = await this.waitForVideoEnd(token)
+    if (token !== this.token || !this.state.active.value) return false
+    this.stopItemDemo()
+    return ended
   }
 
   private fetchAudioUrl(text: string, token: number): Promise<string> {
@@ -1494,7 +2002,17 @@ class DocPlayEngine {
 
   // ---- Focus highlight + continuous cursor / scroll follow ----
 
-  private async focusElement(el: HTMLElement, isHeading: boolean, token: number): Promise<boolean> {
+  private async focusElement(el: HTMLElement, kind: PlayKind, token: number): Promise<boolean> {
+    this.stopItemDemo()
+    if (kind === 'html') {
+      const frame = el.querySelector('iframe') as HTMLIFrameElement | null
+      try {
+        frame?.contentWindow?.postMessage({ type: 'doc-play:mode', enabled: true }, '*')
+      } catch {
+        // ignore
+      }
+    }
+    const isHeading = kind === 'heading'
     if (this.activeHighlight && this.activeHighlight !== el) {
       this.activeHighlight.classList.remove('doc-play-focus', 'doc-play-focus-heading')
     }
@@ -1505,6 +2023,7 @@ class DocPlayEngine {
 
     const keep = await this.alignToElement(el, isHeading, token)
     if (!keep) return false
+    this.setSpotlight(el, kind)
     this.pulseCursor()
     return true
   }
@@ -1515,6 +2034,121 @@ class DocPlayEngine {
     }
     this.activeHighlight = null
     this.activeFocusEl = null
+    this.spotlightEl = null
+    this.annotationEl = null
+    this.hideOverlays()
+  }
+
+  private setSpotlight(el: HTMLElement | null, kind?: PlayKind) {
+    this.spotlightEl = el
+    if (!el) {
+      this.annotationEl = null
+      return
+    }
+    if (kind === 'math') this.setAnnotation(el, 'box')
+    else if (kind === 'heading') this.setAnnotation(el, 'underline')
+    else this.annotationEl = null
+  }
+
+  /** Tell htmlBlock iframes to enlarge their embedded typography in teacher play mode. */
+  private applyEmbeddedPlayMode(enabled: boolean) {
+    const root = document.querySelector(CONTAINER_SELECTOR)
+    if (!root) return
+    root.querySelectorAll('.tiptap-html-block iframe').forEach((frame) => {
+      try {
+        const iframe = frame as HTMLIFrameElement
+        iframe.contentWindow?.postMessage({ type: 'doc-play:mode', enabled }, '*')
+      } catch {
+        // iframe not ready / detached
+      }
+    })
+  }
+
+  private setAnnotation(el: HTMLElement | null, style: 'box' | 'underline') {
+    this.annotationEl = el
+    this.annotationStyle = style
+  }
+
+  private mountOverlays() {
+    if (this.spotlightNode) return
+    const spot = document.createElement('div')
+    spot.className = 'doc-play-spotlight'
+    spot.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(spot)
+    this.spotlightNode = spot
+    const laser = document.createElement('div')
+    laser.className = 'doc-play-laser'
+    laser.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(laser)
+    this.laserNode = laser
+    const ann = document.createElement('div')
+    ann.className = 'doc-play-annotation'
+    ann.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(ann)
+    this.annotationNode = ann
+  }
+
+  private unmountOverlays() {
+    this.spotlightNode?.remove()
+    this.laserNode?.remove()
+    this.annotationNode?.remove()
+    this.spotlightNode = null
+    this.laserNode = null
+    this.annotationNode = null
+    this.spotlightEl = null
+    this.annotationEl = null
+  }
+
+  private hideOverlays() {
+    if (this.spotlightNode) this.spotlightNode.style.opacity = '0'
+    if (this.laserNode) this.laserNode.style.opacity = '0'
+    if (this.annotationNode) this.annotationNode.style.opacity = '0'
+  }
+
+  private syncOverlays() {
+    const spot = this.spotlightNode
+    if (spot) {
+      if (this.spotlightEl && this.spotlightEl.isConnected) {
+        const rect = this.spotlightEl.getBoundingClientRect()
+        const pad = 10
+        const left = Math.max(-200, rect.left - pad)
+        const top = Math.max(-200, rect.top - pad)
+        const width = Math.min(Math.max(24, rect.width + pad * 2), window.innerWidth + 400)
+        const height = Math.min(Math.max(24, rect.height + pad * 2), window.innerHeight + 400)
+        spot.style.opacity = '1'
+        spot.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`
+        spot.style.width = `${Math.round(width)}px`
+        spot.style.height = `${Math.round(height)}px`
+      } else {
+        spot.style.opacity = '0'
+      }
+    }
+    const annotation = this.annotationNode
+    if (annotation) {
+      if (this.annotationEl && this.annotationEl.isConnected) {
+        const rect = this.annotationEl.getBoundingClientRect()
+        annotation.classList.toggle('is-box', this.annotationStyle === 'box')
+        annotation.classList.toggle('is-underline', this.annotationStyle === 'underline')
+        annotation.style.opacity = '1'
+        if (this.annotationStyle === 'box') {
+          const pad = 7
+          annotation.style.transform = `translate3d(${Math.round(rect.left - pad)}px, ${Math.round(rect.top - pad)}px, 0)`
+          annotation.style.width = `${Math.round(rect.width + pad * 2)}px`
+          annotation.style.height = `${Math.round(rect.height + pad * 2)}px`
+        } else {
+          annotation.style.transform = `translate3d(${Math.round(rect.left)}px, ${Math.round(rect.bottom - 3)}px, 0)`
+          annotation.style.width = `${Math.round(rect.width)}px`
+          annotation.style.height = '6px'
+        }
+      } else {
+        annotation.style.opacity = '0'
+      }
+    }
+    const laser = this.laserNode
+    if (laser) {
+      laser.style.opacity = this.showCursor ? '1' : '0'
+      laser.style.transform = `translate3d(${Math.round(this.cursorPos.x)}px, ${Math.round(this.cursorPos.y)}px, 0)`
+    }
   }
 
   private getScroller(): HTMLElement | null {
@@ -1576,8 +2210,8 @@ class DocPlayEngine {
       this.followSuppressUntil = performance.now() + 430
       if (scroller) scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: 'smooth' })
       else window.scrollTo({ top: window.scrollY + delta, behavior: 'smooth' })
-      const keep = await this.wait(360, token)
-      if (!keep) return false
+      await sleep(360)
+      if (token !== this.token || !this.state.active.value) return false
     }
     return true
   }
@@ -1607,6 +2241,10 @@ class DocPlayEngine {
   }
 
   private updateCursorAndScroll() {
+    if (this.state.paused.value) {
+      this.hideOverlays()
+      return
+    }
     const el = this.activeFocusEl
     if (!el) return
     const clip = this.currentClipMeta
@@ -1623,8 +2261,22 @@ class DocPlayEngine {
     const horizontalPad = Math.min(36, rect.width * 0.1)
     const usableWidth = Math.max(24, rect.width - horizontalPad * 2)
     const usableHeight = Math.max(8, rect.height - 14)
-    const rawX = rect.left + horizontalPad + usableWidth * (0.5 + 0.3 * Math.sin(progress * Math.PI * 4 + 0.5))
-    const rawY = rect.top + 7 + usableHeight * progress
+    let rawX = rect.left + horizontalPad + usableWidth * (0.5 + 0.3 * Math.sin(progress * Math.PI * 4 + 0.5))
+    let rawY = rect.top + 7 + usableHeight * progress
+    const override = this.cursorOverride
+    if (override && performance.now() < override.until) {
+      if (override.iframe && override.iframe.isConnected && override.relX !== undefined && override.relY !== undefined) {
+        const frameRect = override.iframe.getBoundingClientRect()
+        const scaleX = frameRect.width / Math.max(1, override.iframe.clientWidth)
+        const scaleY = frameRect.height / Math.max(1, override.iframe.clientHeight)
+        rawX = frameRect.left + override.relX * scaleX
+        rawY = frameRect.top + override.relY * scaleY
+      } else if (override.el && override.el.isConnected) {
+        const targetRect = override.el.getBoundingClientRect()
+        rawX = targetRect.left + Math.min(targetRect.width * 0.5, 260)
+        rawY = targetRect.top + Math.min(Math.max(targetRect.height * 0.5, 18), 64)
+      }
+    }
 
     if (this.cursorEl) {
       const vw = window.innerWidth
@@ -1638,6 +2290,8 @@ class DocPlayEngine {
       this.cursorPos.y += (this.cursorTarget.y - this.cursorPos.y) * 0.12
       this.cursorEl.style.transform = `translate3d(${Math.round(this.cursorPos.x)}px, ${Math.round(this.cursorPos.y)}px, 0)`
     }
+    this.syncOverlays()
+    if (this.state.waiting.value) return
 
     if (!this.autoScroll) return
     if (performance.now() < this.followSuppressUntil) return
@@ -1707,6 +2361,7 @@ export function useDocPlay() {
     step: useState<number>('doc:play:step', () => 0),
     total: useState<number>('doc:play:total', () => 0),
     paused: useState<boolean>('doc:play:paused', () => false),
+    waiting: useState<boolean>('doc:play:waiting', () => false),
     caption: useState<string>('doc:play:caption', () => ''),
     status: useState<DocPlayStatus>('doc:play:status', () => 'idle'),
     error: useState<string>('doc:play:error', () => ''),
@@ -1730,6 +2385,9 @@ export function useDocPlay() {
     togglePlay: () => getEngine()?.toggle(),
     exitPlay: () => getEngine()?.exit(),
     togglePause: () => getEngine()?.togglePause(),
+    continueWait: () => getEngine()?.continueWait(),
+    pauseNarration: () => getEngine()?.pauseForOverlay() ?? false,
+    resumeNarration: () => getEngine()?.resumeFromOverlay(),
     goToStep: (index: number) => getEngine()?.goToStep(index),
     goToHeading: (id: string) => getEngine()?.goToHeading(id),
     nextStep: () => getEngine()?.nextStep(),

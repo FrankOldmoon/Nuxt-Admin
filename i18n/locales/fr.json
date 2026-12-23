@@ -179,16 +179,16 @@
     "uploadFailed": "Échec de l'envoi"
   },
   "chat": {
-    "title": "Assistant IA",
-    "subtitle": "Fichiers et tâches de classe — demandez simplement",
-    "open": "Ouvrir l'assistant IA",
-    "close": "Fermer l'assistant IA",
+    "title": "Questions de cours",
+    "subtitle": "Notions, exercices et examens",
+    "open": "Ouvrir les questions de cours",
+    "close": "Fermer les questions de cours",
     "clear": "Nouvelle conversation",
     "placeholder": "Posez votre question...",
     "hint": "Entrée pour envoyer · Maj+Entrée pour un saut de ligne",
-    "welcomeTitle": "Comment puis-je vous aider ?",
-    "welcomeHint": "Posez n'importe quelle question — les réponses arrivent en direct.",
-    "loginHint": "Connectez-vous pour discuter avec l'assistant IA.",
+    "welcomeTitle": "Quelle question de cours avez-vous ?",
+    "welcomeHint": "Posez des questions sur les notions, formules, méthodes ou astuces d'examen — les réponses arrivent en direct.",
+    "loginHint": "Connectez-vous pour poser des questions de cours.",
     "login": "Se connecter",
     "error": "Une erreur est survenue. Veuillez réessayer.",
     "attach": "Joindre des fichiers",
@@ -213,7 +213,7 @@
     "creditCancelled": "Annulé — aucun crédit dépensé.",
     "creditInsufficient": "Crédits insuffisants. Rechargez sur la page des crédits.",
     "papers": {
-      "example": "Essayez : télécharger l'annale 2024 AQA GCSE Chemistry",
+      "example": "Essayez : expliquez-moi cet exercice de suites 0580",
       "found": "{count} fichier(s) trouvé(s) pour {course} :",
       "choose": "Choisissez le fichier à télécharger ci-dessous :",
       "downloading": "Téléchargement : {title}",
@@ -224,6 +224,22 @@
       "openCourse": "Ouvrir les annales du cours",
       "questionPaper": "Sujet",
       "markScheme": "Corrigé"
+    },
+    "realtime": {
+      "button": "Voix en direct",
+      "title": "Conversation vocale en direct",
+      "connecting": "Connexion à la voix en temps réel…",
+      "listening": "Parlez — je vous écoute",
+      "speaking": "L'IA répond…",
+      "muted": "Microphone coupé",
+      "you": "Vous",
+      "assistant": "IA",
+      "hint": "Terminez la conversation ci-dessous ; vous pouvez interrompre l'IA pendant qu'elle parle.",
+      "mute": "Couper",
+      "unmute": "Réactiver",
+      "stop": "Terminer la conversation",
+      "retry": "Réessayer",
+      "error": "Erreur de connexion vocale"
     }
   },
   "profile": {
