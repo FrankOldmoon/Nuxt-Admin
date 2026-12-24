@@ -1010,6 +1010,7 @@
       "myReports": "我的报告",
       "myPlans": "我的行动计划",
       "logout": "退出登录",
+      "logoutConfirmMessage": "退出后需要重新登录才能查看测评记录与发展计划，确定退出吗？",
       "loggedOut": "已退出登录",
       "adminDashboard": "管理后台",
       "backToHome": "返回 AI Career 首页",
@@ -1026,7 +1027,7 @@
       "occupationCount": "{count} 个职业"
     },
     "footer": {
-      "disclaimer": "测评结果仅用于自我探索，不构成心理诊断或职业决定；未建立常模的维度不提供百分位排名。"
+      "disclaimer": "测评结果用于自我认知与发展参考，不构成心理诊断或职业决定；未建立常模的维度不提供百分位排名。"
     },
     "title": {
       "home": "自主测验与职业探索 · AI Career",
@@ -1264,7 +1265,7 @@
       "heroSubtitle": "汇总你完成的所有自主测验，形成用户画像与发展计划两栏：用户画像整合兴趣、性格、价值观、能力与职业方向；发展计划生成成长路线并可一键转为行动计划。",
       "completenessLabel": "画像完整度（按模块覆盖）",
       "groups": {
-        "interest": "兴趣探索",
+        "interest": "职业兴趣",
         "personality": "性格特质",
         "values": "价值观与职业锚",
         "ability": "能力与优势",
@@ -1285,9 +1286,9 @@
       "interestCode": "职业兴趣代码倾向：{code}",
       "noInterest": "尚未完成职业兴趣测评，完成后可看到兴趣画像。",
       "personalityTitle": "性格与工作偏好",
-      "mbtiLabel": "性格类型倾向",
-      "mbtiNote": "仅供探索，非官方正式结果",
-      "noPersonality": "尚未完成性格类测评，完成大五人格或性格倾向测评后可看到性格画像。",
+      "mbtiLabel": "MBTI 性格倾向",
+      "mbtiNote": "MBTI 倾向，用于了解性格偏好",
+      "noPersonality": "尚未完成性格类测评，完成大五人格（Big Five）或 MBTI 测评后可看到性格画像。",
       "valuesTitle": "价值观与职业锚",
       "noValues": "尚未完成价值观或职业锚测评。",
       "abilitiesTitle": "优势与能力证据",
@@ -1412,6 +1413,7 @@
       "unknown": "未填写"
     },
     "common": {
+      "cancel": "取消",
       "login": "登录",
       "retry": "重试",
       "loading": "加载中...",
@@ -1432,7 +1434,7 @@
         "loginCta": "登录并开始 AI 素养测评"
       },
       "hero": {
-        "badge": "各类原创探索测验 · 自主选择",
+        "badge": "各类专业测评 · 自主选择",
         "titleA": "了解自己，",
         "titleB": "从自主测验开始",
         "chip1": "15 套自主测验",
@@ -1519,7 +1521,7 @@
         "title": "专业方法与透明边界",
         "subtitle": "我们更希望你知道结果从哪里来、能用来做什么、不能用来做什么。",
         "methodTitle": "量表与方法来源",
-        "methodDesc": "各类测验标注理论来源与适用边界；AI 时代素养等原创测验基于通用能力与情境判断框架自行编写，不冒充官方量表。",
+        "methodDesc": "各类测验均标注理论来源与适用边界；AI 时代素养等原创测评基于通用能力框架与情境判断编制，持续进行质量校验。",
         "privacyTitle": "隐私与数据控制",
         "privacyDesc": "测评前需完成隐私与 AI 处理授权；未成年人支持监护人授权；登录后可随时导出或删除个人数据。",
         "teamTitle": "跨学科研发原则",
@@ -1535,7 +1537,7 @@
         "q1": "这些测验收费吗？",
         "a1": "当前全部自主测验免费开放。",
         "q2": "结果准确吗？有常模吗？",
-        "a2": "内置量表为探索版，尚未建立本地常模，因此不提供百分位或人群排名；请把结果当作自我探索线索，而不是诊断或定论。",
+        "a2": "内置量表尚未建立本地常模，因此不提供百分位或人群排名；结果用于了解自身特点与发展方向，不作为诊断或定论。",
         "q3": "AI 会给我贴标签或做心理诊断吗？",
         "a3": "不会。AI 只基于你的回答整理证据与建议，并明确标注限制；不做心理诊断，也不会把推测当作事实。",
         "q4": "我的隐私和数据安全吗？",
@@ -1695,7 +1697,7 @@
       },
       "categories": {
         "all": "全部",
-        "interest": "兴趣探索",
+        "interest": "职业兴趣",
         "personality": "性格特征",
         "ability": "能力与优势",
         "values": "价值观",
@@ -1740,6 +1742,13 @@
         "description": "查看测评介绍、测量维度与适用人群。"
       },
       "back": "返回测评中心",
+      "existing": {
+        "done": "你已完成过该测评，可直接查看报告或重新测评。",
+        "active": "你有未完成的作答，可继续作答。",
+        "resume": "继续作答",
+        "viewReport": "查看报告",
+        "retake": "重新测评"
+      },
       "loading": "加载测评详情...",
       "error": {
         "load": "加载测评失败",
@@ -1775,7 +1784,7 @@
       },
       "professional": {
         "title": "专业性说明与数据告知",
-        "fallback": "测评结果仅用于自我探索。"
+        "fallback": "测评结果用于自我认知与发展参考。"
       },
       "access": {
         "free": "当前免费开放",
@@ -1906,7 +1915,7 @@
       "loginDesc": "登录后完成情境任务，获得基于量规的能力反馈。",
       "loginTitle": "请先登录",
       "noInstrument": "暂无可用的测评基础，请稍后重试",
-      "overallFeedback": "量规综合反馈：{percent}%（探索性，非常模分数）",
+      "overallFeedback": "量规综合反馈：{percent}%（参考性反馈，非常模分数）",
       "profileConfirmAction": "去完善",
       "profileConfirmMessage": "{reason}\n是否前往完善档案与授权？",
       "profileConfirmTitle": "完善档案与授权",
@@ -1994,12 +2003,12 @@
       "loadFailed": "加载报告失败",
       "loading": "加载报告中...",
       "loginRequired": "请先登录后查看测评报告",
-      "mbtiLabel": "性格类型倾向",
+      "mbtiLabel": "MBTI 性格倾向",
       "metaLine": "{method} · 版本 {version} · 计分版本 {scoringVersion}",
       "missingId": "缺少报告 ID",
       "myPlans": "我的行动计划",
       "noAiExplanation": "未使用 AI 解释",
-      "overallFeedback": "量规综合反馈：{percent}%（探索性，非常模分数）",
+      "overallFeedback": "量规综合反馈：{percent}%（参考性反馈，非常模分数）",
       "previewShare": "预览分享页",
       "reasoningLabel": "理由：{reasoning}",
       "recommendedTitle": "推荐探索方向",
@@ -2254,7 +2263,7 @@
       "missingToken": "缺少分享码",
       "metaDescription": "查看这份生涯探索报告",
       "copyReportTitle": "AI Career 生涯探索报告",
-      "copyMbti": "性格类型倾向：{type}",
+      "copyMbti": "MBTI 性格倾向：{type}",
       "copyCoreFinding": "核心发现：{finding}",
       "copied": "摘要已复制",
       "copyFailed": "复制失败，请手动复制",
@@ -2264,11 +2273,11 @@
       "openApp": "打开 AI Career",
       "reportBadge": "AI Career · 生涯探索报告",
       "versionText": "{version} 版",
-      "mbtiTendency": "性格类型倾向",
+      "mbtiTendency": "MBTI 性格倾向",
       "coreFindings": "核心发现",
       "mbtiDimensions": "四维倾向分布",
       "dimensionAnalysis": "维度分析",
-      "disclaimer": "以上为探索性结果，非人群百分位，不构成心理诊断或确定性职业结论。",
+      "disclaimer": "以上结果基于当前作答生成，非人群百分位，不构成心理诊断或确定性职业结论。",
       "recommendedDirections": "推荐探索方向",
       "aiAdvice": "AI 综合建议",
       "nextSteps": "下一步建议",
@@ -2619,7 +2628,7 @@
       "previewKicker": "画像预览",
       "moreDimensions": "还有 {count} 项素养维度",
       "resultTitle": "你的 AI 个人素养结果",
-      "resultSubtitle": "以下为本次核心测评的 8 个维度得分，仅作为自我探索与发展参考。",
+      "resultSubtitle": "以下为本次核心测评的 8 个维度得分，作为能力画像与发展参考。",
       "dimensionsTitle": "测评的 8 项核心素养",
       "dimensionsSubtitle": "每项素养由 2 道自评反思与 2 道情境判断题共同呈现。",
       "outcomesTitle": "完成后你会得到什么",

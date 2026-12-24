@@ -1010,6 +1010,7 @@
       "myReports": "My reports",
       "myPlans": "My action plans",
       "logout": "Sign out",
+      "logoutConfirmMessage": "You will need to sign in again to view your assessments and growth plan. Sign out?",
       "loggedOut": "Signed out",
       "adminDashboard": "Admin dashboard",
       "backToHome": "Back to AI Career home",
@@ -1412,6 +1413,7 @@
       "unknown": "Not provided"
     },
     "common": {
+      "cancel": "Cancel",
       "login": "Sign in",
       "retry": "Retry",
       "loading": "Loading...",
@@ -1740,6 +1742,13 @@
         "description": "View the assessment overview, dimensions, and intended audience."
       },
       "back": "Back to Assessments",
+      "existing": {
+        "done": "You have completed this assessment. View your report or retake it.",
+        "active": "You have an unfinished attempt. Continue where you left off.",
+        "resume": "Continue",
+        "viewReport": "View report",
+        "retake": "Retake"
+      },
       "loading": "Loading assessment details...",
       "error": {
         "load": "Failed to load assessment",
