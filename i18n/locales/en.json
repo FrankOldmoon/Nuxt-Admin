@@ -1013,9 +1013,9 @@
       "loggedOut": "Signed out",
       "adminDashboard": "Admin dashboard",
       "backToHome": "Back to AI Career home",
-      "careerProfile": "Portrait",
+      "careerProfile": "Plan & Growth",
       "literacy": "AI Assessment",
-      "portrait": "Portrait",
+      "portrait": "Plan & Growth",
       "roadmap": "Growth Plan",
       "supplements": "Other Assessments",
       "tests": "Assessments",
@@ -1251,16 +1251,16 @@
       "majorsLabel": "Related university majors"
     },
     "comprehensive": {
-      "title": "Career Persona Portrait",
-      "metaDescription": "A career persona portrait generated from all completed assessments, combining interests, personality, values, abilities, learning styles, subject interests and recommended career directions.",
+      "title": "Plan & Growth",
+      "metaDescription": "A Plan & Growth page generated from all completed assessments, with User Portrait and Growth Plan tabs covering interests, personality, values, abilities, learning styles, subject interests, career directions and a staged growth plan.",
       "loading": "Building your comprehensive career profile...",
       "loadFailed": "Failed to load the comprehensive career profile",
-      "loginTitle": "Log in to view your career persona portrait",
-      "loginDesc": "After completing any assessment, your results are combined here into a career persona portrait with recommended career directions.",
+      "loginTitle": "Log in to view your Plan & Growth",
+      "loginDesc": "After completing any assessment, your results are combined here into your plan & growth page with a user portrait and a staged growth plan.",
       "goLogin": "Sign in",
       "backHome": "Back to home",
-      "heroKicker": "CAREER PORTRAIT",
-      "heroTitle": "Your Career Persona Portrait",
+      "heroKicker": "PLAN & GROWTH",
+      "heroTitle": "Your Plan & Growth",
       "heroSubtitle": "Aggregates every assessment you have completed — career interests, personality traits, values, ability strengths, learning styles and AI-era literacy — into cross-test insights, career direction recommendations and next-step suggestions.",
       "completenessLabel": "Portrait completeness (by module coverage)",
       "groups": {
@@ -1278,7 +1278,7 @@
         "interviews": "AI interviews"
       },
       "emptyTitle": "No assessment results to build a portrait yet",
-      "emptyDesc": "Complete any assessment first and your career persona portrait will be generated here automatically.",
+      "emptyDesc": "Complete any assessment first and your plan & growth page will be generated here automatically.",
       "goAssessments": "Take an assessment",
       "insightsTitle": "Portrait insights",
       "interestTitle": "Interest profile",
@@ -1310,7 +1310,17 @@
       "careerProfileDesc": "Go deeper into the eight career competencies, ability gaps, personalised learning suggestions and improvement priorities.",
       "careerProfileCta": "View capability portrait",
       "roadmapCta": "View growth plan",
-      "viewOccupation": "View career details"
+      "viewOccupation": "View career details",
+      "tabsPortrait": "User Portrait",
+      "tabsPlan": "Growth Plan",
+      "planLoading": "Building your growth plan...",
+      "planExistingTitle": "My action plans",
+      "planEmpty": "No action plan yet. Create one from the roadmap below.",
+      "planManage": "Manage action plans",
+      "planCreated": "Action plan created",
+      "planCreateFailed": "Failed to create action plan",
+      "planViewDetail": "View details",
+      "planViewRoadmap": "View full roadmap"
     },
     "sample": {
       "title": "Sample Report",
@@ -1426,23 +1436,23 @@
         "chip1": "15 assessments",
         "chip2": "Interest · Personality · Ability · Values",
         "chip3": "Dedicated report for each test",
-        "chip4": "Career persona portrait",
+        "chip4": "Plan & Growth",
         "statAssessments": "Assessments",
         "statAssessmentsUnit": "",
         "statDimensions": "Dimensions",
-        "statPlan": "Portrait",
+        "statPlan": "Plan & Growth",
         "viewPlan": "View growth plan",
         "primaryGuest": "Browse all assessments",
         "primaryStart": "Start an assessment",
         "viewSample": "View sample report",
         "moreTests": "Continue assessments",
-        "viewPortrait": "Persona Portrait"
+        "viewPortrait": "Plan & Growth"
       },
       "preview": {
         "eyebrow": "CAREER PORTRAIT",
-        "title": "Your career persona portrait preview",
+        "title": "Your Plan & Growth preview",
         "badge": "Sample",
-        "float1": "Career persona portrait",
+        "float1": "User portrait",
         "float2": "Career explorer & growth plan",
         "bar1": "Career interest clarity",
         "bar2": "Personality & values fit",
@@ -1450,7 +1460,7 @@
       },
       "highlights": {
         "kicker": "Why AI Career",
-        "title": "Assessments · Career Explorer · Persona Portrait",
+        "title": "Assessments · Career Explorer · Plan & Growth",
         "subtitle": "Choose assessments like on a professional testing site and view reports right away; every result is aggregated into your career portrait.",
         "scales": {
           "title": "Assessments for every dimension",
@@ -1461,8 +1471,8 @@
           "desc": "Each completed assessment generates a report with dimension scores, interpretation and suggestions; completed tests open their report and support retaking."
         },
         "report": {
-          "title": "Career persona portrait",
-          "desc": "Combines interest codes, personality traits, values, ability evidence and subject preferences from every assessment into cross-test insights and recommended career directions."
+          "title": "Plan & Growth",
+          "desc": "Combines interest codes, personality traits, values, ability evidence and subject preferences from every assessment into a user portrait, growth roadmap and action plan."
         },
         "plan": {
           "title": "Career explorer & growth plan",
@@ -1472,7 +1482,7 @@
       "steps": {
         "kicker": "How It Works",
         "title": "Understand yourself and careers in four steps",
-        "subtitle": "Start with any assessment and gradually build your career persona portrait.",
+        "subtitle": "Start with any assessment and gradually build your plan & growth.",
         "s1": {
           "title": "Choose an assessment",
           "desc": "Pick freely from 15 assessments covering interests, personality, values, abilities, AI-era literacy and more."
@@ -1482,7 +1492,7 @@
           "desc": "See dimension scores, interpretation and suggestions right after completion; completed tests open their report and can be retaken."
         },
         "s3": {
-          "title": "Generate your career portrait",
+          "title": "Generate your Plan & Growth",
           "desc": "Every result is aggregated automatically into a comprehensive portrait of interests, personality, abilities and career directions."
         },
         "s4": {
@@ -1492,7 +1502,7 @@
       },
       "cta": {
         "title": "Ready to start understanding yourself?",
-        "desc": "Take any assessment, view its report, and let every result come together in your career persona portrait.",
+        "desc": "Take any assessment, view its report, and let every result come together in your Plan & Growth.",
         "primary": "Start an assessment",
         "secondary": "Explore careers"
       },
@@ -1582,7 +1592,7 @@
       "popular": {
         "kicker": "Assessments",
         "title": "Browse assessments",
-        "subtitle": "Start with any area you are curious about. Each test produces its own report, and all results feed your career persona portrait automatically.",
+        "subtitle": "Start with any area you are curious about. Each test produces its own report, and all results feed your plan & growth automatically.",
         "empty": "No assessments available yet."
       },
       "viewAll": "All assessments ›",
@@ -1637,15 +1647,15 @@
       "core": {
         "doneTitle": "Your AI personal literacy portrait is ready",
         "doneDesc": "Your core assessment result is included in your portrait; view learning suggestions, career directions or add optional evidence.",
-        "viewPortrait": "View persona portrait",
+        "viewPortrait": "View Plan & Growth",
         "viewRoadmap": "View growth plan",
         "topLabel": "Strongest core literacy dimensions",
         "learningLabel": "Learning priorities next",
         "startTitle": "Start your first assessment",
-        "startDesc": "Choose an interest, personality, values, ability or AI-era literacy test; you will get a report and it will feed your persona portrait automatically.",
+        "startDesc": "Choose an interest, personality, values, ability or AI-era literacy test; you will get a report and it will feed your user portrait automatically.",
         "startCta": "Browse assessments",
         "doneAllTitle": "You have completed {count} assessment(s)",
-        "doneAllDesc": "All results are included in your career persona portrait. Add more assessments, or open your portrait and growth plan.",
+        "doneAllDesc": "All results are included in your plan & growth. Add more assessments, or open your user portrait and growth plan.",
         "moreTests": "Continue assessments"
       }
     },
@@ -1655,7 +1665,7 @@
       },
       "hero": {
         "title": "Assessments",
-        "subtitle": "Pick any assessment to begin; completed tests open their report directly with an option to retake, and every result feeds your career persona portrait."
+        "subtitle": "Pick any assessment to begin; completed tests open their report directly with an option to retake, and every result feeds your plan & growth."
       },
       "tabs": {
         "recommended": "Recommended",
@@ -2342,7 +2352,7 @@
       "title": "Capability Portrait",
       "metaDescription": "Integrates the core AI personal literacy result with optional supplementary evidence to form a personal portrait, learning suggestions and career directions.",
       "backHome": "Back to Home",
-      "backToComprehensive": "Back to career persona portrait",
+      "backToComprehensive": "Back to plan & growth",
       "heroKicker": "Personal Literacy Portrait",
       "heroTitle": "Your Capability Portrait & Learning Suggestions",
       "heroSubtitle": "Aggregates every assessment you have completed — the AI personal literacy assessment as the core and other assessments as optional supplements — into one comprehensive data portrait with learning suggestions and career directions.",
@@ -2469,14 +2479,14 @@
       "overviewModules": "{count} assessments"
     },
     "directory": {
-      "title": "Industry & Education Directory",
-      "metaDescription": "Industry trends and career maps, a university directory and a major directory connecting career directions, capabilities and study paths.",
+      "title": "Industry, University & Major Directory",
+      "metaDescription": "Industry, university and major directories with trends, university profiles, major introductions and direction references.",
       "backHome": "Back to Home",
       "occupationsLink": "Occupation library",
       "roadmapLink": "Generate roadmap",
       "heroKicker": "Industry & Education Directory",
       "heroTitle": "Industry, University & Major Directory",
-      "heroSubtitle": "See what is changing in industries, which universities and majors lead to those directions, and connect career exploration with study choices.",
+      "heroSubtitle": "Browse industry, university and major profiles with basic introductions and reference information in one place.",
       "tabsAria": "Directory categories",
       "tabs": {
         "industries": "Industries",
@@ -2484,7 +2494,7 @@
         "majors": "Majors"
       },
       "searchPlaceholder": {
-        "industries": "Search industries, trends or key skills",
+        "industries": "Search industries, trends, certificates or key skills",
         "universities": "Search university, city or intro",
         "majors": "Search major or career direction"
       },
@@ -2509,6 +2519,8 @@
       "companiesLabel": "Typical employers",
       "barriersLabel": "Entry barriers",
       "keySkillsLabel": "Key skills",
+      "certificatesTitle": "Certificates & credentials",
+      "certificateNote": "Credential requirements vary by role, region and year; the items above are common references — verify eligibility and recognition with official announcements.",
       "occupationsTitle": "Related occupations",
       "relatedMajorsTitle": "Related majors",
       "majorsTitle": "Related majors",
@@ -2521,7 +2533,7 @@
     "roadmap": {
       "title": "Growth Plan",
       "metaDescription": "Generate a staged learning, practice and career development plan from your AI personal literacy portrait, gaps and career information.",
-      "backToProfile": "Back to career persona portrait",
+      "backToProfile": "Back to Plan & Growth",
       "directoryLink": "Industry & university directory",
       "occupationsLink": "Occupation library",
       "heroKicker": "Personalised roadmap",
@@ -2544,7 +2556,7 @@
       "createPlanAction": "Create action plan",
       "planTitle": "\"{direction}\" personalised improvement plan",
       "createPlanFailed": "Failed to create action plan",
-      "viewProfile": "View persona portrait",
+      "viewProfile": "View user portrait",
       "noDirectionTitle": "No direction available for a plan yet",
       "noDirectionDesc": "Complete the AI personal literacy assessment (or any optional supplement) first; the system will build your portrait, recommend directions and generate a learning & career plan.",
       "goAssessments": "Browse assessments",
@@ -2588,7 +2600,7 @@
       "start": "Start the AI personal literacy assessment",
       "starting": "Creating assessment...",
       "resume": "Resume assessment",
-      "viewPortrait": "View persona portrait",
+      "viewPortrait": "View Plan & Growth",
       "viewRoadmap": "View learning & career plan",
       "viewReport": "View report",
       "viewSample": "View sample report",
@@ -2616,6 +2628,37 @@
       "supplementsTitle": "Other assessments are optional supplements",
       "supplementsDesc": "You can complete only the AI personal literacy assessment. If you want a fuller portrait, freely add supplementary assessments, tasks or AI interviews; their results feed the portrait automatically.",
       "supplementsCta": "Browse supplementary assessments"
+    },
+    "admissions": {
+      "title": "Admission data reference",
+      "empty": "No admission data for this university yet; import official data with the script below.",
+      "undergradTitle": "Undergraduate admission reference (by province / program group)",
+      "undergradHint": "Sourced from provincial exam authority disclosures; plan counts and ranks are shown when published, otherwise “—”.",
+      "scoreRange": "Min score range: {min} - {max}",
+      "gradProspectusTitle": "Graduate prospectuses",
+      "gradProgramTitle": "Graduate programs and tuition",
+      "gradScoreTitle": "Master re-examination score lines",
+      "examDate": "Exam date",
+      "sourcesTitle": "Data sources",
+      "levelMaster": "Master",
+      "levelDoctor": "Doctor",
+      "degreeAcademic": "Academic degree",
+      "degreeProfessional": "Professional degree",
+      "fullTime": "Full-time",
+      "partTime": "Part-time",
+      "colYear": "Year",
+      "colProvince": "Province / batch / track",
+      "colGroup": "Program group",
+      "colRequirement": "Subject requirement",
+      "colPlan": "Plan",
+      "colMinScore": "Min score",
+      "colMinRank": "Min rank",
+      "colType": "Type",
+      "colMajor": "Major",
+      "colDegreeType": "Degree type",
+      "colStudyMode": "Study mode",
+      "colDuration": "Duration",
+      "colTuition": "Tuition"
     }
   }
 }

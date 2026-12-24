@@ -1013,9 +1013,9 @@
       "loggedOut": "已退出登录",
       "adminDashboard": "管理后台",
       "backToHome": "返回 AI Career 首页",
-      "careerProfile": "人物画像",
+      "careerProfile": "规划发展",
       "literacy": "AI测评",
-      "portrait": "人物画像",
+      "portrait": "规划发展",
       "roadmap": "成长计划",
       "supplements": "其它测评",
       "tests": "自主测验",
@@ -1230,7 +1230,7 @@
       "growthNextSteps": "下一步行动",
       "growthEncouragement": "寄语",
       "growthLimitations": "限制说明",
-      "growthMeta": "生成方式：{generatedBy} · 模型：{model} · Prompt {prompt}"
+      "growthMeta": "生成方式：{generatedBy} · 模型：{model} · 提示词版本：{prompt}"
     },
     "occupationsExtra": {
       "adviceTitle": "探索建议",
@@ -1251,17 +1251,17 @@
       "majorsLabel": "所需大学专业"
     },
     "comprehensive": {
-      "title": "人物职业生涯画像",
-      "metaDescription": "基于所有已完成自主测验生成的人物职业生涯画像，整合兴趣、性格、价值观、能力、学习方式、学科兴趣与推荐职业方向。",
+      "title": "规划发展",
+      "metaDescription": "基于所有已完成自主测验生成的规划发展页面，包含用户画像与发展计划两栏，整合兴趣、性格、价值观、能力、学习方式、学科兴趣、推荐职业方向与成长路线。",
       "loading": "正在生成综合生涯档案...",
       "loadFailed": "加载综合生涯档案失败",
-      "loginTitle": "登录后查看你的人物职业生涯画像",
-      "loginDesc": "完成任意一项自主测验后，这里会汇总你的所有测评结果，生成人物职业生涯画像与职业方向推荐。",
+      "loginTitle": "登录后查看你的规划发展",
+      "loginDesc": "完成任意一项自主测验后，这里会汇总你的所有测评结果，生成用户画像与发展计划。",
       "goLogin": "去登录",
       "backHome": "返回首页",
-      "heroKicker": "CAREER PORTRAIT",
-      "heroTitle": "你的职业生涯人物画像",
-      "heroSubtitle": "汇总你完成的所有自主测验，整合职业兴趣、性格特质、价值观、能力优势、学习方式与 AI 时代素养，形成综合洞察、职业方向推荐与后续提升建议。",
+      "heroKicker": "规划发展",
+      "heroTitle": "你的规划发展",
+      "heroSubtitle": "汇总你完成的所有自主测验，形成用户画像与发展计划两栏：用户画像整合兴趣、性格、价值观、能力与职业方向；发展计划生成成长路线并可一键转为行动计划。",
       "completenessLabel": "画像完整度（按模块覆盖）",
       "groups": {
         "interest": "兴趣探索",
@@ -1278,16 +1278,16 @@
         "interviews": "AI 访谈"
       },
       "emptyTitle": "还没有可生成画像的测验结果",
-      "emptyDesc": "先选择并完成任意一项自主测验，完成后这里会自动生成你的人物职业生涯画像。",
+      "emptyDesc": "先选择并完成任意一项自主测验，完成后这里会自动生成你的规划发展。",
       "goAssessments": "去完成自主测验",
-      "insightsTitle": "人物画像综合洞察",
+      "insightsTitle": "用户画像综合洞察",
       "interestTitle": "兴趣画像",
-      "interestCode": "Holland 代码倾向：{code}",
-      "noInterest": "尚未完成职业兴趣测评，完成 RIASEC 后可看到兴趣画像。",
+      "interestCode": "职业兴趣代码倾向：{code}",
+      "noInterest": "尚未完成职业兴趣测评，完成后可看到兴趣画像。",
       "personalityTitle": "性格与工作偏好",
-      "mbtiLabel": "MBTI 探索倾向",
+      "mbtiLabel": "性格类型倾向",
       "mbtiNote": "仅供探索，非官方正式结果",
-      "noPersonality": "尚未完成性格类测评，完成 Big Five 或 MBTI 后可看到性格画像。",
+      "noPersonality": "尚未完成性格类测评，完成大五人格或性格倾向测评后可看到性格画像。",
       "valuesTitle": "价值观与职业锚",
       "noValues": "尚未完成价值观或职业锚测评。",
       "abilitiesTitle": "优势与能力证据",
@@ -1309,14 +1309,24 @@
       "careerProfileTitle": "能力画像与学习建议",
       "careerProfileDesc": "进一步查看八项职业素养的能力缺口、个性化学习建议与成长提升重点。",
       "careerProfileCta": "查看能力画像",
-      "roadmapCta": "查看成长计划",
-      "viewOccupation": "查看职业详情"
+      "roadmapCta": "查看发展计划",
+      "viewOccupation": "查看职业详情",
+      "tabsPortrait": "用户画像",
+      "tabsPlan": "发展计划",
+      "planLoading": "正在生成发展计划...",
+      "planExistingTitle": "我的行动计划",
+      "planEmpty": "还没有行动计划，可从下方路线图一键生成。",
+      "planManage": "管理行动计划",
+      "planCreated": "已创建行动计划",
+      "planCreateFailed": "创建行动计划失败",
+      "planViewDetail": "查看详情",
+      "planViewRoadmap": "查看完整成长路线图"
     },
     "sample": {
       "title": "示例报告",
       "metaDescription": "查看 AI Career 示例报告包含的综合洞察、可视化、推荐方向与限制说明。",
       "badge": "示例报告 · 虚构数据",
-      "kicker": "Sample Report",
+      "kicker": "示例报告",
       "headline": "示例：一个偏研究与社会型的探索画像",
       "intro": "这是一份用于展示结构的示例报告，不来自真实用户；完成任意测评后会生成你自己的报告。",
       "coreTitle": "核心发现示例",
@@ -1409,11 +1419,11 @@
     },
     "home": {
       "meta": {
-        "description": "兴趣、性格、价值观、能力、学习方式与 AI 时代素养等各类自主测验，查看详细报告，探索行业与职业，并生成人物职业生涯画像。"
+        "description": "兴趣、性格、价值观、能力、学习方式与 AI 时代素养等各类自主测验，查看详细报告，探索行业与职业，并生成规划发展。"
       },
       "guest": {
         "title": "欢迎来到 AI 个人素养",
-        "subtitle": "兴趣、性格、价值观、能力、学习方式与 AI 时代素养……自由选择各类自主测验，查看详细报告，并汇总生成属于你的职业生涯人物画像。",
+        "subtitle": "兴趣、性格、价值观、能力、学习方式与 AI 时代素养……自由选择各类自主测验，查看详细报告，并汇总生成属于你的规划发展。",
         "coreCta": "登录并开始 AI 素养测评",
         "learnCta": "了解测评维度",
         "browseCta": "查看补充测评",
@@ -1426,31 +1436,31 @@
         "chip1": "15 套自主测验",
         "chip2": "兴趣 · 性格 · 能力 · 价值观",
         "chip3": "每套独立测评报告",
-        "chip4": "人物职业生涯画像",
+        "chip4": "规划发展",
         "statAssessments": "自主测验",
         "statAssessmentsUnit": "套",
         "statDimensions": "测评维度",
-        "statPlan": "人物画像",
+        "statPlan": "规划发展",
         "viewPlan": "查看成长计划",
         "primaryGuest": "浏览全部测验",
         "primaryStart": "开始自主测验",
         "viewSample": "查看示例报告",
         "moreTests": "继续自主测验",
-        "viewPortrait": "人物画像"
+        "viewPortrait": "规划发展"
       },
       "preview": {
-        "eyebrow": "CAREER PORTRAIT",
-        "title": "你的人物职业生涯画像预览",
+        "eyebrow": "个人画像",
+        "title": "你的规划发展预览",
         "badge": "示例",
-        "float1": "人物职业生涯画像",
+        "float1": "用户画像",
         "float2": "职业探索与成长计划",
         "bar1": "职业兴趣清晰度",
         "bar2": "性格与价值观匹配",
         "bar3": "能力与成长建议"
       },
       "highlights": {
-        "kicker": "Why AI Career",
-        "title": "自主测验 · 职业探索 · 人物画像",
+        "kicker": "产品特色",
+        "title": "自主测验 · 职业探索 · 规划发展",
         "subtitle": "像专业测评网站一样自由选择测验，完成后查看报告；所有结果自动汇总，形成你的职业生涯画像。",
         "scales": {
           "title": "各类自主测验",
@@ -1461,8 +1471,8 @@
           "desc": "每套测验完成后立即生成报告，包含维度得分、解读与建议；已测过的测验可直接查看报告并再次测评。"
         },
         "report": {
-          "title": "人物职业生涯画像",
-          "desc": "基于所有测验整合兴趣代码、性格特质、价值观、能力证据与学科偏好，生成综合洞察与职业方向推荐。"
+          "title": "规划发展",
+          "desc": "基于所有测验整合兴趣代码、性格特质、价值观、能力证据与学科偏好，生成用户画像、综合洞察、职业方向推荐与成长路线。"
         },
         "plan": {
           "title": "职业探索与成长计划",
@@ -1470,9 +1480,9 @@
         }
       },
       "steps": {
-        "kicker": "How It Works",
+        "kicker": "使用步骤",
         "title": "四步了解自己与职业方向",
-        "subtitle": "从任意一项测验开始，逐步搭建属于你的人物职业生涯画像。",
+        "subtitle": "从任意一项测验开始，逐步搭建属于你的规划发展。",
         "s1": {
           "title": "选择一项自主测验",
           "desc": "从兴趣、性格、价值观、能力、AI 时代素养等 15 套测验中自由选择。"
@@ -1482,7 +1492,7 @@
           "desc": "完成后立即查看维度得分、解读与发展建议；已测过可直接看报告或再次测评。"
         },
         "s3": {
-          "title": "生成人物职业生涯画像",
+          "title": "生成规划发展",
           "desc": "所有测验结果自动汇总，整合成兴趣、性格、能力与职业方向的综合画像。"
         },
         "s4": {
@@ -1492,12 +1502,12 @@
       },
       "cta": {
         "title": "准备好开始了解自己了吗？",
-        "desc": "选择任意一项自主测验，查看报告，并让所有结果汇总成你的人物职业生涯画像。",
+        "desc": "选择任意一项自主测验，查看报告，并让所有结果汇总成你的规划发展。",
         "primary": "开始自主测验",
         "secondary": "职业探索"
       },
       "trust": {
-        "kicker": "Trust & Transparency",
+        "kicker": "信任与透明",
         "title": "专业方法与透明边界",
         "subtitle": "我们更希望你知道结果从哪里来、能用来做什么、不能用来做什么。",
         "methodTitle": "量表与方法来源",
@@ -1508,7 +1518,7 @@
         "teamDesc": "围绕生涯规划、心理测量、AI 工程与隐私合规四类视角设计产品：证据优先、可解释、可撤回、不下诊断。",
         "scenariosTitle": "典型使用场景",
         "case1Title": "高中生选科",
-        "case1Desc": "通过学科兴趣、RIASEC 和价值观探索，梳理选科方向与专业可能性。",
+        "case1Desc": "通过学科兴趣、职业兴趣和价值观探索，梳理选科方向与专业可能性。",
         "case2Title": "大学生选专业与职业",
         "case2Desc": "结合性格、优势与 AI 访谈，形成可解释的方向列表和行动建议。",
         "case3Title": "职场人转型",
@@ -1580,9 +1590,9 @@
         }
       },
       "popular": {
-        "kicker": "Assessments",
+        "kicker": "测评",
         "title": "各类自主测验",
-        "subtitle": "选择任意感兴趣的方向开始；每套测验独立出报告，结果也会自动汇入人物职业生涯画像。",
+        "subtitle": "选择任意感兴趣的方向开始；每套测验独立出报告，结果也会自动汇入规划发展。",
         "empty": "暂无可用测验。"
       },
       "viewAll": "全部测评 ›",
@@ -1637,15 +1647,15 @@
       "core": {
         "doneTitle": "你的 AI 个人素养画像已生成",
         "doneDesc": "核心测评结果已汇总到个人画像；你还可以查看学习建议、职业方向，或按需补充测评。",
-        "viewPortrait": "查看人物画像",
+        "viewPortrait": "查看规划发展",
         "viewRoadmap": "查看成长计划",
         "topLabel": "较突出的核心素养",
         "learningLabel": "下一步学习重点",
         "startTitle": "开始你的第一项自主测验",
-        "startDesc": "从兴趣、性格、价值观、能力或 AI 时代素养中选择一项开始；完成后会生成报告并自动汇入人物画像。",
+        "startDesc": "从兴趣、性格、价值观、能力或 AI 时代素养中选择一项开始；完成后会生成报告并自动汇入用户画像。",
         "startCta": "浏览自主测验",
         "doneAllTitle": "你已完成 {count} 项自主测验",
-        "doneAllDesc": "所有结果已汇入人物职业生涯画像；可以继续测验补充画像，或查看画像与成长计划。",
+        "doneAllDesc": "所有结果已汇入规划发展；可以继续测验补充用户画像，或查看发展计划。",
         "moreTests": "继续自主测验"
       }
     },
@@ -1655,7 +1665,7 @@
       },
       "hero": {
         "title": "自主测验",
-        "subtitle": "选择任意感兴趣的测验开始；完成后查看报告，已测过的测验会直接打开报告并支持再次测评，所有结果自动汇入人物职业生涯画像。"
+        "subtitle": "选择任意感兴趣的测验开始；完成后查看报告，已测过的测验会直接打开报告并支持再次测评，所有结果自动汇入规划发展。"
       },
       "tabs": {
         "recommended": "推荐",
@@ -1948,7 +1958,7 @@
       "actionPlanTitle": "个人发展行动计划",
       "aiAnalysisTitle": "AI 综合解释",
       "aiLimitation": "限制：{text}",
-      "aiModelLine": "模型：{model} · Prompt {prompt}",
+      "aiModelLine": "模型：{model} · 提示词版本：{prompt}",
       "backToReports": "返回成长报告",
       "challengesTitle": "潜在发展挑战",
       "copyFailed": "复制失败，请手动复制",
@@ -1976,7 +1986,7 @@
       "loadFailed": "加载报告失败",
       "loading": "加载报告中...",
       "loginRequired": "请先登录后查看测评报告",
-      "mbtiLabel": "MBTI 探索倾向",
+      "mbtiLabel": "性格类型倾向",
       "metaLine": "{method} · 版本 {version} · 计分版本 {scoringVersion}",
       "missingId": "缺少报告 ID",
       "myPlans": "我的行动计划",
@@ -2015,7 +2025,7 @@
       "suggestionsTitle": "学习与技能建议",
       "taskNumber": "任务 #{id}",
       "taskPerformance": "情境任务表现",
-      "traceModelLine": "模型：{model} · Prompt：{prompt}",
+      "traceModelLine": "模型：{model} · 提示词版本：{prompt}",
       "traceTitle": "报告追溯信息",
       "traceVersionLine": "报告版本：v{version} · 算法版本：{algorithm}",
       "unknownError": "未知错误",
@@ -2165,7 +2175,7 @@
       "granted": "已授权",
       "grantCta": "去授权",
       "aiTitle": "AI 数据处理说明",
-      "aiDesc": "使用 AI 报告分析时仅发送完成任务所需数据，不发送 OpenID 与手机号。",
+      "aiDesc": "生成测评报告时仅发送完成任务所需数据，不发送 OpenID 与手机号。",
       "guardianTitle": "监护人同意（未满 14 周岁必需）",
       "guardianDesc": "请由监护人填写信息并确认同意后，方可开始测评。",
       "guardianNamePlaceholder": "监护人姓名",
@@ -2236,7 +2246,7 @@
       "missingToken": "缺少分享码",
       "metaDescription": "查看这份生涯探索报告",
       "copyReportTitle": "AI Career 生涯探索报告",
-      "copyMbti": "MBTI 探索倾向：{type}",
+      "copyMbti": "性格类型倾向：{type}",
       "copyCoreFinding": "核心发现：{finding}",
       "copied": "摘要已复制",
       "copyFailed": "复制失败，请手动复制",
@@ -2246,7 +2256,7 @@
       "openApp": "打开 AI Career",
       "reportBadge": "AI Career · 生涯探索报告",
       "versionText": "{version} 版",
-      "mbtiTendency": "MBTI 探索倾向",
+      "mbtiTendency": "性格类型倾向",
       "coreFindings": "核心发现",
       "mbtiDimensions": "四维倾向分布",
       "dimensionAnalysis": "维度分析",
@@ -2257,7 +2267,7 @@
       "challengeItem": "挑战：{item}",
       "suggestionItem": "建议：{item}",
       "ctaTitle": "想知道自己的生涯探索结果？",
-      "ctaDescription": "在 AI Career 完成标准化测评与任务探索，获得属于你的可解释报告。",
+      "ctaDescription": "在 AI Career 完成标准化测评，获得属于你的可解释报告。",
       "ctaStart": "我也要测一测",
       "copySummary": "复制摘要",
       "footnote": "本分享页已隐藏个人身份与原始作答；报告版本 v{version} · 算法 {algorithm}"
@@ -2342,8 +2352,8 @@
       "title": "能力画像",
       "metaDescription": "整合 AI 个人素养测评核心结果与可选补充证据，形成个人素养画像、学习建议与职业方向建议。",
       "backHome": "返回首页",
-      "backToComprehensive": "返回人物职业生涯画像",
-      "heroKicker": "Personal Literacy Portrait",
+      "backToComprehensive": "返回规划发展",
+      "heroKicker": "个人素养画像",
       "heroTitle": "你的能力画像与学习建议",
       "heroSubtitle": "汇总你完成的所有测评（AI 个人素养测评为核心，其它测评为可选补充），整合为综合数据画像，并给出学习建议与职业方向参考。",
       "loginTitle": "登录后查看个人素养画像",
@@ -2450,7 +2460,7 @@
       },
       "roadmapLink": "生成个性化提升方案",
       "coreTitle": "AI 个人素养核心测评结果",
-      "coreDesc": "来自原创 AI 个人素养测评的 8 项素养得分，是人物画像的主要依据。",
+      "coreDesc": "来自原创 AI 个人素养测评的 8 项素养得分，是用户画像的主要依据。",
       "coreDetailCta": "查看测评详情",
       "coreTopLabel": "较突出的素养",
       "coreMissingTitle": "先完成 AI 个人素养测评，生成完整个体画像",
@@ -2469,14 +2479,14 @@
       "overviewModules": "共 {count} 项测评"
     },
     "directory": {
-      "title": "行业与升学资料库",
-      "metaDescription": "行业趋势与职业地图、院校资料库与专业资料库，连接职业方向、能力要求与升学路径。",
+      "title": "行业、院校与专业资料库",
+      "metaDescription": "行业资料库、院校资料库与专业资料库，提供行业趋势、院校简介、专业介绍与方向参考。",
       "backHome": "返回首页",
       "occupationsLink": "查看职业库",
       "roadmapLink": "生成提升方案",
-      "heroKicker": "Industry & Education Directory",
+      "heroKicker": "行业与教育资料库",
       "heroTitle": "行业、院校与专业资料库",
-      "heroSubtitle": "先看行业在发生什么，再看有哪些院校和专业通向这些方向，把职业探索与升学选择放在同一张地图上。",
+      "heroSubtitle": "集中查看行业、院校与专业的基本介绍与参考信息，所有内容在同一页面内展开了解。",
       "tabsAria": "资料库分类",
       "tabs": {
         "industries": "行业资料库",
@@ -2484,7 +2494,7 @@
         "majors": "专业资料库"
       },
       "searchPlaceholder": {
-        "industries": "搜索行业、趋势或关键能力",
+        "industries": "搜索行业、趋势、证书或关键能力",
         "universities": "搜索院校名称、城市或简介",
         "majors": "搜索专业名称或就业方向"
       },
@@ -2509,6 +2519,8 @@
       "companiesLabel": "代表雇主类型",
       "barriersLabel": "入行门槛",
       "keySkillsLabel": "关键能力",
+      "certificatesTitle": "资格证书与能力证明",
+      "certificateNote": "证书要求因岗位、地区与年份而异；以上为常见参考，报考条件与认可度请以官方最新公告为准。",
       "occupationsTitle": "相关职业",
       "relatedMajorsTitle": "相关专业",
       "majorsTitle": "相关专业",
@@ -2521,10 +2533,10 @@
     "roadmap": {
       "title": "成长计划",
       "metaDescription": "基于 AI 个人素养画像、能力缺口与职业资料，生成分阶段的学习、实践与职业发展建议方案。",
-      "backToProfile": "返回人物职业生涯画像",
+      "backToProfile": "返回规划发展",
       "directoryLink": "行业与院校资料库",
       "occupationsLink": "职业库",
-      "heroKicker": "Personalised roadmap",
+      "heroKicker": "个性化成长路线",
       "heroTitle": "你的成长计划",
       "heroSubtitle": "根据你的测评结果与能力画像，按 7 天、30 天、90 天、1 年等不同时间段安排学习、实践与职业发展方向，并可一键转为行动计划。",
       "loginTitle": "登录后生成学习与职业建议方案",
@@ -2544,7 +2556,7 @@
       "createPlanAction": "生成行动计划",
       "planTitle": "「{direction}」个性化提升计划",
       "createPlanFailed": "创建行动计划失败",
-      "viewProfile": "查看人物画像",
+      "viewProfile": "查看用户画像",
       "noDirectionTitle": "还没有可生成建议方案的方向",
       "noDirectionDesc": "先完成 AI 个人素养测评（或任意可选补充测评），系统会根据结果生成画像并推荐方向，再给出学习与职业建议方案。",
       "goAssessments": "去选择测评",
@@ -2575,9 +2587,9 @@
       "title": "AI 个人素养测评",
       "metaDescription": "原创 AI 时代个人素养测评：8 个维度、32 道情境题，完成后生成个人素养画像、学习建议与职业发展建议方案。",
       "backHome": "返回首页",
-      "heroKicker": "AI PERSONAL LITERACY",
+      "heroKicker": "AI 个人素养测评",
       "heroTitle": "AI 个人素养测评",
-      "heroSubtitle": "通过原创的自评与情境判断题，了解你在 AI 时代的 8 项个人素养，并生成用于学习与职业规划的人物画像。",
+      "heroSubtitle": "通过原创的自评与情境判断题，了解你在 AI 时代的 8 项个人素养，并生成用于学习与职业规划的用户画像。",
       "loading": "正在加载测评信息...",
       "loadFailed": "加载 AI 个人素养测评失败",
       "metaDimensions": "{count} 项素养维度",
@@ -2588,7 +2600,7 @@
       "start": "开始 AI 个人素养测评",
       "starting": "正在创建测评...",
       "resume": "继续测评",
-      "viewPortrait": "查看人物画像",
+      "viewPortrait": "查看规划发展",
       "viewRoadmap": "查看学习与职业建议",
       "viewReport": "查看测评报告",
       "viewSample": "查看示例报告",
@@ -2616,6 +2628,37 @@
       "supplementsTitle": "其他测评只是可选补充",
       "supplementsDesc": "你完全可以只完成 AI 个人素养测评；如果希望画像更完整，可自由选择其他补充测评、情境任务或 AI 访谈，结果会自动汇入画像。",
       "supplementsCta": "浏览补充测评"
+    },
+    "admissions": {
+      "title": "招生录取数据参考",
+      "empty": "暂无该院校的录取数据，可通过下方脚本导入官方数据。",
+      "undergradTitle": "本科录取参考（分省份 / 专业组）",
+      "undergradHint": "数据来自各省教育考试院公开投档线；含计划数与位次时可直接对照，缺项以“—”显示。",
+      "scoreRange": "最低分区间：{min} - {max}",
+      "gradProspectusTitle": "硕博招生简章",
+      "gradProgramTitle": "硕博招生专业与学费",
+      "gradScoreTitle": "硕士复试基本分数线",
+      "examDate": "初试时间",
+      "sourcesTitle": "数据来源",
+      "levelMaster": "硕士",
+      "levelDoctor": "博士",
+      "degreeAcademic": "学术学位",
+      "degreeProfessional": "专业学位",
+      "fullTime": "全日制",
+      "partTime": "非全日制",
+      "colYear": "年份",
+      "colProvince": "省份 / 批次 / 科类",
+      "colGroup": "专业组",
+      "colRequirement": "选科要求",
+      "colPlan": "计划数",
+      "colMinScore": "最低分",
+      "colMinRank": "最低位次",
+      "colType": "类型",
+      "colMajor": "专业",
+      "colDegreeType": "学位类型",
+      "colStudyMode": "学习方式",
+      "colDuration": "学制",
+      "colTuition": "学费"
     }
   }
 }
