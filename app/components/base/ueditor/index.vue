@@ -41,7 +41,8 @@ const {
     onPaste,
     onChanged,
     saveDocument,
+    insertJSON,
 } = useUeditorIndex(props, json)
 
-defineExpose({ saveDocument })
+defineExpose({ saveDocument, insertJSON })
 </script>

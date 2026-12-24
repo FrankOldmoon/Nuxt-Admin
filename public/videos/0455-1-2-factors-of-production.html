@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1920, height=1080">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <style>
 :root{--sky:#38bdf8;--sky-deep:#0284c7;--violet:#8b5cf6;--amber:#f59e0b;--rose:#fb7185;--emerald:#10b981;--ink:#0f172a;--muted:#64748b;--card:rgba(255,255,255,.92)}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -245,9 +245,91 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
       @media (max-width: 520px) {
         .hf-time { display: none; }
       }
+    
+      /* ---------- Mobile / fullscreen support ---------- */
+      html, body {
+        overscroll-behavior: none;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      body {
+        position: fixed;
+        inset: 0;
+      }
+      #hf-ui {
+        padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+      }
+      .hf-btn { min-width: 34px; height: 34px; }
+      .hf-fullscreen svg { width: 16px; height: 16px; }
+      #hf-mobile-hint {
+        display: none;
+        position: fixed;
+        left: 50%;
+        top: calc(10px + env(safe-area-inset-top));
+        transform: translateX(-50%);
+        z-index: 1000;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.76);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #f8fafc;
+        font: 600 12px/1.3 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        white-space: nowrap;
+        pointer-events: none;
+        backdrop-filter: blur(8px);
+      }
+      .hf-poster-fs {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5em;
+        margin-top: clamp(2px, 0.6vh, 8px);
+        padding: 0.5em 1.2em;
+        border: 1.5px solid rgba(15, 23, 42, 0.22);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.62);
+        color: #0f172a;
+        font-family: inherit;
+        font-size: clamp(12px, 1.7vw, 24px);
+        font-weight: 800;
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+      }
+      .hf-poster-fs svg { width: 1.1em; height: 1.1em; fill: currentColor; }
+      .hf-poster-fs:active, .hf-poster-play:active { transform: scale(0.97); }
+      #hf-poster {
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+      @media (hover: none), (pointer: coarse) {
+        .hf-btn { min-width: 40px; height: 40px; padding: 0 10px; }
+        .hf-btn svg { width: 17px; height: 17px; }
+        .hf-range { height: 24px; }
+        .hf-bar { gap: 6px; padding: 6px 10px; }
+      }
+      @media (max-width: 640px) {
+        #hf-ui { padding-left: 6px; padding-right: 6px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+        .hf-bar { width: 100%; gap: 5px; padding: 6px 8px; }
+        .hf-btn { min-width: 38px; height: 38px; padding: 0 8px; }
+        .hf-speed { min-width: 42px; font-size: 12px; }
+        .hf-time { display: none; }
+        .hf-poster-inner { padding: 5vh 6vw; max-width: 96%; }
+        .hf-poster-title { font-size: clamp(28px, 9vw, 48px); }
+        .hf-poster-sub { font-size: clamp(13px, 3.8vw, 18px); }
+        .hf-poster-tip { font-size: clamp(11px, 3.1vw, 14px); }
+        .hf-poster-play { padding: 0.72em 1.7em; }
+      }
+      @media (max-width: 780px) and (orientation: portrait) {
+        #hf-mobile-hint { display: block; }
+      }
+      @media (orientation: landscape) and (max-height: 520px) {
+        #hf-ui { padding-left: 8px; padding-right: 8px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+        .hf-bar { padding: 4px 10px; gap: 6px; }
+        .hf-btn { min-width: 32px; height: 32px; }
+      }
     </style>
 </head>
 <body>
+    <div id="hf-mobile-hint" aria-hidden="true">点击“全屏播放”并横屏观看效果更佳</div>
 <div id="root" data-composition-id="econ-1-2" data-start="0" data-duration="96.168" data-width="1920" data-height="1080">
   <div class="bg-grid"></div>
   <div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div>
@@ -327,6 +409,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
           <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
           Play video
         </button>
+        <button id="hf-poster-fs" class="hf-poster-fs" type="button" aria-label="全屏播放"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>全屏播放</button>
         <div class="hf-poster-tip">English narration · captions · background music</div>
       </div>
     </div>
@@ -339,6 +422,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
         <button id="hf-speed" class="hf-btn hf-speed" type="button" aria-label="Playback speed" title="Playback speed">1×</button>
         <button id="hf-replay" class="hf-btn" type="button" aria-label="Replay"></button>
         <button id="hf-cc" class="hf-btn hf-cc" type="button" aria-label="Toggle captions">CC</button>
+        <button id="hf-fullscreen" class="hf-btn hf-fullscreen" type="button" aria-label="全屏播放" title="全屏播放"></button>
       </div>
     </div>
 
@@ -434,6 +518,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
         var replayBtn = document.getElementById('hf-replay');
         var speedBtn = document.getElementById('hf-speed');
         var ccBtn = document.getElementById('hf-cc');
+        var fsBtn = document.getElementById('hf-fullscreen');
+        var posterFs = document.getElementById('hf-poster-fs');
         var progress = document.getElementById('hf-progress');
         var timeEl = document.getElementById('hf-time');
         var ui = document.getElementById('hf-ui');
@@ -445,6 +531,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
         var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
         var ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
         var ICON_REPLAY = '<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>';
+        var ICON_FS = '<svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>';
+        var ICON_FS_EXIT = '<svg viewBox="0 0 24 24"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>';
         var SPEEDS = [0.75, 1, 1.25, 1.5, 2];
         var speedIndex = 1;
         var speed = SPEEDS[speedIndex];
@@ -452,6 +540,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
         var playing = false;
         var last = performance.now();
         var hideTimer = null;
+        var uiHiddenAtDown = false;
         if (mix) mix.playbackRate = speed;
 
         function fmt(seconds) {
@@ -459,8 +548,69 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
           return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
         }
         function fit() {
-          var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+          var vw = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
+          var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+          var scale = Math.min(vw / 1920, vh / 1080);
+          if (!isFinite(scale) || scale <= 0) scale = 1;
           root.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+        }
+        function isFullscreen() {
+          return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+        }
+        function updateFullscreenButton() {
+          var on = isFullscreen() || document.body.classList.contains('hf-pseudo-fullscreen');
+          if (fsBtn) {
+            fsBtn.innerHTML = on ? ICON_FS_EXIT : ICON_FS;
+            fsBtn.setAttribute('aria-label', on ? '退出全屏' : '全屏播放');
+            fsBtn.title = on ? '退出全屏' : '全屏播放';
+          }
+          document.body.classList.toggle('hf-fullscreen', on);
+          fit();
+          if (ui) showUi(playing);
+        }
+        function lockLandscape() {
+          try {
+            if (screen.orientation && screen.orientation.lock) {
+              screen.orientation.lock('landscape').catch(function () {});
+            }
+          } catch (e) {}
+        }
+        function fallbackPseudoFullscreen() {
+          document.body.classList.add('hf-pseudo-fullscreen');
+          updateFullscreenButton();
+        }
+        function enterFullscreen() {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+          if (req) {
+            try {
+              var result = req.call(el, { navigationUI: 'hide' });
+              if (result && typeof result.then === 'function') {
+                result.then(lockLandscape).catch(function () { fallbackPseudoFullscreen(); });
+              } else {
+                lockLandscape();
+              }
+              return;
+            } catch (e) {}
+          }
+          fallbackPseudoFullscreen();
+        }
+        function exitFullscreen() {
+          if (isFullscreen()) {
+            var exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+            if (exit) {
+              try { exit.call(document); } catch (e) {}
+            }
+          }
+          document.body.classList.remove('hf-pseudo-fullscreen');
+          try {
+            if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+          } catch (e) {}
+          updateFullscreenButton();
+        }
+        function toggleFullscreen() {
+          if (isFullscreen() || document.body.classList.contains('hf-pseudo-fullscreen')) exitFullscreen();
+          else enterFullscreen();
         }
         function showUi(autoHide) {
           ui.classList.remove('hf-ui-hidden');
@@ -528,6 +678,11 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
         }
         if (poster) poster.addEventListener('click', startFromPoster);
         if (posterPlay) posterPlay.addEventListener('click', startFromPoster);
+        if (posterFs) posterFs.addEventListener('click', function (e) {
+          e.stopPropagation();
+          enterFullscreen();
+          startFromPoster();
+        });
         playBtn.addEventListener('click', function (e) {
           e.stopPropagation();
           togglePlay();
@@ -567,9 +722,24 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
           ccBtn.style.opacity = hidden ? '1' : '0.45';
           showUi(playing);
         });
-        root.addEventListener('click', togglePlay);
+        if (fsBtn) fsBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          toggleFullscreen();
+          showUi(playing);
+        });
+        root.addEventListener('click', function () {
+          if (uiHiddenAtDown && playing) {
+            uiHiddenAtDown = false;
+            return;
+          }
+          uiHiddenAtDown = false;
+          togglePlay();
+        });
         window.addEventListener('pointermove', function () { showUi(playing); });
-        window.addEventListener('pointerdown', function () { showUi(playing); });
+        window.addEventListener('pointerdown', function () {
+          uiHiddenAtDown = ui.classList.contains('hf-ui-hidden');
+          showUi(playing);
+        });
         window.addEventListener('keydown', function (e) {
           if (e.code === 'Space') {
             e.preventDefault();
@@ -578,9 +748,23 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
           }
         });
         window.addEventListener('resize', fit);
+        window.addEventListener('orientationchange', function () {
+          setTimeout(function () { fit(); updateFullscreenButton(); }, 260);
+        });
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+        document.addEventListener('fullscreenchange', updateFullscreenButton);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+        window.addEventListener('keydown', function (e) {
+          if (e.key === 'f' || e.key === 'F') {
+            if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName || '')) return;
+            e.preventDefault();
+            toggleFullscreen();
+          }
+        });
         fit();
         render(0);
         setPlaying(false);
+        updateFullscreenButton();
         function tick(now) {
           if (playing) {
             var next = current + ((now - last) / 1000) * speed;

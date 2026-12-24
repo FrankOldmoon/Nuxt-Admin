@@ -137,6 +137,19 @@ export function useUeditorIndex(props: any, json: any) {
         return editorRef.value.saveContent(true)
     }
 
+    /** Insert a Tiptap node at the end of the document (e.g. a content block ref). */
+    const insertJSON = (node: Record<string, any>) => {
+        const editor = editorRef.value?.useEditor?.()
+        if (!editor) return false
+        try {
+            editor.chain().focus().insertContentAt(editor.state.doc.content.size, node).run()
+            json.value = editor.getJSON()
+            return true
+        } catch {
+            return false
+        }
+    }
+
     return {
         isReadonly,
         canInsert: computed(() => props.showInsert !== false),
@@ -149,5 +162,6 @@ export function useUeditorIndex(props: any, json: any) {
         onPaste,
         onChanged,
         saveDocument,
+        insertJSON,
     }
 }

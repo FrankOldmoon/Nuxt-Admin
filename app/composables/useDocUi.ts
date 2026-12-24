@@ -48,6 +48,12 @@ export interface DocUiOverrides {
    * (`container`, `json`, `title`); must expose `rescan()`.
    */
   toc?: Component
+  /**
+   * Optional card rendered right after the section header (e.g. a quantified
+   * learning-goals panel). Props: `docId`, `sectionId`, `sectionTitle`,
+   * `sectionContent`.
+   */
+  readerHeader?: Component
 }
 
 const overrides: DocUiOverrides = {}

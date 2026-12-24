@@ -5,7 +5,7 @@ import type { ReaderQuestionProgress } from './useReaderProgress'
  * TOC heading completion based on reading the blocks under the heading.
  *
  * A heading is complete when:
- * - the heading itself has been hovered (article heading or its TOC entry),
+ * - the heading itself has been encountered in the article body (never via the TOC),
  * - every top-level block below it (until the next heading) has been hovered,
  * - for `igcseQuestion` blocks, the reader only needs to have answered it
  *   (right or wrong); hover alone does not complete a question.
@@ -24,6 +24,10 @@ interface HeadingCompletionOptions {
   progress: () => Record<string, ReaderQuestionProgress>
   /** Tiptap JSON for the current section (used to render completion in SSR). */
   json?: () => any
+  /** Tiptap JSON currently rendered in the article (paged view renders a subset). */
+  activeJson?: () => any
+  /** 0-based page index while in heading-paged mode, -1 for continuous scroll. */
+  pageIndex?: () => number
   /** Section title (mirrors the TOC's level-1 title heading). */
   title?: () => string | null | undefined
   /** Called once when a heading transitions to complete by a user action. */
@@ -45,15 +49,31 @@ function extractNodeText(node: any): string {
 function buildSegmentsFromJson(json: any, title: string | null | undefined): Record<string, CompletionBlock[]> {
   const next: Record<string, CompletionBlock[]> = {}
   if (!json || typeof json !== 'object') return next
-  const children: any[] = Array.isArray(json.content) ? json.content : []
 
-  const rawHeadings: Array<{ index: number; level: number; text: string; id?: string }> = []
-  children.forEach((node, index) => {
-    if (node?.type === 'heading' && [1, 2, 3].includes(Number(node.attrs?.level))) {
-      const text = extractNodeText(node)
-      if (text) rawHeadings.push({ index, level: Number(node.attrs.level), text })
+  // `igcseBlock` wrappers are rendered as nested editors; flatten them so
+  // headings inside reusable blocks become real segments and questions land
+  // under the heading that visually precedes them.
+  const flat: any[] = []
+  const collect = (nodes: any) => {
+    if (!Array.isArray(nodes)) return
+    for (const node of nodes) {
+      if (!node || typeof node !== 'object') continue
+      if (node.type === 'igcseBlock') {
+        collect(node.content)
+        continue
+      }
+      flat.push(node)
     }
-  })
+  }
+  collect(json.content)
+
+  const rawHeadings: Array<{ node: any; level: number; text: string; id?: string }> = []
+  for (const node of flat) {
+    if (node.type === 'heading' && [1, 2, 3].includes(Number(node.attrs?.level))) {
+      const text = extractNodeText(node)
+      if (text) rawHeadings.push({ node, level: Number(node.attrs.level), text })
+    }
+  }
 
   const titleText = String(title ?? '').trim()
   const titleInBody = !!titleText && rawHeadings.some(h => h.level === 1 && h.text === titleText)
@@ -66,28 +86,24 @@ function buildSegmentsFromJson(json: any, title: string | null | undefined): Rec
     next[currentId] = [{ key: `h:${currentId}`, kind: 'seen' }]
   }
   for (const heading of rawHeadings) heading.id = nextHeadingId()
+  const headingIdByNode = new Map(rawHeadings.map(h => [h.node, h.id]))
 
-  const headingByIndex = new Map(rawHeadings.map(h => [h.index, h]))
-  for (let index = 0; index < children.length; index++) {
-    const child = children[index]
-    const heading = headingByIndex.get(index)
-    if (heading?.id) {
-      currentId = heading.id
+  let blockIndex = 0
+  for (const node of flat) {
+    const headingId = headingIdByNode.get(node)
+    if (headingId) {
+      currentId = headingId
+      blockIndex = 0
       next[currentId] = [{ key: `h:${currentId}`, kind: 'seen' }]
       continue
     }
-    if (!currentId) {
-      const first = rawHeadings[0]
-      if (!first?.id) continue
-      currentId = first.id
-      next[currentId] = next[currentId] ?? [{ key: `h:${currentId}`, kind: 'seen' }]
-    }
-    const isQuestion = child?.type === 'igcseQuestion'
-    const code = isQuestion ? String(child?.attrs?.code ?? '').trim() : ''
+    if (!currentId) continue
+    const isQuestion = node?.type === 'igcseQuestion'
+    const code = isQuestion ? String(node?.attrs?.code ?? '').trim() : ''
     if (isQuestion && code) {
       next[currentId]!.push({ key: `q:${code}`, kind: 'question', code })
-    } else if (child?.type === 'igcseQuiz') {
-      let raw = child?.attrs?.questions ?? child?.attrs?.codes
+    } else if (node?.type === 'igcseQuiz') {
+      let raw = node?.attrs?.questions ?? node?.attrs?.codes
       if (typeof raw === 'string') {
         try {
           raw = JSON.parse(raw)
@@ -110,10 +126,10 @@ function buildSegmentsFromJson(json: any, title: string | null | undefined): Rec
           next[currentId]!.push({ key: `q:${quizCode}`, kind: 'question', code: quizCode })
         }
       } else {
-        next[currentId]!.push({ key: `b:${index}`, kind: 'seen' })
+        next[currentId]!.push({ key: `blk:${currentId}:${blockIndex++}`, kind: 'seen' })
       }
     } else {
-      next[currentId]!.push({ key: `b:${index}`, kind: 'seen' })
+      next[currentId]!.push({ key: `blk:${currentId}:${blockIndex++}`, kind: 'seen' })
     }
   }
   return next
@@ -177,9 +193,16 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
   watch(
     () => [options.json?.(), options.title?.()],
     () => {
-      // SSR / section switch: use the JSON-derived segments immediately; the
-      // DOM rebuild below refines the same keys once the rendered DOM exists.
+      // SSR / section switch: the full JSON is the source of truth for all
+      // headings and their blocks/questions.
       segments.value = buildSegmentsFromJson(options.json?.(), options.title?.())
+    }
+  )
+
+  watch(
+    () => [options.activeJson?.(), options.pageIndex?.()],
+    () => {
+      if (import.meta.client) nextTick(rebuild)
     }
   )
 
@@ -269,22 +292,28 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     notifyNewlyDone(before)
   }
 
-  function markHeadingSeen(headingId: string) {
-    if (headingId) markSeen(`h:${headingId}`)
-  }
-
-  function onHover(event: Event) {
+  function keyFromEvent(event: Event): string {
     const target = event.target
-    if (!(target instanceof Element) || !root || !root.contains(target)) return
+    if (!(target instanceof Element) || !root || !root.contains(target)) return ''
     let el: Element | null = target
     while (el && el !== root) {
       const key = blockKeyByEl.get(el)
-      if (key) {
-        markSeen(key)
-        return
-      }
+      if (key) return key
       el = el.parentElement
     }
+    return ''
+  }
+
+  function onHover(event: Event) {
+    const key = keyFromEvent(event)
+    if (key) markSeen(key)
+  }
+
+  function onInteract(event: Event) {
+    const key = keyFromEvent(event)
+    if (!key || !key.startsWith('blk:')) return
+    markSeen(key)
+    markSeen(`act:${key}`)
   }
 
   function findEditor(rootEl: HTMLElement): HTMLElement | null {
@@ -313,7 +342,7 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
         rebuild()
       })
     })
-    observer.observe(editor, { childList: true })
+    observer.observe(editor, { childList: true, subtree: true })
   }
 
   function rebuild() {
@@ -321,7 +350,6 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     if (!rootCandidate) {
       root = null
       disconnectObserver()
-      segments.value = {}
       return
     }
     root = rootCandidate
@@ -329,74 +357,62 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     connectObserver(editor)
 
     blockKeyByEl = new WeakMap<Element, string>()
-    const next: Record<string, CompletionBlock[]> = {}
     const headingEls = Array.from(root.querySelectorAll('h1, h2, h3')) as HTMLElement[]
-    const headingsWithId = headingEls.filter(heading => !!heading.id)
-
-    for (const heading of headingsWithId) {
-      if (editor?.contains(heading)) continue
-      next[heading.id] = [{ key: `h:${heading.id}`, kind: 'seen' }]
+    for (const heading of headingEls) {
+      if (!heading.id || editor?.contains(heading)) continue
       blockKeyByEl.set(heading, `h:${heading.id}`)
     }
+    if (!editor) return
 
-    if (!editor) {
-      segments.value = next
-      return
-    }
-
-    let currentId = ''
-    for (const heading of headingsWithId) {
-      if (editor.contains(heading)) continue
-      if (heading.compareDocumentPosition(editor) & Node.DOCUMENT_POSITION_FOLLOWING) {
-        currentId = heading.id
-      }
-    }
-
-    const children = Array.from(editor.children) as HTMLElement[]
-    for (let index = 0; index < children.length; index++) {
-      const child = children[index]!
-      const isHeading = /^H[1-3]$/i.test(child.tagName) && !!child.id
-      if (isHeading) {
-        currentId = child.id
-        next[currentId] = [{ key: `h:${currentId}`, kind: 'seen' }]
-        blockKeyByEl.set(child, `h:${currentId}`)
-        continue
-      }
-
-      if (!currentId) {
-        const firstHeading = children.find(el => /^H[1-3]$/i.test(el.tagName) && el.id)
-        if (!firstHeading) continue
-        currentId = firstHeading.id
-        next[currentId] = next[currentId] ?? [{ key: `h:${currentId}`, kind: 'seen' }]
-        blockKeyByEl.set(firstHeading, `h:${currentId}`)
-      }
-
-      const questionCode = child.getAttribute('data-question-code') || ''
-      const questionCodes = (child.getAttribute('data-question-codes') || '')
-        .split(',')
-        .map(code => code.trim())
-        .filter(Boolean)
-      if (questionCodes.length) {
-        for (const code of questionCodes) {
-          next[currentId]!.push({ key: `q:${code}`, kind: 'question', code })
+    const pagedIndex = options.pageIndex?.() ?? -1
+    const pagedHeadingId = pagedIndex >= 0 ? `heading-${pagedIndex + 1}` : ''
+    let currentId = pagedHeadingId
+    if (!currentId) {
+      for (const heading of headingEls) {
+        if (editor.contains(heading) || !heading.id) continue
+        if (heading.compareDocumentPosition(editor) & Node.DOCUMENT_POSITION_FOLLOWING) {
+          currentId = heading.id
         }
-      } else if (questionCode) {
-        next[currentId]!.push({ key: `q:${questionCode}`, kind: 'question', code: questionCode })
-      } else {
-        const key = `b:${index}`
-        next[currentId]!.push({ key, kind: 'seen' })
-        blockKeyByEl.set(child, key)
       }
     }
 
-    for (const heading of headingsWithId) {
-      if (!next[heading.id]) {
-        next[heading.id] = [{ key: `h:${heading.id}`, kind: 'seen' }]
-        blockKeyByEl.set(heading, `h:${heading.id}`)
-      }
+    // The segment structure always comes from the full section JSON; the DOM
+    // walk only maps visible elements to those keys for hover tracking.
+    let blockIndex = 0
+    const mapBlock = (el: Element) => {
+      if (!currentId) return
+      blockKeyByEl.set(el, `blk:${currentId}:${blockIndex++}`)
     }
 
-    segments.value = next
+    const walkChildren = (container: Element) => {
+      const children = Array.from(container.children) as HTMLElement[]
+      for (const child of children) {
+        if (child.classList.contains('igclass-block-embed')) {
+          const inner = child.querySelector('.umo-editor')
+          if (inner) walkChildren(inner)
+          else mapBlock(child)
+          continue
+        }
+        if (child.matches('.umo-editor, .umo-editor-content, .umo-editor-render')) {
+          walkChildren(child)
+          continue
+        }
+        if (child.hasAttribute('data-question-codes')) continue
+        if (child.hasAttribute('data-question-code') || child.classList.contains('doc-embed-question')) continue
+        if (/^H[1-3]$/i.test(child.tagName)) {
+          const headingId = child.id || pagedHeadingId
+          if (headingId) {
+            if (!child.id) child.id = headingId
+            currentId = headingId
+            blockIndex = 0
+            blockKeyByEl.set(child, `h:${currentId}`)
+            continue
+          }
+        }
+        mapBlock(child)
+      }
+    }
+    walkChildren(editor)
   }
 
   function isQuestionAnswered(code: string): boolean {
@@ -407,12 +423,15 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
   function isHeadingDone(headingId: string): boolean {
     const blocks = segments.value[headingId]
     if (!blocks?.length) return false
+    const hasQuestion = blocks.some(block => block.kind === 'question')
     const bucket = seen.value[options.sectionKey()] ?? {}
-    return blocks.every(block => (
-      block.kind === 'question'
-        ? isQuestionAnswered(block.code)
-        : !!bucket[block.key]
-    ))
+    return blocks.every((block) => {
+      if (block.kind === 'question') return isQuestionAnswered(block.code)
+      // Headings that carry questions are gated by answering them; the heading's
+      // own hover is not required (e.g. in paged view when jumping between pages).
+      if (hasQuestion && block.key === `h:${headingId}`) return true
+      return !!bucket[block.key]
+    })
   }
 
   const doneMap = computed<Record<string, boolean>>(() => {
@@ -464,6 +483,7 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     document.addEventListener('mouseover', onHover, { passive: true })
     document.addEventListener('touchstart', onHover, { passive: true })
     document.addEventListener('html-node-hover', onHover, { passive: true } as AddEventListenerOptions)
+    document.addEventListener('html-node-interact', onInteract, { passive: true } as AddEventListenerOptions)
     window.addEventListener('pagehide', onPageHide)
     nextTick(rebuild)
   })
@@ -476,6 +496,7 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     document.removeEventListener('mouseover', onHover)
     document.removeEventListener('touchstart', onHover)
     document.removeEventListener('html-node-hover', onHover)
+    document.removeEventListener('html-node-interact', onInteract)
     window.removeEventListener('pagehide', onPageHide)
     void flushServerSeen(true)
     disconnectObserver()
@@ -485,7 +506,6 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
 
   return {
     refresh: rebuild,
-    markHeadingSeen,
     isHeadingDone,
     doneMap
   }

@@ -1,4 +1,5 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+import { KATEX_INLINE_STYLE, GX_P2_SCRIPT } from './htmlBlockSharedAssets'
 
 export interface HtmlRenderProps {
   node?: any
@@ -49,8 +50,11 @@ export function useHtmlRender(props: HtmlRenderProps) {
 * { box-sizing: border-box; }
 img { max-width: 100%; height: auto; }
 body { margin: 0; padding: 8px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.gx-p2-self, .gx-p2-score, .gx-p2-feedback, .gx-check-list, .gx-check-progress { display: none !important; }
+${KATEX_INLINE_STYLE}
 </style>
 </head><body>${html}
+<script>${GX_P2_SCRIPT}</script>
 <script>
 (function () {
   var TOKEN = ${JSON.stringify(token.value)};
@@ -98,6 +102,43 @@ body { margin: 0; padding: 8px; font-family: -apple-system, BlinkMacSystemFont, 
   var reportHover = function () { parent.postMessage({ type: 'html-node-hover' }, '*'); };
   document.addEventListener('mouseover', reportHover, true);
   document.addEventListener('touchstart', reportHover, true);
+  var reportInteract = function () {
+    if (document.body && document.body.classList && document.body.classList.contains('doc-play-embedded')) return;
+    parent.postMessage({ type: 'html-node-interact', token: TOKEN }, '*');
+  };
+  ['pointerdown', 'click', 'keydown', 'input', 'change'].forEach(function (evt) {
+    document.addEventListener(evt, reportInteract, true);
+  });
+  function cleanSelfAssessment() {
+    var lists = document.querySelectorAll('.gx-check-list, .gx-check-progress');
+    for (var i = 0; i < lists.length; i++) {
+      var el = lists[i];
+      var box = el.closest ? el.closest('.gx-ok, .gx-card, .gx-tip') : null;
+      if (el.parentNode) el.parentNode.removeChild(el);
+      if (box) {
+        var txt = (box.textContent || '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+        if (!txt || txt === 'quick self check' || txt === 'self check') {
+          if (box.parentNode) box.parentNode.removeChild(box);
+        }
+      }
+    }
+    document.querySelectorAll('.gx-p2-self, .gx-p2-score, .gx-p2-feedback').forEach(function (el) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+    document.querySelectorAll('.gx-p2-actions').forEach(function (el) {
+      if (!el.children.length && !(el.textContent || '').trim() && el.parentNode) el.parentNode.removeChild(el);
+    });
+    var goalRoot = document.querySelector('[data-gp="goal"]');
+    if (goalRoot) {
+      goalRoot.querySelectorAll('.gx-goal-grid').forEach(function (el) {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      });
+    }
+  }
+  cleanSelfAssessment();
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(function () { cleanSelfAssessment(); }).observe(document.body, { childList: true, subtree: true });
+  }
 })();
 <\/script>
 <script>
@@ -247,6 +288,17 @@ body { margin: 0; padding: 8px; font-family: -apple-system, BlinkMacSystemFont, 
       // Forward an isolated iframe hover to the parent document so reader
       // completion can mark the html block as read.
       contentBox.value?.dispatchEvent?.(new CustomEvent('html-node-hover', { bubbles: true }))
+      return
+    }
+    if (data.type === 'html-node-interact') {
+      if (data.token) {
+        if (data.token !== token.value) return
+      } else if (!isOwnIframe(e.source)) {
+        return
+      }
+      // Forward real user interactions inside the iframe so goals can quantify
+      // practice (not just reading).
+      contentBox.value?.dispatchEvent?.(new CustomEvent('html-node-interact', { bubbles: true }))
       return
     }
     if (data.type !== 'html-node-height' || !(data.height > 0)) return
