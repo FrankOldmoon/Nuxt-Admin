@@ -1,5 +1,5 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
-import { KATEX_INLINE_STYLE, GX_P2_SCRIPT } from './htmlBlockSharedAssets'
+import { KATEX_INLINE_STYLE, GX_P2_SCRIPT, GX_BASE_STYLES } from './htmlBlockSharedAssets'
 
 export interface HtmlRenderProps {
   node?: any
@@ -43,6 +43,13 @@ export function useHtmlRender(props: HtmlRenderProps) {
     // Use as-is if already a full HTML document
     const isFullDoc = /<html[\s>]/i.test(html) || /<!DOCTYPE/i.test(html)
     if (isFullDoc) return html
+    // Shared .gx base CSS variants are referenced by marker comments instead of
+    // being duplicated inside every block payload.
+    const baseCss = [...new Set([...html.matchAll(/<!--GX_BASE:(\d+)-->/g)].map(m => Number(m[1])))]
+      .map(index => GX_BASE_STYLES[index] ?? '')
+      .filter(Boolean)
+      .join('\n')
+    const bodyHtml = html.replace(/<!--GX_BASE:\d+-->/g, '')
 
     return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,8 +59,9 @@ img { max-width: 100%; height: auto; }
 body { margin: 0; padding: 8px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 .gx-p2-self, .gx-p2-score, .gx-p2-feedback, .gx-check-list, .gx-check-progress { display: none !important; }
 ${KATEX_INLINE_STYLE}
+${baseCss}
 </style>
-</head><body>${html}
+</head><body>${bodyHtml}
 <script>${GX_P2_SCRIPT}</script>
 <script>
 (function () {
