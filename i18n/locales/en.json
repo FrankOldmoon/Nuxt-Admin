@@ -2632,8 +2632,8 @@
     "admissions": {
       "title": "Admission data reference",
       "empty": "No admission data for this university yet; import official data with the script below.",
-      "undergradTitle": "Undergraduate admission reference (by province / program group)",
-      "undergradHint": "Sourced from provincial exam authority disclosures; plan counts and ranks are shown when published, otherwise “—”.",
+      "undergradTitle": "Undergraduate admission reference (province / program group / major)",
+      "undergradHint": "Program-group and major-level admission data come from provincial exam authority disclosures and public aggregations (EOL); plan counts and ranks are shown when published, otherwise “—”.",
       "scoreRange": "Min score range: {min} - {max}",
       "gradProspectusTitle": "Graduate prospectuses",
       "gradProgramTitle": "Graduate programs and tuition",
@@ -2658,7 +2658,29 @@
       "colDegreeType": "Degree type",
       "colStudyMode": "Study mode",
       "colDuration": "Duration",
-      "colTuition": "Tuition"
+      "colTuition": "Tuition",
+      "colControlLine": "Batch line",
+      "allYears": "All years",
+      "allProvinces": "All provinces",
+      "filterYear": "Filter by year",
+      "filterProvince": "Filter by province",
+      "levelGroup": "Program group",
+      "levelMajor": "Major",
+      "levelAll": "All",
+      "resultCount": "Showing {shown} of {total}",
+      "truncated": "Showing first {limit} rows; filter by year or province to narrow down",
+      "affiliationLabel": "Affiliation",
+      "recommendRateLabel": "Postgraduate recommendation rate",
+      "websiteLabel": "Official site",
+      "admissionSiteLabel": "Undergraduate admissions",
+      "gradSiteLabel": "Graduate school",
+      "phoneLabel": "Admissions phone",
+      "doubleFirstClassLabel": "Double First-Class disciplines",
+      "ratingsLabel": "Discipline evaluation",
+      "planTitle": "Enrollment plans and tuition by province",
+      "planHint": "2025 provincial undergraduate enrollment plans (plan count, duration, tuition, subject requirements); refer to the official provincial plan bulletin.",
+      "planSelectProvince": "Select a province above to view per-major enrollment plans and tuition.",
+      "planEmpty": "No enrollment plan data for this province yet."
     }
   }
 }

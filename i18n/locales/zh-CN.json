@@ -2632,8 +2632,8 @@
     "admissions": {
       "title": "招生录取数据参考",
       "empty": "暂无该院校的录取数据，可通过下方脚本导入官方数据。",
-      "undergradTitle": "本科录取参考（分省份 / 专业组）",
-      "undergradHint": "数据来自各省教育考试院公开投档线；含计划数与位次时可直接对照，缺项以“—”显示。",
+      "undergradTitle": "本科录取参考（分省份 / 专业组 / 专业）",
+      "undergradHint": "院校投档与专业录取数据来自各省教育考试院公开数据及掌上高考（中国教育在线）整理；含计划数与位次时可直接对照，缺项以“—”显示。",
       "scoreRange": "最低分区间：{min} - {max}",
       "gradProspectusTitle": "硕博招生简章",
       "gradProgramTitle": "硕博招生专业与学费",
@@ -2658,7 +2658,29 @@
       "colDegreeType": "学位类型",
       "colStudyMode": "学习方式",
       "colDuration": "学制",
-      "colTuition": "学费"
+      "colTuition": "学费",
+      "colControlLine": "批次线",
+      "allYears": "全部年份",
+      "allProvinces": "全部省份",
+      "filterYear": "按年份筛选",
+      "filterProvince": "按省份筛选",
+      "levelGroup": "专业组",
+      "levelMajor": "专业",
+      "levelAll": "全部",
+      "resultCount": "显示 {shown} / 共 {total} 条",
+      "truncated": "仅展示前 {limit} 条，请按年份 / 省份筛选缩小范围",
+      "affiliationLabel": "隶属",
+      "recommendRateLabel": "推免率",
+      "websiteLabel": "学校官网",
+      "admissionSiteLabel": "本科招生网",
+      "gradSiteLabel": "研究生院",
+      "phoneLabel": "招生咨询电话",
+      "doubleFirstClassLabel": "双一流建设学科",
+      "ratingsLabel": "学科评估",
+      "planTitle": "分省招生计划与学费",
+      "planHint": "来自各省 2025 年普通本科招生计划（含计划数、学制、学费、选科要求），以省考试院招生计划专刊为准。",
+      "planSelectProvince": "请先在上方选择省份，查看该省的分专业招生计划与学费。",
+      "planEmpty": "该省份暂无招生计划数据。"
     }
   }
 }
