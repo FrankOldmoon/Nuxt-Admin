@@ -1310,11 +1310,13 @@
       "careerProfileDesc": "进一步查看八项职业素养的能力缺口、个性化学习建议与成长提升重点。",
       "careerProfileCta": "查看能力画像",
       "roadmapCta": "查看发展计划",
+      "chartHint": "点击图表中的维度查看详细说明",
       "viewOccupation": "查看职业详情",
       "tabsPortrait": "用户画像",
       "tabsPlan": "发展计划",
       "planLoading": "正在生成发展计划...",
       "planExistingTitle": "我的行动计划",
+      "planTabDesc": "根据你的测评与画像生成阶段成长路线，并管理行动计划。",
       "planEmpty": "还没有行动计划，可从下方路线图一键生成。",
       "planManage": "管理行动计划",
       "planCreated": "已创建行动计划",
@@ -1456,7 +1458,13 @@
         "float2": "职业探索与成长计划",
         "bar1": "职业兴趣清晰度",
         "bar2": "性格与价值观匹配",
-        "bar3": "能力与成长建议"
+        "bar3": "能力与成长建议",
+        "dimR": "现实型",
+        "dimI": "研究型",
+        "dimA": "艺术型",
+        "dimS": "社会型",
+        "dimE": "企业型",
+        "dimC": "常规型"
       },
       "highlights": {
         "kicker": "产品特色",

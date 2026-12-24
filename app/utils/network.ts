@@ -36,11 +36,9 @@ export function cRequest<T = unknown>(url: string, options?: RequestOptions): Pr
   const $fetch = useRequestFetch()
   let finalOptions = options
   if (url.startsWith('/api/modules/aicareer')) {
-    const locale = currentUiLocale()
-    if (locale) {
-      const query = { ...((options?.query as Record<string, unknown> | undefined) ?? {}), locale }
-      finalOptions = { ...options, query }
-    }
+    // AI Career 测评与资料内容统一使用中文，不随界面语言切换为英文。
+    const query = { ...((options?.query as Record<string, unknown> | undefined) ?? {}), locale: 'zh-CN' }
+    finalOptions = { ...options, query }
   }
   // Nuxt's typed $fetch infers Nitro route shapes; bypass for generic API calls.
   return ($fetch as unknown as (u: string, o?: RequestOptions) => Promise<T>)(url, finalOptions)

@@ -1311,10 +1311,12 @@
       "careerProfileCta": "View capability portrait",
       "roadmapCta": "View growth plan",
       "viewOccupation": "View career details",
+      "chartHint": "Tap a dimension in a chart to view details",
       "tabsPortrait": "User Portrait",
       "tabsPlan": "Growth Plan",
       "planLoading": "Building your growth plan...",
       "planExistingTitle": "My action plans",
+      "planTabDesc": "Growth roadmap and action plans based on your assessments and portrait.",
       "planEmpty": "No action plan yet. Create one from the roadmap below.",
       "planManage": "Manage action plans",
       "planCreated": "Action plan created",
@@ -1456,7 +1458,13 @@
         "float2": "Career explorer & growth plan",
         "bar1": "Career interest clarity",
         "bar2": "Personality & values fit",
-        "bar3": "Abilities & growth advice"
+        "bar3": "Abilities & growth advice",
+        "dimR": "Realistic",
+        "dimI": "Investigative",
+        "dimA": "Artistic",
+        "dimS": "Social",
+        "dimE": "Enterprising",
+        "dimC": "Conventional"
       },
       "highlights": {
         "kicker": "Why AI Career",
