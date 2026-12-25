@@ -26,6 +26,12 @@ export interface LlmChatMessage {
 /** A single prompt (wrapped as one user message) or an explicit message history. */
 export type LlmChatInput = string | LlmChatMessage[]
 
+/** Extra request context. `pagePath` tells the server which course chapter the
+ *  chat runs on, so the course paywall can be enforced. */
+export interface LlmChatContext {
+  pagePath?: string
+}
+
 function toMessages(input: LlmChatInput): LlmChatMessage[] {
   return typeof input === 'string' ? [{ role: 'user', content: input }] : input
 }
@@ -55,15 +61,16 @@ function defaultWsDeps(): WsDeps {
  *                import modal to write Monaco in real time
  * @param signal  optional: aborts an in-flight request (WebSocket or HTTP)
  */
-export async function streamLlmChat(input: LlmChatInput, onDelta?: DeltaCallback, signal?: AbortSignal): Promise<string> {
+export async function streamLlmChat(input: LlmChatInput, onDelta?: DeltaCallback, signal?: AbortSignal, context?: LlmChatContext): Promise<string> {
   if (!import.meta.client) {
     throw new Error('streamLlmChat can only be called in the browser (needs WebSocket / main project session cookie)')
   }
 
   const messages = toMessages(input)
+  const pagePath = context?.pagePath
 
   // Try WebSocket first
-  const wsResult = await tryWebsocket(messages, onDelta, undefined, signal)
+  const wsResult = await tryWebsocket(messages, onDelta, undefined, signal, pagePath)
   if (wsResult.ok) return wsResult.content
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 
@@ -76,7 +83,7 @@ export async function streamLlmChat(input: LlmChatInput, onDelta?: DeltaCallback
   try {
     const { content } = await $fetch<{ content: string }>('/api/llm/chat', {
       method: 'POST',
-      body: { messages },
+      body: pagePath ? { messages, pagePath } : { messages },
       signal
     })
     // HTTP is non-streaming; hand the whole chunk to onDelta once so the UI behaves uniformly
@@ -102,7 +109,7 @@ export async function streamLlmChat(input: LlmChatInput, onDelta?: DeltaCallback
   }
 }
 
-export function tryWebsocket(input: LlmChatInput, onDelta?: DeltaCallback, deps: WsDeps = defaultWsDeps(), signal?: AbortSignal): Promise<TryWsResult> {
+export function tryWebsocket(input: LlmChatInput, onDelta?: DeltaCallback, deps: WsDeps = defaultWsDeps(), signal?: AbortSignal, pagePath?: string): Promise<TryWsResult> {
   return new Promise((resolve) => {
     if (signal?.aborted) {
       resolve({ ok: false, reason: 'aborted' })
@@ -145,7 +152,7 @@ export function tryWebsocket(input: LlmChatInput, onDelta?: DeltaCallback, deps:
     ws.onopen = () => {
       ws.send(JSON.stringify({
         type: 'chat',
-        data: { messages }
+        data: pagePath ? { messages, pagePath } : { messages }
       }))
     }
 

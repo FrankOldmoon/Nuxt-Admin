@@ -177,7 +177,7 @@ async function startRealtimeVoice() {
   const pageContext = await getChatContext({ path: route.path, params: routeParams() })
   if (!voiceOpen.value) return
   voiceInstructions.value = pageContext ? `${base}\n\n${pageContext}` : base
-  realtimeVoice.start({ instructions: voiceInstructions.value })
+  realtimeVoice.start({ instructions: voiceInstructions.value, pagePath: route.path })
 }
 
 function closeRealtimeVoice() {
@@ -302,7 +302,7 @@ async function streamInto(
       status.value = 'streaming'
     }
     assistant.parts[0]!.text += delta
-  }, controller.signal)
+  }, controller.signal, { pagePath: route.path })
 }
 
 /** Strip the (last) ```ui block from the reply text and attach the card. */

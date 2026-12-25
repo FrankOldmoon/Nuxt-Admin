@@ -48,6 +48,7 @@ import {
 } from '~~/server/utils/agentStore'
 import { runLlmChatTurn } from '~~/server/utils/llm'
 import { runWorkerTurn } from '~~/server/utils/chatWorkerClient'
+import { enforceCourseAiAccess } from '~~/server/utils/courseGate'
 
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
@@ -63,6 +64,8 @@ interface ChatRequest {
   sessionId?: string
   taskId?: string
   agentId?: string
+  /** Page the chat widget runs on; course pages are paywall-checked. */
+  pagePath?: string
   confirm?: { id?: string, approved?: boolean }
 }
 
@@ -107,6 +110,12 @@ export default defineEventHandler(async (event) => {
   } catch {
     throw createError({ statusCode: 400, message: 'Invalid JSON body' })
   }
+
+  // Paywall: course Q&A is only allowed on chapters the learner may read.
+  await enforceCourseAiAccess({
+    userId: Number(user.id),
+    pagePath: typeof body.pagePath === 'string' ? body.pagePath.slice(0, 300) : null
+  })
 
   const confirming = !!body.confirm?.id
   if (!confirming) {

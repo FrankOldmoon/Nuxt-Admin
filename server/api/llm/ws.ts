@@ -22,6 +22,7 @@
  */
 
 import { loadLlmConfig, parseSseLine, extractDelta } from '~~/server/utils/llm'
+import { enforceCourseAiAccess } from '~~/server/utils/courseGate'
 // Note: parseSessionToken / verifySessionToken / findUserById all live under
 // server/utils, so Nuxt auto-imports them within the server directory — they
 // must not be (and need not be) imported explicitly, so that the globalThis
@@ -37,6 +38,8 @@ interface ChatRequest {
   model?: string
   temperature?: number
   maxTokens?: number
+  /** Page the chat widget runs on; course pages are paywall-checked. */
+  pagePath?: string
 }
 
 export default defineWebSocketHandler({
@@ -92,6 +95,23 @@ export default defineWebSocketHandler({
     const data = (parsed.data ?? {}) as ChatRequest
     if (!Array.isArray(data.messages) || data.messages.length === 0) {
       peer.send(JSON.stringify({ type: 'llm:error', data: { message: 'messages array is required and must not be empty' } }))
+      return
+    }
+
+    // Paywall: course Q&A is only allowed on chapters the learner may read.
+    try {
+      await enforceCourseAiAccess({
+        userId: ctx.userId,
+        pagePath: typeof data.pagePath === 'string' ? data.pagePath.slice(0, 300) : null
+      })
+    } catch (error: any) {
+      peer.send(JSON.stringify({
+        type: 'llm:error',
+        data: {
+          message: error?.message || 'Forbidden',
+          status: Number(error?.statusCode) || 403
+        }
+      }))
       return
     }
 

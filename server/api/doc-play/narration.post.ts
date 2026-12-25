@@ -9,7 +9,9 @@
  * response: { narrations: Record<string, string> }
  */
 import { createHash } from 'node:crypto'
+import { requireUser } from '~~/server/sdk'
 import { runLlmChatSync } from '~~/server/utils/llm'
+import { enforceCourseAiAccess } from '~~/server/utils/courseGate'
 
 const MAX_BLOCKS = 120
 const MAX_TOTAL_CHARS = 16000
@@ -150,6 +152,9 @@ function buildPrompt(
 }
 
 export default defineEventHandler(async (event) => {
+  // Sign-in first (the AI teacher is never available to anonymous readers), and
+  // the paywall gate runs before the shared narration cache is read.
+  const ctx = await requireUser(event)
   await enforceRateLimit(event, { keyPrefix: 'doc-play-narration', max: 30, windowMs: 60_000 })
 
   const body = await readBody<Record<string, unknown>>(event)
@@ -157,6 +162,15 @@ export default defineEventHandler(async (event) => {
   const title = typeof body?.title === 'string' ? body.title.slice(0, 200) : ''
   const personalization = sanitizePersonalization(body?.personalization)
   const rawBlocks = Array.isArray(body?.blocks) ? (body.blocks as unknown[]) : []
+
+  const bodyDocId = Number(body?.docId)
+  const bodySectionId = Number(body?.sectionId)
+  await enforceCourseAiAccess({
+    userId: Number(ctx.user?.id),
+    pagePath: typeof body?.pagePath === 'string' ? body.pagePath : null,
+    docId: Number.isSafeInteger(bodyDocId) && bodyDocId > 0 ? bodyDocId : null,
+    sectionId: Number.isSafeInteger(bodySectionId) && bodySectionId > 0 ? bodySectionId : null
+  })
 
   const blocks: InputBlock[] = []
   const seen = new Set<string>()

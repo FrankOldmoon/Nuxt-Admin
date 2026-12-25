@@ -17,6 +17,8 @@ export type RealtimeVoiceStatus = 'idle' | 'connecting' | 'listening' | 'speakin
 export interface RealtimeVoiceOptions {
   instructions?: string
   voice?: string
+  /** Page the widget runs on; course pages are paywall-checked by the server. */
+  pagePath?: string
 }
 
 interface RealtimeVoiceState {
@@ -140,7 +142,11 @@ class RealtimeVoiceEngine {
     }
 
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const ws = new WebSocket(`${protocol}//${window.location.host}/api/realtime/ws`)
+    const pagePath = (options.pagePath ?? '').trim()
+    const wsUrl = pagePath
+      ? `${protocol}//${window.location.host}/api/realtime/ws?pagePath=${encodeURIComponent(pagePath)}`
+      : `${protocol}//${window.location.host}/api/realtime/ws`
+    const ws = new WebSocket(wsUrl)
     this.ws = ws
 
     this.connectTimer = window.setTimeout(() => {

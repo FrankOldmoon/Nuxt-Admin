@@ -73,6 +73,35 @@ export { enforceRateLimit } from '../utils/rateLimit'
 export { buildStoragePath, calculateHash, createStorageStream, fileExists, formatContentDisposition, getAbsolutePath, saveToStorage } from '../utils/fileStorage'
 export { getCreditBalance, refundCredits, spendCredits } from '../utils/credits'
 export { userIsMember } from '../utils/membership'
+/**
+ * Payment gateways for modules that sell their own goods. Orders live in the
+ * host order tables; a module registers the fulfilment of its `bizType` and
+ * reads back the order status through these helpers.
+ */
+export {
+  buildAlipayPagePayUrl,
+  getAlipayConfig,
+  isAlipayEnabled,
+  queryAlipayOrderByOutTradeNo
+} from '../utils/alipay'
+export type { AlipayPayParams, AlipayQueryResult } from '../utils/alipay'
+export {
+  createNativeOrder,
+  getWxPayConfig,
+  isWxPayEnabled,
+  queryWxPayOrderByOutTradeNo
+} from '../utils/wxPay'
+export {
+  createCheckoutSession,
+  getStripeConfig,
+  isStripeEnabled,
+  retrieveStripeSession
+} from '../utils/stripe'
+export { fulfilRegisteredOrder, registerOrderFulfiller } from '../utils/orderFulfilment'
+export type { OrderFulfilmentInput, OrderFulfiller } from '../utils/orderFulfilment'
+export { enforceCourseAiAccess, parseDocPagePath, registerCourseGate } from '../utils/courseGate'
+export type { CourseGate, CourseGateInput } from '../utils/courseGate'
+export { resolveSiteOrigin } from '../utils/site'
 export { createNotification } from '../utils/notifications'
 export { localizedSitemapPath, registerSitemapProvider, SEO_LOCALES } from '../utils/sitemap'
 /**

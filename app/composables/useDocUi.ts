@@ -49,11 +49,36 @@ export interface DocUiOverrides {
    */
   toc?: Component
   /**
+   * Optional action rendered at the end of the directory button group (left
+   * outline column + mobile drawer); rendered standalone above the directory
+   * when no reader actions are visible. Props: `docId`, `sectionId`.
+   */
+  outlineHeader?: Component
+  /**
    * Optional card rendered right after the section header (e.g. a quantified
    * learning-goals panel). Props: `docId`, `sectionId`, `sectionTitle`,
    * `sectionContent`.
    */
   readerHeader?: Component
+  /**
+   * Optional predicate telling whether `readerHeader` has content for this
+   * section. When true, page view treats it as the first (home) page instead of
+   * repeating it on every page.
+   */
+  readerHeaderHasContent?: (sectionContent: unknown, sectionTitle: string | null | undefined, sectionMeta?: Record<string, unknown> | null) => boolean
+  /**
+   * Optional panel rendered above the first chapter of a course (e.g. price,
+   * buy button and course meta). Props: `docId`, `sectionId`, `docTitle`,
+   * `access` (the gating module's paywall payload, may be null).
+   * Events: `purchased` (the caller just unlocked the course).
+   */
+  courseHeader?: Component
+  /**
+   * Optional panel replacing the body of a chapter the caller may not read
+   * (the server withholds it). Props: `docId`, `sectionId`, `sectionTitle`,
+   * `access`. Events: `purchased`.
+   */
+  lockedSection?: Component
 }
 
 const overrides: DocUiOverrides = {}

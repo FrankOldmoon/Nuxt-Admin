@@ -4,6 +4,7 @@ import { db } from '~~/server/database'
 import { wxPayOrders } from '~~/server/database/schema'
 import { verifyWxPayNotifySignature, decryptWxPayResource } from '~~/server/utils/wxPay'
 import { fulfilMembershipOrder, revokeMembershipForOrder } from '~~/server/utils/membership'
+import { fulfilRegisteredOrder } from '~~/server/utils/orderFulfilment'
 
 // POST /api/wx/pay/notify — WeChat Pay v3 async notification (called by WeChat servers, no local auth)
 // Flow: verify signature (WeChat Pay public key or platform cert) → decrypt resource → validate amount → update order → return {"code":"SUCCESS"}
@@ -82,6 +83,14 @@ export default defineEventHandler(async (event) => {
         outTradeNo: order.outTradeNo,
         amount: order.amount,
         source: 'wechat'
+      })
+      // Anything else a module sells under its own bizType (idempotent).
+      await fulfilRegisteredOrder(order.bizType, {
+        channel: 'wxpay',
+        outTradeNo: order.outTradeNo,
+        userId: order.userId,
+        amountCents: order.amount,
+        bizRefId: order.bizRefId
       })
     } else {
       console.log('[wxpay] duplicate notify ignored for:', outTradeNo)

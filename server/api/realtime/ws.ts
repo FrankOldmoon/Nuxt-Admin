@@ -16,6 +16,7 @@
  */
 import { WebSocket as UpstreamWebSocket } from 'ws'
 import { loadRealtimeConfig } from '~~/server/utils/realtimeConfig'
+import { enforceCourseAiAccess } from '~~/server/utils/courseGate'
 
 interface RealtimePeerContext {
   userId?: number
@@ -61,6 +62,23 @@ export default defineWebSocketHandler({
     const user = await findUserById(userId)
     if (!user || !user.isActive || user.deletedAt) {
       throw new Response('Forbidden: Account is disabled or deleted', { status: 403, statusText: 'Forbidden' })
+    }
+    // Paywall: the digital human may only be used on chapters the learner may
+    // read (`?pagePath=/doc/44/2352` tells the gate which chapter).
+    let pagePath: string | null = null
+    try {
+      pagePath = new URL(request.url, 'http://localhost').searchParams.get('pagePath')
+    } catch {
+      pagePath = null
+    }
+    try {
+      await enforceCourseAiAccess({ userId, pagePath })
+    } catch (error: any) {
+      const status = Number(error?.statusCode) || 403
+      throw new Response(error?.message || 'Forbidden', {
+        status,
+        statusText: error?.statusMessage || 'Forbidden'
+      })
     }
     request.context.userId = userId
     request.context.username = user.username

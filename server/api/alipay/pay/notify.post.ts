@@ -4,6 +4,7 @@ import { alipayOrders } from '~~/server/database/schema'
 import { getAlipayConfig, parseAlipayNotifyBody, verifyAlipaySignature, fenToYuan } from '~~/server/utils/alipay'
 import { fulfilMembershipOrder } from '~~/server/utils/membership'
 import { fulfilCreditOrder } from '~~/server/utils/credits'
+import { fulfilRegisteredOrder } from '~~/server/utils/orderFulfilment'
 
 // POST /api/alipay/pay/notify — Alipay asynchronous notify callback.
 //
@@ -85,6 +86,15 @@ export default defineEventHandler(async (event) => {
     bizRefId: order.bizRefId,
     userId: order.userId,
     outTradeNo: order.outTradeNo
+  })
+
+  // Anything else a module sells under its own bizType (idempotent).
+  await fulfilRegisteredOrder(order.bizType, {
+    channel: 'alipay',
+    outTradeNo: order.outTradeNo,
+    userId: order.userId,
+    amountCents: order.amount,
+    bizRefId: order.bizRefId
   })
 
   return 'success'

@@ -17,6 +17,13 @@ import type { Ref } from 'vue'
 
 export type DocPlayStatus = 'idle' | 'loading' | 'speaking' | 'paused' | 'waiting' | 'done' | 'error'
 
+/** Current page path, sent with every AI request so the server can enforce the
+ *  course paywall (sign-in + purchased chapter) for the AI teacher. */
+function currentPagePath(): string | undefined {
+  if (typeof window === 'undefined') return undefined
+  return window.location.pathname || undefined
+}
+
 type DocLang = 'zh' | 'en'
 
 type PlayKind = 'heading' | 'prose' | 'table' | 'question' | 'html' | 'video' | 'image' | 'mindmap' | 'math'
@@ -1267,7 +1274,7 @@ class DocPlayEngine {
         const res = await fetch('/api/doc-play/narration', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lang: this.documentLang, title, blocks: toPayload(batch), personalization }),
+          body: JSON.stringify({ lang: this.documentLang, title, blocks: toPayload(batch), personalization, pagePath: currentPagePath() }),
           signal: controller.signal
         })
         if (!res.ok) return
@@ -1912,7 +1919,7 @@ class DocPlayEngine {
       promise = fetch('/api/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, voice, rate: this.rate, pitch: this.pitch, volume: this.volume })
+        body: JSON.stringify({ text, voice, rate: this.rate, pitch: this.pitch, volume: this.volume, pagePath: currentPagePath() })
       }).then(async (res) => {
         if (!res.ok) throw new Error(`TTS ${res.status}`)
         const blob = await res.blob()

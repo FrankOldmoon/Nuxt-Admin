@@ -4,6 +4,7 @@ import { db } from '~~/server/database'
 import { stripeOrders } from '~~/server/database/schema'
 import { getStripeConfig, verifyStripeWebhookSignature } from '~~/server/utils/stripe'
 import { activateMembership } from '~~/server/utils/membership'
+import { fulfilRegisteredOrder } from '~~/server/utils/orderFulfilment'
 
 // POST /api/stripe/pay/notify — Stripe webhook (called by Stripe servers, no local auth)
 // Flow: verify Stripe-Signature → handle checkout.session.completed → validate amount
@@ -90,6 +91,15 @@ export default defineEventHandler(async (event) => {
             console.error('[stripe] notify: membership activation failed | order:', outTradeNo, e)
           }
         }
+
+        // Anything else a module sells under its own bizType (idempotent).
+        await fulfilRegisteredOrder(order.bizType, {
+          channel: 'stripe',
+          outTradeNo: order.outTradeNo,
+          userId: order.userId,
+          amountCents: order.amount,
+          bizRefId: order.bizRefId
+        })
       }
     }
   } else {

@@ -12,6 +12,8 @@
  * 失败返回 JSON { message }
  */
 import { EdgeTTS } from '@andresaya/edge-tts'
+import { requireUser } from '~~/server/sdk'
+import { enforceCourseAiAccess } from '~~/server/utils/courseGate'
 
 const MAX_TEXT_LENGTH = 1200
 const CACHE_MAX_ENTRIES = 400
@@ -61,6 +63,9 @@ function mapVolume(volume?: number): string {
 }
 
 export default defineEventHandler(async (event) => {
+  // Sign-in first (the AI teacher's voice is never available to anonymous
+  // readers), and the paywall gate runs before the shared audio cache is read.
+  const ctx = await requireUser(event)
   await enforceRateLimit(event, { keyPrefix: 'tts', max: 240, windowMs: 60_000 })
 
   const body = await readBody<Record<string, unknown>>(event)
@@ -69,6 +74,15 @@ export default defineEventHandler(async (event) => {
   if (!text) {
     throw createError({ statusCode: 400, statusMessage: 'Bad Request', message: 'text is required' })
   }
+
+  const bodyDocId = Number(body?.docId)
+  const bodySectionId = Number(body?.sectionId)
+  await enforceCourseAiAccess({
+    userId: Number(ctx.user?.id),
+    pagePath: typeof body?.pagePath === 'string' ? body.pagePath : null,
+    docId: Number.isSafeInteger(bodyDocId) && bodyDocId > 0 ? bodyDocId : null,
+    sectionId: Number.isSafeInteger(bodySectionId) && bodySectionId > 0 ? bodySectionId : null
+  })
 
   const voice = pickVoice(text, typeof body?.voice === 'string' ? body.voice : undefined)
   const rate = mapRate(Number(body?.rate))
