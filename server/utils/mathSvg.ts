@@ -38,7 +38,7 @@ function px(ex: string | null, unit = 8): number {
 
 function attr(text: string, name: string): string | null {
   const match = text.match(new RegExp(`${name}="([^"]*)"`))
-  return match ? match[1] : null
+  return match?.[1] ?? null
 }
 
 export function texToImage(latex: string, display = false): MathImage {
@@ -68,7 +68,7 @@ export function texToImage(latex: string, display = false): MathImage {
       const vaMatch = styleAttr.match(/vertical-align:\s*(-?[\d.]+)ex/)
       const width = px(widthAttr)
       const height = px(heightAttr)
-      const verticalAlign = vaMatch ? px(vaMatch[1]) : 0
+      const verticalAlign = vaMatch ? px(vaMatch[1] ?? null) : 0
       image = {
         src: 'data:image/svg+xml,' + encodeURIComponent(svg),
         width,

@@ -52,8 +52,8 @@ export function useNodeView(props: any, emit: any) {
                 const primary = `./${type}/index.vue`
                 const loader = extensionComponents[primary]
                 if (loader) {
-                    const mod = await loader()
-                    comp.value = mod.default
+                    const mod = await loader() as { default?: unknown }
+                    comp.value = mod.default ?? null
                 } else {
                     console.warn(`组件 ${type} 不存在`)
                 }

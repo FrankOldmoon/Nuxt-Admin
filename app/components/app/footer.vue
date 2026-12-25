@@ -5,11 +5,11 @@ const { t } = useI18n()
 const requestUrl = useRequestURL()
 const requestHeaders = useRequestHeaders(['host', 'x-forwarded-host'])
 const normalizedHost = computed(() => {
-  const hostname = (requestHeaders['x-forwarded-host'] || requestHeaders.host || requestUrl.hostname)
+  const hostname = (requestHeaders?.['x-forwarded-host'] || requestHeaders?.host || requestUrl?.hostname || '')
     .split(',')[0]
-    .trim()
+    ?.trim()
     .replace(/:\d+$/, '')
-    .toLowerCase()
+    .toLowerCase() ?? ''
   return hostname
 })
 const showWorkbaoIcp = computed(() => {

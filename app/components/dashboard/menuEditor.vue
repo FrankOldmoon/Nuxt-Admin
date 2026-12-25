@@ -71,11 +71,11 @@ async function resetDefault() {
   }
 }
 
-function getLabel(item: MenuFlatNode) {
+function getLabel(item: Record<string, any>) {
   return item.label || item.url || '(empty)'
 }
-function getDepth(item: MenuFlatNode) {
-  return item.depth
+function getDepth(item: Record<string, any>) {
+  return item.depth ?? 0
 }
 </script>
 

@@ -87,7 +87,7 @@ const overrides: DocUiOverrides = {}
 export function registerDocUi(next: DocUiOverrides) {
   if (!next) return
   for (const key of Object.keys(next) as Array<keyof DocUiOverrides>) {
-    if (next[key]) overrides[key] = next[key]
+    if (next[key]) (overrides as Record<string, unknown>)[key] = next[key]
   }
 }
 

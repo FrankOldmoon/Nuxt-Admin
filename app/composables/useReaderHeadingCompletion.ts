@@ -262,7 +262,9 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
         const keys = Object.keys(bucket).filter(key => bucket[key])
         if (!keys.length) continue
         mergeSeen(section, keys)
-        const [docId, sectionId] = section.split(':').map(Number)
+        const [docPart, sectionPart] = section.split(':')
+        const docId = Number(docPart)
+        const sectionId = Number(sectionPart)
         if (isLoggedIn.value && Number.isSafeInteger(docId) && docId > 0 && Number.isSafeInteger(sectionId) && sectionId > 0) {
           batches.push({ docId, sectionId, keys })
         }

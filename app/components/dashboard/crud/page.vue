@@ -357,7 +357,7 @@ async function save() {
     // Reflect confirmed edits immediately, even if refreshing the list fails.
     // Preserve enriched list-only properties and projection/field restrictions.
     if (edit && res?.item && current.value) {
-      const row = data.value?.items.find(row => String(row.id) === String(res.item?.id))
+      const row = data.value?.items.find((row: Record<string, unknown>) => String(row.id) === String(res.item?.id))
       if (row) {
         for (const key of Object.keys(payload)) {
           if (Object.hasOwn(row, key) && Object.hasOwn(res.item, key)) row[key] = res.item[key]

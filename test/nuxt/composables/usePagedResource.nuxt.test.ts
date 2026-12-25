@@ -44,7 +44,7 @@ async function mountResource(filters = ref<Record<string, string>>({})) {
   const wrapper = await mountSuspended(defineComponent({
     setup() {
       resource = usePagedResource<PageData>(key, baseUrl, filters, undefined, undefined, 10, { server: true })
-      return () => h('div', resource.data.value?.items.map(item => item.name).join('') ?? '')
+      return () => h('div', resource.data.value?.items.map((item: { id: number, name: string }) => item.name).join('') ?? '')
     }
   }))
   wrappers.push(wrapper)

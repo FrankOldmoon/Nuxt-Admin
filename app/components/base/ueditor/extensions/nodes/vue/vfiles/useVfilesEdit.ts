@@ -1,20 +1,44 @@
 import { ref, onMounted } from 'vue'
 
+interface VfilesItem {
+    id?: string
+    label?: string
+    type?: string
+    content?: string
+    children?: VfilesItem[]
+}
+
 export interface VfilesEditProps {
-    config?: { items?: any[] } | Record<string, any>
+    config?: { items?: VfilesItem[] } | Record<string, any>
+}
+
+interface EditItem {
+    id: string
+    label: string
+    type: string
+    content: string
+    depth: number
+}
+
+interface TreeItem {
+    id?: string
+    label?: string
+    type?: string
+    content?: string
+    children?: TreeItem[]
 }
 
 export function useVfilesEdit(props: VfilesEditProps, emit: (event: string, ...args: any[]) => void) {
     const { t } = useI18n()
 
-    const editItems = ref<any[]>([])
+    const editItems = ref<EditItem[]>([])
     let idCounter = 0
 
     function rebuildEditItems() {
         editItems.value = []
         // First scan the max sequence number of existing numeric ids (like n0, n1) to avoid conflicts between new items and old ids
         let maxNum = -1
-        function scanMax(items) {
+        function scanMax(items: VfilesItem[]) {
             for (const item of items) {
                 if (item.id) {
                     const m = /^n(\d+)$/.exec(item.id)
@@ -23,12 +47,13 @@ export function useVfilesEdit(props: VfilesEditProps, emit: (event: string, ...a
                 if (item.children && item.children.length) scanMax(item.children)
             }
         }
-        scanMax(props.config?.items || [])
+        const sourceItems = (props.config?.items ?? []) as VfilesItem[]
+        scanMax(sourceItems)
         if (maxNum + 1 > idCounter) idCounter = maxNum + 1
 
         // Regenerate missing or duplicate ids during rebuild to ensure uniqueness
-        const seenIds = new Set()
-        function walk(items, depth) {
+        const seenIds = new Set<string>()
+        function walk(items: VfilesItem[], depth: number) {
             for (const item of items) {
                 let id = item.id
                 if (!id || seenIds.has(id)) {
@@ -47,23 +72,24 @@ export function useVfilesEdit(props: VfilesEditProps, emit: (event: string, ...a
                 }
             }
         }
-        walk(props.config?.items || [], 0)
+        walk(sourceItems, 0)
     }
 
-    function buildTree() {
-        const items = JSON.parse(JSON.stringify(editItems.value))
-        const root = { children: [] }
-        const stack = [root]
+    function buildTree(): TreeItem[] {
+        const items = JSON.parse(JSON.stringify(editItems.value)) as EditItem[]
+        const root: TreeItem = { children: [] }
+        const stack: TreeItem[] = [root]
         for (const node of items) {
             while (stack.length > node.depth + 1) stack.pop()
             const parent = stack[stack.length - 1]
-            const item = { id: node.id, label: node.label, type: node.type }
+            if (!parent) continue
+            const item: TreeItem = { id: node.id, label: node.label, type: node.type }
             if (node.type === 'file') item.content = node.content
             else item.children = []
-            parent.children.push(item)
+            parent.children?.push(item)
             if (node.type === 'folder') stack.push(item)
         }
-        return root.children
+        return root.children ?? []
     }
 
     function apply() {
@@ -72,30 +98,32 @@ export function useVfilesEdit(props: VfilesEditProps, emit: (event: string, ...a
         emit('close')
     }
 
-    function addItem(type) {
+    function addItem(type: string) {
         editItems.value.push({ id: `n${idCounter++}`, label: '', type, content: '', depth: 0 })
     }
-    function addChild(parentNode, type) {
+    function addChild(parentNode: EditItem, type: string) {
         const idx = editItems.value.indexOf(parentNode)
         editItems.value.splice(idx + 1, 0, { id: `n${idCounter++}`, label: '', type, content: '', depth: parentNode.depth + 1 })
     }
-    function removeItem(idx) {
+    function removeItem(idx: number) {
         const node = editItems.value[idx]
+        if (!node) return
         const removedDepth = node.depth
         editItems.value.splice(idx, 1)
-        while (idx < editItems.value.length && editItems.value[idx].depth > removedDepth) {
+        while (idx < editItems.value.length && (editItems.value[idx]?.depth ?? 0) > removedDepth) {
             editItems.value.splice(idx, 1)
         }
     }
-    function moveItem(idx, dir) {
+    function moveItem(idx: number, dir: number) {
         const newIdx = idx + dir
         if (newIdx < 0 || newIdx >= editItems.value.length) return
         const node = editItems.value[idx]
         const target = editItems.value[newIdx]
+        if (!node || !target) return
         if (dir > 0 && target.depth > node.depth) return
         const items = editItems.value
         const moved = items.splice(idx, 1)[0]
-        items.splice(newIdx, 0, moved)
+        if (moved) items.splice(newIdx, 0, moved)
     }
 
     // Rebuild editItems from config on component mount

@@ -74,7 +74,7 @@ useHead(() => {
 useHead(() => {
   const googleIds = [googleAnalyticsId.value, googleAdsId.value].filter(Boolean)
 
-  const scripts: Array<Record<string, unknown>> = []
+  const scripts: Array<{ src?: string, async?: boolean, innerHTML?: string }> = []
   if (googleIds.length > 0) {
     scripts.push({
       src: `https://www.googletagmanager.com/gtag/js?id=${googleIds[0]}`,
@@ -93,7 +93,7 @@ useHead(() => {
       async: true
     })
   }
-  return { script: scripts }
+  return { script: scripts as Array<{ src: string, async?: boolean }> }
 })
 
 // Load current user once on app init (SSR + client hydration)

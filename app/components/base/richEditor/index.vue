@@ -16,7 +16,7 @@
         <!-- String mode: markdown textarea + top-right rich text modal button + bottom-right preview toggle (preview hidden by default) -->
         <div v-if="!isJson" class="relative space-y-2">
             <div class="relative">
-                <UTextarea v-model="model" :rows="3" class="w-full" :placeholder="t('richEditor.placeholder')" />
+                <UTextarea :model-value="typeof model === 'string' ? model : ''" :rows="3" class="w-full" :placeholder="t('richEditor.placeholder')" @update:model-value="value => (model = value)" />
                 <!-- Rich text editing modal -->
                 <UButton icon="i-heroicons-book-open" variant="ghost" size="sm"
                     class="absolute top-0 right-0 opacity-50 hover:opacity-100 transition-opacity z-10"

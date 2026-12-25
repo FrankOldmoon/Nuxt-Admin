@@ -77,7 +77,7 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       {
         regex: /^\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/,
         handler: (match) => {
-          const innerNodes = parseInline(match[1]);
+          const innerNodes = parseInline(match[1] ?? '');
           const linkMark: TiptapMark = {
             type: 'link',
             attrs: { href: match[2], title: match[3] || null }
@@ -103,7 +103,7 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       {
         regex: /^\*\*\*([^*]+)\*\*\*/,
         handler: (match) => {
-          const inner = parseInline(match[1]);
+          const inner = parseInline(match[1] ?? '');
           return inner.map(node => {
             if (node.type === 'text') {
               node.marks = node.marks || [];
@@ -117,7 +117,7 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       {
         regex: /^\*\*([^*]+)\*\*/,
         handler: (match) => {
-          const inner = parseInline(match[1]);
+          const inner = parseInline(match[1] ?? '');
           return inner.map(node => {
             if (node.type === 'text') {
               node.marks = node.marks || [];
@@ -131,7 +131,7 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       {
         regex: /^__([^_]+)__/,
         handler: (match) => {
-          const inner = parseInline(match[1]);
+          const inner = parseInline(match[1] ?? '');
           return inner.map(node => {
             if (node.type === 'text') {
               node.marks = node.marks || [];
@@ -145,7 +145,7 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       {
         regex: /^\*([^*]+)\*/,
         handler: (match) => {
-          const inner = parseInline(match[1]);
+          const inner = parseInline(match[1] ?? '');
           return inner.map(node => {
             if (node.type === 'text') {
               node.marks = node.marks || [];
@@ -159,7 +159,7 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       {
         regex: /^_([^_]+)_/,
         handler: (match) => {
-          const inner = parseInline(match[1]);
+          const inner = parseInline(match[1] ?? '');
           return inner.map(node => {
             if (node.type === 'text') {
               node.marks = node.marks || [];
@@ -173,7 +173,7 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       {
         regex: /^~~([^~]+)~~/,
         handler: (match) => {
-          const inner = parseInline(match[1]);
+          const inner = parseInline(match[1] ?? '');
           return inner.map(node => {
             if (node.type === 'text') {
               node.marks = node.marks || [];
@@ -251,9 +251,9 @@ export function markdownToTiptap(markdown: string): TiptapNode {
 
     // Collect a raw HTML block starting at line i (advances i).
     function collectHtmlBlock(): string {
-      const first = lines[i];
+      const first = lines[i] ?? '';
       const tagMatch = first.trim().match(/^<([a-zA-Z][\w-]*)/);
-      const rootTag = tagMatch ? tagMatch[1].toLowerCase() : null;
+      const rootTag = tagMatch ? (tagMatch[1] ?? '').toLowerCase() : null;
       const acc: string[] = [];
 
       // Void elements / self-closing tags / comments: a single line.
@@ -265,7 +265,7 @@ export function markdownToTiptap(markdown: string): TiptapNode {
 
       let depth = 0;
       while (i < lines.length) {
-        const cur = lines[i];
+        const cur = lines[i] ?? '';
         if (acc.length > 0 && cur.trim() === '') break;
         acc.push(cur);
         const opens = (cur.match(new RegExp(`<${rootTag}(\\s|>|/)`, 'gi')) || []).length;
@@ -278,7 +278,7 @@ export function markdownToTiptap(markdown: string): TiptapNode {
     }
 
     while (i < lines.length) {
-      const line = lines[i];
+      const line = lines[i] ?? '';
 
       // Code block: supports 3+ backtick fences
       const fenceMatch = line.match(/^(`{3,})(\w*)$/);
@@ -286,11 +286,11 @@ export function markdownToTiptap(markdown: string): TiptapNode {
         if (!inCodeBlock) {
           inCodeBlock = true;
           codeLang = fenceMatch[2] || '';
-          codeFenceLen = fenceMatch[1].length;
+          codeFenceLen = fenceMatch[1]?.length ?? 0;
           codeContent = [];
           i++;
           continue;
-        } else if (fenceMatch[1].length >= codeFenceLen) {
+        } else if ((fenceMatch[1]?.length ?? 0) >= codeFenceLen) {
           blocks.push({
             type: 'codeBlock',
             attrs: { language: codeLang },
@@ -325,12 +325,12 @@ export function markdownToTiptap(markdown: string): TiptapNode {
         } else {
           if (rest) acc.push(rest);
           i++;
-          while (i < lines.length && !/\$\$/.test(lines[i])) {
-            acc.push(lines[i]);
+          while (i < lines.length && !/\$\$/.test(lines[i] ?? '')) {
+            acc.push(lines[i] ?? '');
             i++;
           }
           if (i < lines.length) {
-            acc.push(lines[i].replace(/\$\$.*$/, ''));
+            acc.push((lines[i] ?? '').replace(/\$\$.*$/, ''));
             i++;
           }
         }
@@ -356,8 +356,8 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       if (headingMatch) {
         blocks.push({
           type: 'heading',
-          attrs: { level: headingMatch[1].length },
-          content: parseInline(headingMatch[2])
+          attrs: { level: (headingMatch[1] ?? '').length },
+          content: parseInline(headingMatch[2] ?? '')
         });
         i++;
         continue;
@@ -366,8 +366,8 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       // Blockquote
       if (/^>\s?/.test(line)) {
         const quoteLines: string[] = [];
-        while (i < lines.length && /^>\s?/.test(lines[i])) {
-          quoteLines.push(lines[i].replace(/^>\s?/, ''));
+        while (i < lines.length && /^>\s?/.test(lines[i] ?? '')) {
+          quoteLines.push((lines[i] ?? '').replace(/^>\s?/, ''));
           i++;
         }
         blocks.push({
@@ -380,8 +380,8 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       // Unordered list
       if (/^[-*+]\s+/.test(line)) {
         const items: TiptapNode[] = [];
-        while (i < lines.length && /^[-*+]\s+/.test(lines[i])) {
-          const itemText = lines[i].replace(/^[-*+]\s+/, '');
+        while (i < lines.length && /^[-*+]\s+/.test(lines[i] ?? '')) {
+          const itemText = (lines[i] ?? '').replace(/^[-*+]\s+/, '');
           items.push({
             type: 'listItem',
             content: [{ type: 'paragraph', content: parseInline(itemText) }]
@@ -395,8 +395,8 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       // Ordered list
       if (/^\d+\.\s+/.test(line)) {
         const items: TiptapNode[] = [];
-        while (i < lines.length && /^\d+\.\s+/.test(lines[i])) {
-          const itemText = lines[i].replace(/^\d+\.\s+/, '');
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i] ?? '')) {
+          const itemText = (lines[i] ?? '').replace(/^\d+\.\s+/, '');
           items.push({
             type: 'listItem',
             content: [{ type: 'paragraph', content: parseInline(itemText) }]
@@ -411,14 +411,14 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       const paraLines: string[] = [];
       while (
         i < lines.length
-        && lines[i].trim() !== ''
-        && !isBlockStart(lines[i])
+        && (lines[i] ?? '').trim() !== ''
+        && !isBlockStart(lines[i] ?? '')
       ) {
-        paraLines.push(lines[i]);
+        paraLines.push(lines[i] ?? '');
         i++;
       }
       if (paraLines.length === 0 && i < lines.length) {
-        paraLines.push(lines[i]);
+        paraLines.push(lines[i] ?? '');
         i++;
       }
       blocks.push({

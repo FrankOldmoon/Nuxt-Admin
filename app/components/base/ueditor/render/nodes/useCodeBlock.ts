@@ -356,12 +356,12 @@ function buildTurtleScene(data: TurtleSnapshot): TurtleScene {
         ...data.texts.map(text => ({ type: 'text' as const, ...text }))
       ]
 
-  const pts: number[][] = [[0, 0], [data.x, data.y]]
+  const pts: Array<[number, number]> = [[0, 0], [data.x, data.y]]
   for (const op of ops) {
     if (op.type === 'line' || op.type === 'move') {
       pts.push([Number(op.x1 ?? 0), Number(op.y1 ?? 0)], [Number(op.x2 ?? 0), Number(op.y2 ?? 0)])
     } else if (op.type === 'fill') {
-      for (const p of op.points ?? []) pts.push(p)
+      for (const p of op.points ?? []) pts.push([Number(p?.[0] ?? 0), Number(p?.[1] ?? 0)])
     } else if (op.type === 'text') {
       pts.push([Number(op.x ?? 0), Number(op.y ?? 0)])
     }
@@ -384,7 +384,7 @@ function buildTurtleScene(data: TurtleSnapshot): TurtleScene {
 
   const fills = ops.map((op, index) => {
     if (op.type !== 'fill') return ''
-    const points = (op.points ?? []).map(([px, py]) => `${px},${-py}`).join(' ')
+    const points = (op.points ?? []).map(pt => `${pt?.[0] ?? 0},${-(pt?.[1] ?? 0)}`).join(' ')
     return `<polygon data-op="${index}" opacity="0" points="${points}" fill="${escapeXml(op.color ?? 'black')}" stroke="none" />`
   }).join('')
 

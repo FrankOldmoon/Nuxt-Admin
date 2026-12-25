@@ -139,14 +139,19 @@ function hasChildren(key: string): boolean {
   const items = props.modelValue
   const idx = items.findIndex(i => i._key === key)
   if (idx === -1 || idx >= items.length - 1) return false
-  return props.getDepth(items[idx + 1]) > props.getDepth(items[idx])
+  const current = items[idx]
+  const next = items[idx + 1]
+  return !!current && !!next && props.getDepth(next) > props.getDepth(current)
 }
 
 function getBlockEnd(list: TreeItem[], startIdx: number): number {
-  const depth = props.getDepth(list[startIdx])
+  const start = list[startIdx]
+  if (!start) return startIdx
+  const depth = props.getDepth(start)
   let end = startIdx
   for (let i = startIdx + 1; i < list.length; i++) {
-    if (props.getDepth(list[i]) <= depth) break
+    const item = list[i]
+    if (!item || props.getDepth(item) <= depth) break
     end = i
   }
   return end
@@ -163,7 +168,7 @@ const visibleItems = computed(() => {
   const result: TreeItem[] = []
   const ancestors: TreeItem[] = []
   for (const item of props.modelValue) {
-    while (ancestors.length > 0 && props.getDepth(ancestors[ancestors.length - 1]) >= props.getDepth(item)) {
+    while (ancestors.length > 0 && props.getDepth(ancestors[ancestors.length - 1]!) >= props.getDepth(item)) {
       ancestors.pop()
     }
     if (!ancestors.some(a => collapsedKeys.value.has(a._key))) {

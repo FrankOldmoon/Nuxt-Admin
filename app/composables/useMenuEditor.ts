@@ -48,7 +48,7 @@ export function menuFromFlat(nodes: MenuFlatNode[]): DashboardMenuItem[] {
   for (const node of nodes) {
     // If URL starts with /dashboard/, extract the table name; otherwise use URL as-is
     const match = node.url.match(/^\/dashboard\/(.+)/)
-    const table = match ? match[1] : node.url
+    const table = match?.[1] ?? node.url
     result.push({
       table,
       url: node.url || undefined,
@@ -84,14 +84,16 @@ export function useMenuEditor(
   function hasChildren(key: string): boolean {
     const idx = flatItems.value.findIndex(i => i._key === key)
     if (idx === -1 || idx >= flatItems.value.length - 1) return false
-    return flatItems.value[idx + 1].depth > flatItems.value[idx].depth
+    const current = flatItems.value[idx]
+    const next = flatItems.value[idx + 1]
+    return !!current && !!next && next.depth > current.depth
   }
 
   function getBlockEnd(list: MenuFlatNode[], startIdx: number): number {
-    const depth = list[startIdx].depth
+    const depth = list[startIdx]?.depth ?? 0
     let end = startIdx
     for (let i = startIdx + 1; i < list.length; i++) {
-      if (list[i].depth <= depth) break
+      if ((list[i]?.depth ?? 0) <= depth) break
       end = i
     }
     return end
@@ -108,7 +110,7 @@ export function useMenuEditor(
     const result: MenuFlatNode[] = []
     const ancestors: MenuFlatNode[] = []
     for (const item of flatItems.value) {
-      while (ancestors.length > 0 && ancestors[ancestors.length - 1].depth >= item.depth) {
+      while (ancestors.length > 0 && (ancestors[ancestors.length - 1]?.depth ?? 0) >= item.depth) {
         ancestors.pop()
       }
       if (!ancestors.some(a => collapsedKeys.value.has(a._key))) {
@@ -204,8 +206,10 @@ export function useMenuEditor(
 
   function addSibling(index: number) {
     const newItems = [...flatItems.value]
-    const depth = newItems[index].depth
-    const parentKey = depth > 0 ? newItems[index].parentId : null
+    const source = newItems[index]
+    if (!source) return
+    const depth = source.depth
+    const parentKey = depth > 0 ? source.parentId : null
     const blockEnd = getBlockEnd(newItems, index)
     newItems.splice(blockEnd + 1, 0, createNode(depth, parentKey))
     flatItems.value = newItems
@@ -214,7 +218,7 @@ export function useMenuEditor(
   function addChild(index: number) {
     const newItems = [...flatItems.value]
     const node = newItems[index]
-    if (node.depth >= 2) return
+    if (!node || node.depth >= 2) return
     const blockEnd = getBlockEnd(newItems, index)
     newItems.splice(blockEnd + 1, 0, createNode(node.depth + 1, node.url))
     flatItems.value = newItems

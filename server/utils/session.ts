@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { getRequestProtocol } from 'h3'
+import { deleteCookie, getCookie, getRequestProtocol, setCookie } from 'h3'
 
 const COOKIE_NAME = 'session'
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7 // 7 days

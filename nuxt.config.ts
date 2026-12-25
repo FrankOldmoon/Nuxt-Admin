@@ -85,6 +85,13 @@ export default defineNuxtConfig({
     },
     // Nitro scheduled tasks (server/tasks/**). Task names use `:` for folders.
     ignore: ENABLED_MODULE_IDS.has('sms') ? [] : ['**/tasks/sms/**'],
+    // Without the optional `sms` module installed its Nitro tasks cannot
+    // resolve their imports, so skip type-checking them as well.
+    typescript: {
+      tsConfig: {
+        exclude: ENABLED_MODULE_IDS.has('sms') ? [] : ['../server/tasks/sms/**']
+      }
+    },
     scheduledTasks: ENABLED_MODULE_IDS.has('sms') ? {
       // Every day at 01:00 — attendance alert scan.
       '0 1 * * *': ['sms:attendance-scan'],
@@ -102,6 +109,25 @@ export default defineNuxtConfig({
       '0 5 * * *': ['sms:embedding-backfill']
     } : {},
     compressPublicAssets: true
+  },
+
+  // The optional `sms` module ships its own tests; when it is not enabled in
+  // this checkout those test files cannot resolve `modules/sms/**`, so leave
+  // them out of type-checking (same rule as `nitro.ignore` above).
+  typescript: {
+    tsConfig: {
+      exclude: ENABLED_MODULE_IDS.has('sms')
+        ? []
+        : [
+            '../test/nuxt/composables/chatFormLocale.nuxt.test.ts',
+            '../test/nuxt/composables/smsCardRefresh.nuxt.test.ts',
+            '../test/nuxt/composables/smsCrudLocale.nuxt.test.ts',
+            '../test/nuxt/composables/smsDataCards.nuxt.test.ts',
+            '../test/nuxt/composables/useSmsCardData.nuxt.test.ts',
+            '../test/nuxt/composables/useSmsChat.nuxt.test.ts',
+            '../test/nuxt/composables/useSmsChildren.nuxt.test.ts'
+          ]
+    }
   },
 
   // Keep local startup non-interactive.

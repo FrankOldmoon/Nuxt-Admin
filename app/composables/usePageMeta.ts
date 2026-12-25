@@ -127,7 +127,6 @@ export function usePageMeta(options: PageMetaOptions = {}) {
   useSeoMeta({
     title: () => title.value,
     description: () => description.value,
-    keywords: () => keywords.value,
     robots: () => robots.value,
     ogTitle: () => title.value,
     ogDescription: () => description.value,
@@ -143,6 +142,7 @@ export function usePageMeta(options: PageMetaOptions = {}) {
   })
 
   useHead(() => ({
+    meta: keywords.value ? [{ name: 'keywords', content: keywords.value }] : [],
     link: [
       { rel: 'canonical', href: canonical.value },
       ...alternates.value
