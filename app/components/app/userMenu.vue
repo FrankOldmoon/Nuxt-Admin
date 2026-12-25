@@ -74,7 +74,7 @@ const items = computed(() => [
       :label="showLabel ? displayName : undefined"
       :trailing-icon="showLabel ? 'i-lucide-chevron-down' : undefined"
       :title="displayName"
-      :class="fit ? 'inline-flex items-center justify-center px-2.5' : 'w-full justify-center items-center'"
+      :class="[fit ? 'inline-flex items-center justify-center px-2.5' : 'w-full justify-center items-center', 'app-user-menu-btn']"
       :aria-label="displayName"
     />
   </UDropdownMenu>
@@ -83,3 +83,17 @@ const items = computed(() => [
   <AppNotificationsModal v-if="isLoggedIn" v-model:open="notificationsOpen" />
   <AppUsersImportModal v-if="isAdmin" v-model:open="usersImportOpen" />
 </template>
+
+<style>
+@media (max-width: 639px) {
+  .app-user-menu-btn [data-slot="label"],
+  .app-user-menu-btn [data-slot="trailingIcon"] {
+    display: none;
+  }
+
+  .app-user-menu-btn {
+    padding-left: 0.375rem;
+    padding-right: 0.375rem;
+  }
+}
+</style>

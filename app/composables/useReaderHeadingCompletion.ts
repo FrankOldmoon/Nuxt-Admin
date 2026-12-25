@@ -150,6 +150,7 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
   let observedEditor: HTMLElement | null = null
   let observer: MutationObserver | null = null
   let rafId = 0
+  let pagedSeenTimer: ReturnType<typeof setTimeout> | null = null
 
   function mergeSeen(section: string, keys: string[]) {
     if (!section || !keys.length) return
@@ -202,7 +203,11 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
   watch(
     () => [options.activeJson?.(), options.pageIndex?.()],
     () => {
-      if (import.meta.client) nextTick(rebuild)
+      if (!import.meta.client) return
+      nextTick(() => {
+        rebuild()
+        schedulePagedSeen()
+      })
     }
   )
 
@@ -292,6 +297,38 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     seen.value = { ...seen.value, [section]: { ...(bucket ?? {}), [key]: true } }
     queueServerSeen(key)
     notifyNewlyDone(before)
+  }
+
+  /** Paged mode: the whole current page is visible, so a short dwell counts as read. */
+  function schedulePagedSeen() {
+    if (import.meta.server) return
+    if (pagedSeenTimer) {
+      clearTimeout(pagedSeenTimer)
+      pagedSeenTimer = null
+    }
+    const pageIndex = options.pageIndex?.() ?? -1
+    if (pageIndex < 0) return
+    const headingId = `heading-${pageIndex + 1}`
+    pagedSeenTimer = setTimeout(() => {
+      pagedSeenTimer = null
+      if ((options.pageIndex?.() ?? -1) !== pageIndex) return
+      const blocks = segments.value[headingId] ?? []
+      const keys = blocks.filter(block => block.kind === 'seen').map(block => block.key)
+      if (!keys.length) return
+      const section = options.sectionKey()
+      if (!section) return
+      const bucket = seen.value[section] ?? {}
+      const missing = keys.filter(key => !bucket[key])
+      if (!missing.length) return
+      const before = { ...doneMap.value }
+      const nextBucket = { ...bucket }
+      for (const key of missing) {
+        nextBucket[key] = true
+        queueServerSeen(key)
+      }
+      seen.value = { ...seen.value, [section]: nextBucket }
+      notifyNewlyDone(before)
+    }, 400)
   }
 
   function keyFromEvent(event: Event): string {
@@ -402,9 +439,11 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
         if (child.hasAttribute('data-question-codes')) continue
         if (child.hasAttribute('data-question-code') || child.classList.contains('doc-embed-question')) continue
         if (/^H[1-3]$/i.test(child.tagName)) {
-          const headingId = child.id || pagedHeadingId
+          // In paged view the page's heading is the segment for that page; Vue may
+          // reuse the <h3> element between pages, so never trust a stale DOM id.
+          const headingId = pagedHeadingId || child.id
           if (headingId) {
-            if (!child.id) child.id = headingId
+            if (child.id !== headingId) child.id = headingId
             currentId = headingId
             blockIndex = 0
             blockKeyByEl.set(child, `h:${currentId}`)
@@ -487,7 +526,10 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     document.addEventListener('html-node-hover', onHover, { passive: true } as AddEventListenerOptions)
     document.addEventListener('html-node-interact', onInteract, { passive: true } as AddEventListenerOptions)
     window.addEventListener('pagehide', onPageHide)
-    nextTick(rebuild)
+    nextTick(() => {
+      rebuild()
+      schedulePagedSeen()
+    })
   })
 
   function onPageHide() {
@@ -504,6 +546,10 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     disconnectObserver()
     if (rafId) cancelAnimationFrame(rafId)
     rafId = 0
+    if (pagedSeenTimer) {
+      clearTimeout(pagedSeenTimer)
+      pagedSeenTimer = null
+    }
   })
 
   return {

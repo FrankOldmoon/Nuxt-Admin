@@ -282,7 +282,7 @@ Content-Type: application/json
 相关资源：
 
 - Markdown → Tiptap 转换函数：`modules/igclass/server/courseSeeds/markdownToTiptap.ts` 的 `markdownToTiptap(markdown)`。
-- 各学科的章节写作规范见 `.trae/skills/` 下对应 skill（如 `igcse-0580-math-tutorial-writing`、`gesp-python-tutorial-writing`）。
+- 各学科的章节写作规范见 `.trae/skills/` 下对应 skill（如 `igcse-tutorial-writing`、`gesp-python-tutorial-writing`）。
 - 禁止通过课程编辑接口修改题库表 `igclass_items`（题目数据由题库流程维护）。
 
 ## 7. 公开只读接口（用于校验）
