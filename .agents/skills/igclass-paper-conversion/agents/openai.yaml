@@ -1,0 +1,4 @@
+interface:
+  display_name: "IGClass 真题转换与验收"
+  short_description: "对照原卷和评分表转换电子题，复核图表、判分与教师答案"
+  default_prompt: "使用 $igclass-paper-conversion 将指定试卷逐题转换并对照原卷验收。"

@@ -551,6 +551,19 @@
       "unavailable": "음성을 사용할 수 없습니다"
     }
   },
+  "mindmap": {
+    "title": "마인드맵",
+    "hint": "노드 원을 클릭하여 펼치기 / 접기",
+    "expandAll": "모두 펼치기",
+    "expandAllTitle": "모든 분기 펼치기",
+    "collapse": "접기",
+    "collapseTitle": "분기 수준으로 접기",
+    "zoomIn": "확대",
+    "zoomOut": "축소",
+    "fit": "화면에 맞추기",
+    "fullscreen": "전체 화면",
+    "exitFullscreen": "전체 화면 종료"
+  },
   "wallet": {
     "title": "지갑",
     "subtitle": "잔액을 충전하고 모든 결제 내역을 확인하세요.",

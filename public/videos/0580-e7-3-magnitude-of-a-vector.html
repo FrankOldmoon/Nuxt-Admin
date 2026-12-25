@@ -234,7 +234,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#eef6ff}
         padding: 0 10px calc(10px + env(safe-area-inset-bottom));
       }
       .hf-btn { min-width: 34px; height: 34px; }
-      .hf-fullscreen svg { width: 16px; height: 16px; }
+      .hf-btn.hf-fullscreen svg { width: 16px; height: 16px; }
       #hf-mobile-hint {
         display: none;
         position: fixed;
@@ -802,10 +802,6 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â€
           showUi(playing);
         });
         root.addEventListener('click', function () {
-          if (uiHiddenAtDown && playing) {
-            uiHiddenAtDown = false;
-            return;
-          }
           uiHiddenAtDown = false;
           togglePlay();
         });

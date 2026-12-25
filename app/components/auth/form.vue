@@ -75,6 +75,7 @@ async function refreshCaptcha() {
 // fetching during SSR would render the image on the server and the "loading"
 // placeholder on the client — a hydration mismatch by definition.
 onMounted(() => {
+  hydrated.value = true
   if (mode.value === 'login' && captchaEnabled.value && !captcha.value) void refreshCaptcha()
 })
 
@@ -101,6 +102,10 @@ if (isDev && props.mode === 'login') {
 }
 
 const loading = ref(false)
+// SSR renders the form before Vue binds @submit.prevent; keep the submit
+// button disabled until hydration so a native GET submit can never put the
+// password into the URL query string.
+const hydrated = ref(false)
 const errorMsg = ref('')
 const successMsg = ref('')
 const devResetUrl = ref('')
@@ -129,7 +134,12 @@ function loginErrorMessage(e: unknown): string {
   if (status === 400 || status === 401) return t('auth.errors.invalidCredentials')
   if (status === 403) return t('auth.errors.accountDisabled')
   if (status === 423) return t('auth.errors.accountLocked')
-  if (status === 429) return t('auth.errors.tooManyAttempts')
+  if (status === 429) {
+    // Keep the translated hint, but surface the exact wait from Retry-After
+    // so debugging sessions know when the bucket resets.
+    const retry = /Try again in (\d+) seconds?/i.exec(serverMessage)?.[1]
+    return retry ? `${t('auth.errors.tooManyAttempts')} (${retry}s)` : t('auth.errors.tooManyAttempts')
+  }
   return t('auth.errors.generic')
 }
 
@@ -256,6 +266,7 @@ async function submit() {
 
     <form
       class="space-y-4"
+      method="post"
       @submit.prevent="submit"
     >
       <!-- Login -->
@@ -383,6 +394,7 @@ async function submit() {
         type="submit"
         block
         :loading="loading"
+        :disabled="!hydrated || loading"
         :label="mode === 'login' ? t('auth.login.submit') : mode === 'register' ? t('auth.register.submit') : t('auth.forgotPassword.submit')"
       />
     </form>

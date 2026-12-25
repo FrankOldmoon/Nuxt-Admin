@@ -12,9 +12,23 @@
 import BaseMindmap from '~/components/base/mindmap.vue'
 
 const props = defineProps<{ node: Record<string, any> }>()
+const { t } = useI18n()
 
 const markdown = computed(() => String(props.node?.attrs?.content ?? ''))
-const title = computed(() => String(props.node?.attrs?.title ?? '思维导图'))
+
+// Authored titles look like "1.1 Number systems · Knowledge map"; keep the
+// section prefix but localize the trailing "Knowledge map" label.
+function localizeTitle(raw: string): string {
+  const match = /^(.*?)\s*·\s*Knowledge map\s*$/i.exec(raw)
+  if (!match) return raw
+  const prefix = match[1]!.trim()
+  return prefix ? `${prefix} · ${t('mindmap.title')}` : t('mindmap.title')
+}
+
+const title = computed(() => {
+  const raw = String(props.node?.attrs?.title ?? '').trim()
+  return raw ? localizeTitle(raw) : t('mindmap.title')
+})
 const height = computed(() => {
   const v = props.node?.attrs?.height
   if (v == null || v === '') return 460

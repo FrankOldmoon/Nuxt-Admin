@@ -551,6 +551,19 @@
       "unavailable": "الصوت غير متاح"
     }
   },
+  "mindmap": {
+    "title": "خريطة ذهنية",
+    "hint": "انقر على دائرة العقدة للتوسيع / الطي",
+    "expandAll": "توسيع الكل",
+    "expandAllTitle": "توسيع جميع الفروع",
+    "collapse": "طي",
+    "collapseTitle": "الطي إلى مستوى الفروع",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "fit": "ملاءمة النافذة",
+    "fullscreen": "ملء الشاشة",
+    "exitFullscreen": "الخروج من ملء الشاشة"
+  },
   "wallet": {
     "title": "المحفظة",
     "subtitle": "اشحن رصيدك وراجع كل عملية دفع.",

@@ -1,6 +1,6 @@
 ---
 name: hyperframes-science-video
-description: 为课程章节制作 HyperFrames 互动科普视频并嵌入文档页：读取 doc_sections 知识点 → 设计面向观众节奏的分镜与旁白 → 用微软 Edge Neural TTS（edge-tts）生成中文配音 + 程序合成背景音乐 → 构建 1920×1080 HyperFrames（GSAP）合成 → 打包为单文件站点播放器（封面点击播放、倍速、进度、CC 字幕）→ 写入章节并验收。涉及数理化公式、代码、3D 模拟或物理引擎时，必须用 MathJax/KaTeX、highlight.js、Three.js + cannon-es/matter-js 等专业 JS 库渲染，禁止用纯文本或手画 HTML 替代。当用户要求给某章节/知识点制作 HyperFrames 科普视频、重做视频配音或调整节奏时使用。
+description: 为课程章节制作 HyperFrames 互动科普视频并嵌入文档页：读取 doc_sections 知识点 → 设计面向观众节奏的分镜与旁白 → 用微软 Edge Neural TTS（edge-tts）生成中文配音 + 程序合成背景音乐 → 构建 1920×1080 HyperFrames（GSAP）合成 → 打包为单文件站点播放器（封面点击播放、倍速、进度、CC 字幕、每页结尾闪烁答题按钮：点击出题、对错都显示解释并手动 Close，答对变 Next、答错变 Replay）→ 写入章节并验收。涉及数理化公式、代码、3D 模拟或物理引擎时，必须用 MathJax/KaTeX、highlight.js、Three.js + cannon-es/matter-js 等专业 JS 库渲染，禁止用纯文本或手画 HTML 替代。当用户要求给某章节/知识点制作 HyperFrames 科普视频、重做视频配音或调整节奏时使用。
 ---
 
 # 用 HyperFrames + 微软 TTS 制作课程科普视频
@@ -78,7 +78,7 @@ ffmpeg -i mp3 -ar 22050 -ac 1 -acodec pcm_s16le wav  # 统一采样率
 # 读音色、语速可调：rate '+0%' 正常；想更慢 '+ -10%'（但优先靠停顿留思考时间）
 ```
 
-写 `timing.json`：每场景 `{start, duration, line1Start, line2Start, line1Dur, line2Dur}`、全局 `captions`、`total`。
+写 `timing.json`：每场景 `{start, duration, line1Start, line2Start, line1Dur, line2Dur}`、全局 `captions`、`total`；每页结尾门禁选择题写入 `checkpoints: [{ sceneId, question, options: [2–4 项], answer, explanation }]`（`explanation` 必填，答对/答错都要展示，详见 §5.1）。
 
 ## 3. 背景音乐合成与混音（numpy）
 
@@ -274,6 +274,51 @@ HYPERFRAMES_CHROME_SANDBOX=0 PRODUCER_BROWSER_GPU_MODE=software \
   - 音频同步：`mix.currentTime` 对齐 `tl.time()`，漂移 >0.35s 时重同步；倍速改变时 `last = performance.now()` 防止时间跳变
   - 支持空格播放/暂停；`prefers-reduced-motion` 可选静态展示
   - **教师讲解自动播放桥**：播放器脚本需监听 `message`：收到 `{ type: 'doc-play:start-demo', token }` 时自动点击封面/播放按钮并把按钮中心坐标以 `video-node-play-focus` 回传父页面；`doc-play:pause-demo` / `doc-play:resume-demo` / `doc-play:stop-demo` 控制暂停、继续、停止；`#hf-mix` 触发 `ended` 时回传 `{ type: 'video-node-ended', token }`，供阅读页教师模式自动播放视频并等待结束后继续讲解。
+  - **每页结尾选择题门禁（强制）**：每页视频播完后在右下角出现持续闪烁按钮提示点击；点击才弹出本页选择题（2–4 个选项），答对或答错都显示解释并等待用户自己点 Close；答对关闭后按钮变为 Next（点击进入下一页视频），答错关闭后按钮变为 Replay（点击重播本页视频）；实现见 §5.1。
+
+### 5.1 每页结尾选择题门禁（强制：闪烁按钮 → 答题 → 解释 → 用户关闭 → Next / Replay）
+
+**适用范围**：所有 HyperFrames 视频（总览视频、知识点微视频、其它课程科普视频）；每一个 scene/page 都要有 1 道本页相关选择题。
+
+**数据结构**（写入构建脚本/播放器，每个 scene 对应一项，保持顺序一致）：
+```json
+{
+  "checkpoints": [
+    {
+      "sceneId": "s1",
+      "question": "Which statement about this page is correct?",
+      "options": ["...", "...", "..."],
+      "answer": 1,
+      "explanation": "Required: shown after both a correct and a wrong answer."
+    }
+  ]
+}
+```
+- `options` 必须 2–4 个，唯一正确答案（`answer` 为正确选项的 0-based 索引）；`explanation` **必填**（答对/答错都要展示）；题面只考本页旁白/画面实际讲过的内容，避免未讲内容或脑筋急转弯；正确答案位置不要永远固定（可轮换 A/B/C/D）。
+- 将 `checkpoints` 以 `window.__HF_CHECKPOINTS = { s1: {...}, s2: {...} }` 或 `data-checkpoint` JSON 内联进最终单文件播放器；若某 scene 没有配置 checkpoint，说明构建不完整（新视频按失败处理）。
+
+**播放与交互流程（必须按此实现）**：
+1. **页尾出现闪烁按钮**：播放到当前 page 的结束边界时（`current >= scene.start + scene.duration - 0.05`，旁白说完、准备进入下一页），**暂停时间轴和音频**，把画面停在当前页最后一帧；此时**不要直接弹出题目**，而是在视频画面**右下角**显示一个**一直闪烁/呼吸的按钮**（提示用户点击，例如 `? Question`；中文课程可显示「答题」）。弹窗打开前按钮保持闪烁；不得自动进入下一页。
+2. **点击按钮才出题**：用户点击右下角按钮后，隐藏该按钮，弹出覆盖在视频画面上的答题弹层：显示题干 + 2–4 个可点击选项；答题前**不显示解释、不显示 Close 按钮**，弹层打开期间不得让音频继续或进入下一页。
+3. **作答反馈（对错都显示解释，用户自己关闭）**：用户点击一个选项后：
+   - **无论答对还是答错**：禁用所有选项，标出正确项（绿色）与答错时所选项（红色），立即显示 **Correct! / Not quite.** 反馈和 `explanation` 解释文本；并显示 **Close** 按钮。
+   - **不要用定时器自动关闭弹层**，不要自动跳页/自动重播；必须等用户自己点击 Close。弹层打开和等待关闭期间 timeline/audio 保持暂停。
+4. **关闭后的按钮状态转换**：
+   - **答对并点击 Close**：弹层关闭后，原右下角闪烁按钮变为 **Next** 按钮（例如 `→ Next`，不再闪烁）；用户点击 Next 才进入下一页：`current = nextScene.start`，同步 `tl.time(current)` 与 `mix.currentTime = current`，继续播放下一页视频。**最后一页**答对并 Close 后，按钮变为 **Replay/完成态**（如 `↺ Replay`，点击可从整段视频开头重播；没有下一页）。
+   - **答错并点击 Close**：弹层关闭后，原按钮变为 **Replay（刷新/重播）** 按钮（如 `↻ Replay`）；用户点击 Replay 后从当前 page 开头重播本页（`current = scene.start`，同步 `tl.time(current)` 和 `mix.currentTime = current`，重新播放）。本页播完后再次在右下角出现闪烁按钮，点击后同一道题再次出现，直到答对并点 Next 才进入下一页。
+   - 关闭弹层时重置题目选项状态（选中/红绿/disabled/解释/Close），下一场景独立。
+5. **不得跳过/绕过门禁**：没有通过当前页（答对并点击 Next）时，禁止通过进度条拖动、点击画面、倍速、重播或任何按钮进入下一页；进度条 `input`/`change` 若试图 seek 到未通过 page 的后面，应回退到当前页结束边界并显示该页门禁按钮（保留已有 Next/Replay 状态时不要覆盖）。不能仅依赖 `audio.ended`（它是整段音频结束，不是每页结束），必须按 scene 的 `start/duration` 判断边界。
+6. **按钮与弹层实现**：
+   - 闪烁按钮与弹层 DOM 都必须放在 `#root` 内（这样 1920×1080 的 `scale()` 适配才能一起缩放），按钮固定在**右下角**（避开底部字幕/控制条），`z-index` 高于字幕；弹层用绝对定位覆盖全屏、背景半透明；字号与按钮足够大（在 1280×720 或手机 iframe 里也清楚可点）。
+   - 闪烁动画建议用 `box-shadow` / `filter` / `opacity` 的脉冲，避免持续 `transform: scale()` 造成点击目标漂移；如果用了 scale，需确保按钮仍可稳定点击。
+   - 纯内联 HTML/CSS/JS，无外部 CDN、无 localStorage；弹层/按钮点击要 `stopPropagation`，阻止触发 `#root` 的“点击空白切换播放/暂停”。
+   - 弹层打开时隐藏/禁用控制条自动交互；用户自己 Close 后恢复按钮；关闭弹层不要自动播放，除非用户随后点击 Next/Replay。
+   - 记录每页是否已通过（内存 `passed = new Set()` 即可）和当前按钮模式（`ask` / `next` / `replay` / `restart`）；未通过的 page 不随 current 自动推进。
+7. **构建验收**：每个 scene 都有 checkpoint；`options.length` 在 2–4；`answer` 在有效范围；`explanation` 非空；`question` 是本页内容；按钮/弹层在 1920×1080 与 1280×720 缩放都无溢出/遮挡；用 Playwright 验证：
+   - 页尾只出现闪烁按钮，不自动弹题/不自动翻页；点击按钮才出题；
+   - 答错：选项标红/标绿、显示解释与 Close，等待 1.5s 弹层仍不自动关闭；用户点 Close 后按钮变为 Replay；点 Replay 从本页开头重播，播完再次出现闪烁按钮；
+   - 答对：显示解释与 Close，用户点 Close 后按钮变为 Next；点 Next 自动进入下一页并继续播放（最后一页变为 Replay/完成态）；
+   - 进度条不能越过未通过页；所有点击无控制台错误。
 
 > 可直接从 `public/videos/math-g1-5-numbers.html` 或 `math-g2-remainders.html` 抽取
 > `<style id="hf-player-style">` 与最后一段 `(function () { var tl = window.__timelines...)` 脚本，
@@ -303,6 +348,9 @@ HYPERFRAMES_CHROME_SANDBOX=0 PRODUCER_BROWSER_GPU_MODE=software \
 - [ ] 节奏按旁白反推：每句前留画面、句间 1.4s+ 停顿、段尾 2s 停留；整体不仓促
 - [ ] 字幕与旁白逐句对齐（按有声区间），且是底部浮层不挡内容
 - [ ] 不自动播放；有封面、倍速（含 1× 慢速基准）、进度、重播、CC
+- [ ] 每个 scene/page 都有 1 道本页相关简单单选（2–4 个选项、唯一正确、英文/对应课程语言），`explanation` 非空；页尾先在右下角出现持续闪烁按钮，点击才弹题
+- [ ] 答对/答错后都显示解释与 Close，不自动关闭/不自动跳页，等待用户自己 Close；答对 Close 后按钮变为 Next（点击才进入下一页并播放；最后一页为 Replay/完成态）；答错 Close 后按钮变为 Replay（点击从本页开头重播本页，播完再次出现闪烁按钮）
+- [ ] 按钮与弹层在 `#root` 内随视频缩放，位于右下角/不挡字幕；暂停 timeline/audio，选项可点击，无外部 CDN，sandbox iframe 正常；进度条/跳页不能绕过未通过页；Playwright 已验证按钮闪烁、手动 Close、Next/Replay 状态转换
 - [ ] 公式用 MathJax SVG / KaTeX 渲染，化学式用 `\ce{}`，代码用 highlight.js/Prism 高亮，图表用 ECharts/SVG（无纯文本公式/代码/图表）
 - [ ] 3D 用 Three.js、物理用 cannon-es/matter-js，固定步长预计算、seek 可复现、最终单文件已内联运行时与资源
 - [ ] HyperFrames `check` 0 errors；snapshot 抽帧目视检查无空白/遮挡/溢出、公式/代码/3D 画面正确
@@ -323,3 +371,4 @@ HYPERFRAMES_CHROME_SANDBOX=0 PRODUCER_BROWSER_GPU_MODE=software \
 - 单文件内联体积过大时：公式用构建期 SVG、代码用构建期高亮（零运行时库），只把真正的 3D/物理库用 esbuild 命名导入 + `--minify` 打包一次，避免重复内联三份 three.js
 - **KaTeX 嵌套 span 导致画面溢出/混乱**：KaTeX 输出包含大量内部 `<span>`，CSS 中不要写 `.s2-foot span{...}`、`.chips span{...}` 这类后代选择器，否则会把每个 KaTeX 内部 span 都套上药丸背景/大字号，造成巨大溢出（常见于第二句字幕/卡片动画出现的 30 秒后时段）。应改用 `.s2-foot > span` 或专用 class（如 `.math-chip`）。
 - **制作后不能只查开头**：必须用 Playwright 按场景和关键时间段 seek 截图（尤其是字幕切换、卡片入场、公式出现后的中后段，如 31–35s），确认布局 no overflow、无遮挡/重叠；修复后重新执行 `check`、snapshot 和分段截图。
+- **门禁弹层常见翻车**：把闪烁按钮或弹层挂在 `#root` 外导致缩放错位/被控制条挡住；用 `audio.ended` 判断页尾导致整段视频结束才触发；页尾直接弹题而不是先出现闪烁按钮；答完用定时器自动关闭/自动跳页/自动重播（新版要求必须由用户自己 Close，再点 Next/Replay）；答错后只 `tl.time()` 没同步 `audio.currentTime`；按钮/弹层点击冒泡触发播放器暂停/播放；进度条能直接拖到下一页绕过答题；忘记除当前页外的 scene 也要各自配置 checkpoint；闪烁动画用持续 transform 导致点击目标漂移。必须按 §5.1 的 `scene.start + scene.duration` 边界、闪烁按钮→点击弹题→对错都显示解释+Close→答对变 Next / 答错变 Replay，并用 Playwright 实测通过。

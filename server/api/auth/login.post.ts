@@ -50,8 +50,16 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Bad Request', message: 'Invalid or expired captcha' })
   }
 
-  // Rate limit: max 5 login attempts per IP+identifier every 15 minutes
-  await enforceRateLimit(event, { keyPrefix: 'login', max: 5, windowMs: 15 * 60 * 1000, identifier })
+  // Rate limit: 5 attempts per IP+identifier every 15 minutes in production.
+  // Dev gets a higher budget so repeated local logins while debugging do not
+  // lock out test accounts; production stays strict.
+  const devLoginBudget = process.env.NODE_ENV === 'development'
+  await enforceRateLimit(event, {
+    keyPrefix: 'login',
+    max: devLoginBudget ? 20 : 5,
+    windowMs: 15 * 60 * 1000,
+    identifier
+  })
 
   const user = await findUserByUsernameOrEmail(identifier)
 

@@ -151,6 +151,7 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
   let observer: MutationObserver | null = null
   let rafId = 0
   let pagedSeenTimer: ReturnType<typeof setTimeout> | null = null
+  let lastPagedSeenIndex = -1
 
   function mergeSeen(section: string, keys: string[]) {
     if (!section || !keys.length) return
@@ -299,35 +300,50 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     notifyNewlyDone(before)
   }
 
+  function markCurrentPageSeen(pageIndex: number, allowStale = false) {
+    if (pageIndex < 0) return
+    // The dwell timer must not credit a page the reader already left; the
+    // page-turn / unmount path passes allowStale to credit the page just left.
+    if (!allowStale && (options.pageIndex?.() ?? -1) !== pageIndex) return
+    const headingId = `heading-${pageIndex + 1}`
+    const blocks = segments.value[headingId] ?? []
+    const keys = blocks.filter(block => block.kind === 'seen').map(block => block.key)
+    if (!keys.length) return
+    const section = options.sectionKey()
+    if (!section) return
+    const bucket = seen.value[section] ?? {}
+    const missing = keys.filter(key => !bucket[key])
+    if (!missing.length) return
+    const before = { ...doneMap.value }
+    const nextBucket = { ...bucket }
+    for (const key of missing) {
+      nextBucket[key] = true
+      queueServerSeen(key)
+    }
+    seen.value = { ...seen.value, [section]: nextBucket }
+    notifyNewlyDone(before)
+  }
+
   /** Paged mode: the whole current page is visible, so a short dwell counts as read. */
   function schedulePagedSeen() {
     if (import.meta.server) return
+    const pageIndex = options.pageIndex?.() ?? -1
+    // Fast page turns would otherwise cancel the 400 ms dwell timer before it
+    // ever fires, and the 250 ms sync debounce would keep resetting. Credit the
+    // page we are leaving and flush its batch immediately.
+    if (lastPagedSeenIndex >= 0 && lastPagedSeenIndex !== pageIndex) {
+      markCurrentPageSeen(lastPagedSeenIndex, true)
+      void flushServerSeen()
+    }
+    lastPagedSeenIndex = pageIndex
     if (pagedSeenTimer) {
       clearTimeout(pagedSeenTimer)
       pagedSeenTimer = null
     }
-    const pageIndex = options.pageIndex?.() ?? -1
     if (pageIndex < 0) return
-    const headingId = `heading-${pageIndex + 1}`
     pagedSeenTimer = setTimeout(() => {
       pagedSeenTimer = null
-      if ((options.pageIndex?.() ?? -1) !== pageIndex) return
-      const blocks = segments.value[headingId] ?? []
-      const keys = blocks.filter(block => block.kind === 'seen').map(block => block.key)
-      if (!keys.length) return
-      const section = options.sectionKey()
-      if (!section) return
-      const bucket = seen.value[section] ?? {}
-      const missing = keys.filter(key => !bucket[key])
-      if (!missing.length) return
-      const before = { ...doneMap.value }
-      const nextBucket = { ...bucket }
-      for (const key of missing) {
-        nextBucket[key] = true
-        queueServerSeen(key)
-      }
-      seen.value = { ...seen.value, [section]: nextBucket }
-      notifyNewlyDone(before)
+      markCurrentPageSeen(pageIndex)
     }, 400)
   }
 
@@ -542,6 +558,8 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     document.removeEventListener('html-node-hover', onHover)
     document.removeEventListener('html-node-interact', onInteract)
     window.removeEventListener('pagehide', onPageHide)
+    markCurrentPageSeen(lastPagedSeenIndex, true)
+    lastPagedSeenIndex = -1
     void flushServerSeen(true)
     disconnectObserver()
     if (rafId) cancelAnimationFrame(rafId)

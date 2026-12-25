@@ -551,6 +551,19 @@
       "unavailable": "Voz no disponible"
     }
   },
+  "mindmap": {
+    "title": "Mapa mental",
+    "hint": "Haz clic en el círculo del nodo para expandir / contraer",
+    "expandAll": "Expandir todo",
+    "expandAllTitle": "Expandir todas las ramas",
+    "collapse": "Contraer",
+    "collapseTitle": "Contraer al nivel de ramas",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fit": "Ajustar a la ventana",
+    "fullscreen": "Pantalla completa",
+    "exitFullscreen": "Salir de pantalla completa"
+  },
   "wallet": {
     "title": "Monedero",
     "subtitle": "Recarga tu saldo y revisa cada pago.",

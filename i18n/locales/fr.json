@@ -551,6 +551,19 @@
       "unavailable": "Voix indisponible"
     }
   },
+  "mindmap": {
+    "title": "Carte mentale",
+    "hint": "Cliquez sur le cercle d’un nœud pour développer / réduire",
+    "expandAll": "Tout développer",
+    "expandAllTitle": "Développer toutes les branches",
+    "collapse": "Réduire",
+    "collapseTitle": "Réduire au niveau des branches",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fit": "Ajuster à la fenêtre",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran"
+  },
   "wallet": {
     "title": "Portefeuille",
     "subtitle": "Rechargez votre solde et consultez chaque paiement.",

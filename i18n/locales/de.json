@@ -551,6 +551,19 @@
       "unavailable": "Sprache nicht verfügbar"
     }
   },
+  "mindmap": {
+    "title": "Mindmap",
+    "hint": "Knotenkreis anklicken zum Aus- / Einklappen",
+    "expandAll": "Alle ausklappen",
+    "expandAllTitle": "Alle Zweige ausklappen",
+    "collapse": "Einklappen",
+    "collapseTitle": "Auf Zweigebene einklappen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fit": "An Fenster anpassen",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden"
+  },
   "wallet": {
     "title": "Guthaben",
     "subtitle": "Lade dein Guthaben auf und prüfe jede Zahlung.",

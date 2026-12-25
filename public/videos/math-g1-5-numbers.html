@@ -540,7 +540,7 @@
         padding: 0 10px calc(10px + env(safe-area-inset-bottom));
       }
       .hf-btn { min-width: 34px; height: 34px; }
-      .hf-fullscreen svg { width: 16px; height: 16px; }
+      .hf-btn.hf-fullscreen svg { width: 16px; height: 16px; }
       #hf-mobile-hint {
         display: none;
         position: fixed;
@@ -1217,10 +1217,6 @@
           showUi(playing);
         });
         root.addEventListener('click', function () {
-          if (uiHiddenAtDown && playing) {
-            uiHiddenAtDown = false;
-            return;
-          }
           uiHiddenAtDown = false;
           togglePlay();
         });

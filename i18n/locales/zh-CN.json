@@ -2832,6 +2832,19 @@
       "unavailable": "语音暂不可用"
     }
   },
+  "mindmap": {
+    "title": "思维导图",
+    "hint": "点击节点圆圈可展开 / 折叠",
+    "expandAll": "展开全部",
+    "expandAllTitle": "展开全部分支",
+    "collapse": "折叠",
+    "collapseTitle": "折叠到分支层级",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "fit": "适应窗口",
+    "fullscreen": "全屏",
+    "exitFullscreen": "退出全屏"
+  },
   "wallet": {
     "title": "我的钱包",
     "subtitle": "充值余额，查看每一笔收支记录。",

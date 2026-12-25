@@ -551,6 +551,19 @@
       "unavailable": "音声は利用できません"
     }
   },
+  "mindmap": {
+    "title": "マインドマップ",
+    "hint": "ノードの丸をクリックして展開 / 折りたたみ",
+    "expandAll": "すべて展開",
+    "expandAllTitle": "すべての分岐を展開",
+    "collapse": "折りたたむ",
+    "collapseTitle": "分岐レベルまで折りたたむ",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "fit": "ウィンドウに合わせる",
+    "fullscreen": "全画面",
+    "exitFullscreen": "全画面を終了"
+  },
   "wallet": {
     "title": "ウォレット",
     "subtitle": "残高をチャージして、支払いの履歴を確認できます。",

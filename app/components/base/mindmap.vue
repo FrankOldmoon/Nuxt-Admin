@@ -3,16 +3,16 @@
     <div class="mindmap-head">
       <div class="mindmap-title">
         <span class="mindmap-title-icon">🧭</span>
-        <span>{{ title || '思维导图' }}</span>
-        <span class="mindmap-hint">点击节点圆圈可展开 / 折叠</span>
+        <span>{{ title || t('mindmap.title') }}</span>
+        <span class="mindmap-hint">{{ t('mindmap.hint') }}</span>
       </div>
       <div class="mindmap-tools">
-        <button type="button" title="展开全部分支" @click="expandAll">展开全部</button>
-        <button type="button" title="折叠到分支层级" @click="collapseAll">折叠</button>
-        <button type="button" title="放大" @click="zoomBy(0.85)">＋</button>
-        <button type="button" title="缩小" @click="zoomBy(1.18)">－</button>
-        <button type="button" title="适应窗口" @click="fit">适应窗口</button>
-        <button type="button" title="全屏查看 / 退出全屏" @click="toggleFullscreen">{{ isFullscreen ? '退出全屏' : '全屏' }}</button>
+        <button type="button" :title="t('mindmap.expandAllTitle')" @click="expandAll">{{ t('mindmap.expandAll') }}</button>
+        <button type="button" :title="t('mindmap.collapseTitle')" @click="collapseAll">{{ t('mindmap.collapse') }}</button>
+        <button type="button" :title="t('mindmap.zoomIn')" @click="zoomBy(0.85)">＋</button>
+        <button type="button" :title="t('mindmap.zoomOut')" @click="zoomBy(1.18)">－</button>
+        <button type="button" :title="t('mindmap.fit')" @click="fit">{{ t('mindmap.fit') }}</button>
+        <button type="button" :title="isFullscreen ? t('mindmap.exitFullscreen') : t('mindmap.fullscreen')" @click="toggleFullscreen">{{ isFullscreen ? t('mindmap.exitFullscreen') : t('mindmap.fullscreen') }}</button>
       </div>
     </div>
     <div class="mindmap-body" :style="bodyStyle">
@@ -138,6 +138,8 @@
  */
 import { useId } from 'vue'
 
+const { t } = useI18n()
+
 interface MindmapProps {
   /** Markmap-style Markdown outline. */
   markdown: string
@@ -241,7 +243,7 @@ function cleanInline(input: string): string {
     .trim()
 }
 
-function parseMarkdown(md: string): RawNode {
+function parseMarkdown(md: string, fallbackTitle: string): RawNode {
   const root: RawNode = { id: '0', text: '', depth: 0, children: [] }
   const headingStack: { level: number; node: RawNode }[] = []
   const listStack: { indent: number; node: RawNode }[] = []
@@ -288,7 +290,7 @@ function parseMarkdown(md: string): RawNode {
     }
   }
 
-  if (!root.text) root.text = '思维导图'
+  if (!root.text) root.text = fallbackTitle
   return root
 }
 
@@ -360,7 +362,7 @@ function collectCollapsed(root: RawNode, level: number): Set<string> {
   return set
 }
 
-const rawTree = computed(() => parseMarkdown(props.markdown || ''))
+const rawTree = computed(() => parseMarkdown(props.markdown || '', t('mindmap.title')))
 const collapsed = ref<Set<string>>(collectCollapsed(rawTree.value, props.initialExpandLevel))
 
 watch([() => props.markdown, () => props.initialExpandLevel], () => {

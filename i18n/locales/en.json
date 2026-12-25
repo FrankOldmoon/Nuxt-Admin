@@ -2832,6 +2832,19 @@
       "unavailable": "Voice unavailable"
     }
   },
+  "mindmap": {
+    "title": "Mind map",
+    "hint": "Click a node circle to expand / collapse",
+    "expandAll": "Expand all",
+    "expandAllTitle": "Expand all branches",
+    "collapse": "Collapse",
+    "collapseTitle": "Collapse to branch level",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to window",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen"
+  },
   "wallet": {
     "title": "Wallet",
     "subtitle": "Top up your balance and review every payment.",

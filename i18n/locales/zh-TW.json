@@ -556,6 +556,19 @@
       "unavailable": "語音暫不可用"
     }
   },
+  "mindmap": {
+    "title": "思維導圖",
+    "hint": "點擊節點圓圈可展開 / 摺疊",
+    "expandAll": "展開全部",
+    "expandAllTitle": "展開全部分支",
+    "collapse": "摺疊",
+    "collapseTitle": "摺疊到分支層級",
+    "zoomIn": "放大",
+    "zoomOut": "縮小",
+    "fit": "適應視窗",
+    "fullscreen": "全螢幕",
+    "exitFullscreen": "退出全螢幕"
+  },
   "wallet": {
     "title": "我的錢包",
     "subtitle": "儲值餘額，查看每一筆收支記錄。",
