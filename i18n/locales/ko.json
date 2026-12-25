@@ -497,5 +497,41 @@
       "retry": "다시 시도",
       "loading": "불러오는 중..."
     }
+  },
+  "wallet": {
+    "title": "지갑",
+    "subtitle": "잔액을 충전하고 모든 결제 내역을 확인하세요.",
+    "loginRequired": "지갑을 사용하려면 로그인하세요.",
+    "signIn": "로그인",
+    "balance": "잔액",
+    "rechargeTitle": "충전",
+    "invalidAmount": "{min}에서 {max} CNY 사이의 금액을 입력하세요.",
+    "rechargeFailed": "결제를 시작할 수 없습니다",
+    "alipay": "Alipay",
+    "wxpay": "WeChat Pay",
+    "stripe": "카드(Stripe)",
+    "ledgerTitle": "거래 내역",
+    "empty": "아직 거래가 없습니다.",
+    "scanToPay": "WeChat으로 코드를 스캔해 결제하세요.",
+    "paid": "결제가 완료되어 잔액에 반영되었습니다.",
+    "disabled": "이 사이트에서는 지갑이 활성화되어 있지 않습니다.",
+    "kind": {
+      "recharge": "충전",
+      "purchase": "구매",
+      "refund": "환불",
+      "adjust": "조정"
+    }
+  },
+  "usersImport": {
+    "button": "사용자 일괄 가져오기",
+    "title": "사용자 일괄 가져오기",
+    "subtitle": "스프레드시트에서 교사·학생 계정을 가져옵니다",
+    "hint": "열: username, name, email, password, role. role은 student / teacher / editor(또는 user / course_teacher / course_editor)를 받습니다. 비밀번호를 비워 두면 abc123입니다.",
+    "submit": "가져오기",
+    "noRows": "먼저 시트에 데이터를 입력하세요",
+    "result": "성공 {succeeded} / {total}, 실패 {failed}",
+    "failed": "사용자 가져오기 실패",
+    "row": "행",
+    "username": "사용자 이름"
   }
 }

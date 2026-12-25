@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
  * Shared user info + dropdown menu (avatar button → profile / notifications /
- * admin dashboard / logout). Used in the home page header and the
- * dashboard sidebar so both stay in sync. Profile and notifications open as
- * modals instead of navigating away.
+ * wallet / admin tools / logout). Used in the home page header and the
+ * dashboard sidebar so both stay in sync. Profile, notifications and the user
+ * import open as modals instead of navigating away.
  */
 withDefaults(defineProps<{
   /** Dropdown alignment / anchor */
@@ -21,21 +21,36 @@ withDefaults(defineProps<{
 
 const { t } = useI18n()
 const { user, isLoggedIn, isAdmin, logout } = useAuth()
+const { data: publicConfig } = usePublicConfig()
+const localePath = useLocalePath()
 
 const profileOpen = ref(false)
 const notificationsOpen = ref(false)
+const usersImportOpen = ref(false)
 
 const displayName = computed(() => user.value?.name || user.value?.username || '')
 const avatarSrc = computed(() =>
   user.value?.avatarPath ? `/api/files/serve/${user.value.avatarPath}` : undefined
 )
 
+/** The wallet is off by default; a module turns it on through `wallet.enabled`. */
+const walletEnabled = computed(() => {
+  const raw = publicConfig.value?.configs?.['wallet.enabled']
+  return raw === 'true' || raw === '1'
+})
+
 const items = computed(() => [
   [
     { label: t('nav.profile'), icon: 'i-lucide-user-circle', onSelect: () => { profileOpen.value = true } },
     { label: t('nav.notifications'), icon: 'i-lucide-bell', onSelect: () => { notificationsOpen.value = true } },
+    ...(walletEnabled.value
+      ? [{ label: t('wallet.title'), icon: 'i-lucide-wallet', to: localePath('/wallet') }]
+      : []),
     ...(isAdmin.value
-      ? [{ label: 'Admin Dashboard', to: '/dashboard', icon: 'i-lucide-layout-dashboard' }]
+      ? [
+          { label: t('usersImport.button'), icon: 'i-lucide-user-plus', onSelect: () => { usersImportOpen.value = true } },
+          { label: 'Admin Dashboard', to: '/dashboard', icon: 'i-lucide-layout-dashboard' }
+        ]
       : [])
   ],
   [
@@ -66,4 +81,5 @@ const items = computed(() => [
 
   <AppProfileModal v-if="isLoggedIn" v-model:open="profileOpen" />
   <AppNotificationsModal v-if="isLoggedIn" v-model:open="notificationsOpen" />
+  <AppUsersImportModal v-if="isAdmin" v-model:open="usersImportOpen" />
 </template>

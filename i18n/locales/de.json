@@ -497,5 +497,41 @@
       "retry": "Erneut versuchen",
       "loading": "Wird geladen..."
     }
+  },
+  "wallet": {
+    "title": "Guthaben",
+    "subtitle": "Lade dein Guthaben auf und prüfe jede Zahlung.",
+    "loginRequired": "Melde dich an, um das Guthaben zu nutzen.",
+    "signIn": "Anmelden",
+    "balance": "Guthaben",
+    "rechargeTitle": "Aufladen",
+    "invalidAmount": "Gib einen Betrag zwischen {min} und {max} CNY ein.",
+    "rechargeFailed": "Die Zahlung konnte nicht gestartet werden",
+    "alipay": "Alipay",
+    "wxpay": "WeChat Pay",
+    "stripe": "Karte (Stripe)",
+    "ledgerTitle": "Transaktionen",
+    "empty": "Noch keine Transaktionen.",
+    "scanToPay": "Scanne den Code mit WeChat, um zu bezahlen.",
+    "paid": "Zahlung eingegangen — dein Guthaben ist aktualisiert.",
+    "disabled": "Das Guthaben ist auf dieser Website nicht aktiviert.",
+    "kind": {
+      "recharge": "Aufladung",
+      "purchase": "Kauf",
+      "refund": "Erstattung",
+      "adjust": "Korrektur"
+    }
+  },
+  "usersImport": {
+    "button": "Benutzer importieren",
+    "title": "Benutzer stapelweise importieren",
+    "subtitle": "Importiere Lehrer- oder Schülerkonten aus der Tabelle",
+    "hint": "Spalten: username, name, email, password, role. role akzeptiert student / teacher / editor (oder user / course_teacher / course_editor). Ein leeres Passwort ist abc123.",
+    "submit": "Importieren",
+    "noRows": "Fülle zuerst die Tabelle aus",
+    "result": "{succeeded} erfolgreich / {total}, {failed} fehlgeschlagen",
+    "failed": "Benutzerimport fehlgeschlagen",
+    "row": "Zeile",
+    "username": "Benutzername"
   }
 }

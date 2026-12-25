@@ -497,5 +497,41 @@
       "retry": "Reintentar",
       "loading": "Cargando..."
     }
+  },
+  "wallet": {
+    "title": "Monedero",
+    "subtitle": "Recarga tu saldo y revisa cada pago.",
+    "loginRequired": "Inicia sesión para usar el monedero.",
+    "signIn": "Iniciar sesión",
+    "balance": "Saldo",
+    "rechargeTitle": "Recargar",
+    "invalidAmount": "Introduce un importe entre {min} y {max} CNY.",
+    "rechargeFailed": "No se pudo iniciar el pago",
+    "alipay": "Alipay",
+    "wxpay": "WeChat Pay",
+    "stripe": "Tarjeta (Stripe)",
+    "ledgerTitle": "Transacciones",
+    "empty": "Aún no hay transacciones.",
+    "scanToPay": "Escanea el código con WeChat para pagar.",
+    "paid": "Pago recibido: tu saldo está actualizado.",
+    "disabled": "El monedero no está activado en este sitio.",
+    "kind": {
+      "recharge": "Recarga",
+      "purchase": "Compra",
+      "refund": "Reembolso",
+      "adjust": "Ajuste"
+    }
+  },
+  "usersImport": {
+    "button": "Importar usuarios",
+    "title": "Importación masiva de usuarios",
+    "subtitle": "Importa cuentas de profesores o estudiantes desde la hoja de cálculo",
+    "hint": "Columnas: username, name, email, password, role. role acepta student / teacher / editor (o user / course_teacher / course_editor). Si la contraseña queda vacía se usa abc123.",
+    "submit": "Importar",
+    "noRows": "Rellena primero la hoja",
+    "result": "{succeeded} correctos / {total}, {failed} fallidos",
+    "failed": "Error al importar usuarios",
+    "row": "Fila",
+    "username": "Nombre de usuario"
   }
 }

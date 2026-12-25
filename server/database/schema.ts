@@ -1040,3 +1040,48 @@ export const oauthRefreshTokens = pgTable(
 )
 
 export type OAuthRefreshToken = typeof oauthRefreshTokens.$inferSelect
+
+// ------------------------------------------------------------------
+// Wallet — a per-user balance every module can sell against.
+// ------------------------------------------------------------------
+
+/**
+ * Wallet ledger. The balance is never stored: it is `SUM(amount_cents)` over a
+ * user's rows, so every top-up / purchase / refund / adjustment stays auditable
+ * and `ref_id` keeps fulfilment idempotent (gateways retry their callbacks).
+ *
+ * Top-ups arrive as gateway orders with `biz_type = 'wallet.recharge'`; a
+ * module that sells something against the balance writes its own rows through
+ * the wallet helpers in `server/utils/wallet.ts`.
+ */
+export const walletTransactions = pgTable(
+  'wallet_transactions',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** Signed: positive credits the wallet, negative debits it. */
+    amountCents: integer('amount_cents').notNull(),
+    /** recharge | purchase | refund | adjust */
+    kind: text('kind').notNull(),
+    /** Idempotency key, e.g. `alipay:<outTradeNo>` or `igclass.course:<userId>:<docId>`. */
+    refId: text('ref_id').notNull().unique(),
+    /** Business that wrote the row (`wallet.recharge` for top-ups, a module id otherwise). */
+    bizType: text('biz_type'),
+    /** Business object the row belongs to (course id, order id, …). */
+    bizRefId: integer('biz_ref_id'),
+    /** Gateway order number a recharge came from. */
+    outTradeNo: text('out_trade_no'),
+    note: text('note').notNull().default(''),
+    /** Admin user id for manual adjustments. */
+    operatorId: integer('operator_id'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+  },
+  table => ({
+    userCreatedIdx: index('wallet_transactions_user_created_idx').on(table.userId, table.createdAt)
+  })
+)
+
+export type WalletTransaction = typeof walletTransactions.$inferSelect
+export type NewWalletTransaction = typeof walletTransactions.$inferInsert

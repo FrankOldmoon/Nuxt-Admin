@@ -502,5 +502,41 @@
     "tables": {
       "report": "IGClass 數據報表"
     }
+  },
+  "wallet": {
+    "title": "我的錢包",
+    "subtitle": "儲值餘額，查看每一筆收支記錄。",
+    "loginRequired": "登入後即可使用錢包。",
+    "signIn": "去登入",
+    "balance": "餘額",
+    "rechargeTitle": "儲值",
+    "invalidAmount": "請輸入 {min} – {max} 元之間的金額。",
+    "rechargeFailed": "發起支付失敗",
+    "alipay": "支付寶",
+    "wxpay": "微信支付",
+    "stripe": "銀行卡（Stripe）",
+    "ledgerTitle": "收支明細",
+    "empty": "暫無記錄。",
+    "scanToPay": "請使用微信掃碼支付。",
+    "paid": "支付成功，餘額已到帳。",
+    "disabled": "本站未開啟錢包功能。",
+    "kind": {
+      "recharge": "儲值",
+      "purchase": "購買",
+      "refund": "退款",
+      "adjust": "調整"
+    }
+  },
+  "usersImport": {
+    "button": "批次匯入使用者",
+    "title": "批次匯入使用者",
+    "subtitle": "使用表格快速匯入教師或學生帳號",
+    "hint": "欄位依次為：username、name、email、password、role。role 可填 student / teacher / editor（或 user / course_teacher / course_editor）。密碼留空預設為 abc123。",
+    "submit": "開始匯入",
+    "noRows": "請先在表格中填寫使用者資料",
+    "result": "成功 {succeeded} / {total}，失敗 {failed}",
+    "failed": "匯入使用者失敗",
+    "row": "列",
+    "username": "使用者名稱"
   }
 }

@@ -127,6 +127,13 @@
       "when": 1795653025365,
       "tag": "0017_crud_mutation_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798191326432,
+      "tag": "0018_wallet_transactions",
+      "breakpoints": true
     }
   ]
 }

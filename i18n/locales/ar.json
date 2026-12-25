@@ -497,5 +497,41 @@
       "retry": "إعادة المحاولة",
       "loading": "جارٍ التحميل..."
     }
+  },
+  "wallet": {
+    "title": "المحفظة",
+    "subtitle": "اشحن رصيدك وراجع كل عملية دفع.",
+    "loginRequired": "سجّل الدخول لاستخدام المحفظة.",
+    "signIn": "تسجيل الدخول",
+    "balance": "الرصيد",
+    "rechargeTitle": "شحن",
+    "invalidAmount": "أدخل مبلغًا بين {min} و {max} يوان صيني.",
+    "rechargeFailed": "تعذّر بدء عملية الدفع",
+    "alipay": "Alipay",
+    "wxpay": "WeChat Pay",
+    "stripe": "بطاقة (Stripe)",
+    "ledgerTitle": "المعاملات",
+    "empty": "لا توجد معاملات بعد.",
+    "scanToPay": "امسح الرمز عبر WeChat للدفع.",
+    "paid": "تم استلام الدفعة — تم تحديث رصيدك.",
+    "disabled": "المحفظة غير مفعّلة في هذا الموقع.",
+    "kind": {
+      "recharge": "شحن",
+      "purchase": "شراء",
+      "refund": "استرداد",
+      "adjust": "تعديل"
+    }
+  },
+  "usersImport": {
+    "button": "استيراد المستخدمين",
+    "title": "استيراد جماعي للمستخدمين",
+    "subtitle": "استورد حسابات المعلمين أو الطلاب من الجدول",
+    "hint": "الأعمدة: username و name و email و password و role. يقبل الحقل role القيم student / teacher / editor (أو user / course_teacher / course_editor). كلمة المرور الفارغة تعني abc123.",
+    "submit": "استيراد",
+    "noRows": "املأ الجدول أولًا",
+    "result": "نجح {succeeded} من {total}، وفشل {failed}",
+    "failed": "فشل استيراد المستخدمين",
+    "row": "الصف",
+    "username": "اسم المستخدم"
   }
 }

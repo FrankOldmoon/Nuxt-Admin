@@ -129,6 +129,7 @@ const DEFAULT_CONFIGS = [
   { key: 'site.url', value: '', type: 'string', description: 'Canonical site URL, e.g. https://example.com (used by sitemap.xml, robots.txt and payment callbacks; blank = request origin)' },
   { key: 'site.ogImage', value: '', type: 'string', description: 'Absolute URL or /path of the default share image (1200x630 PNG/JPG, blank = no og:image)' },
   { key: 'site.credits.enabled', value: 'false', type: 'boolean', description: 'Show the credit balance button in the header (false = hidden)' },
+  { key: 'wallet.enabled', value: 'false', type: 'boolean', description: 'Enable the wallet: balance, top-up page and the wallet entry in the user menu (false = hidden)' },
   // ---- Search-engine ownership proofs (blank = no tag) ----
   { key: 'seo.googleSiteVerification', value: '', type: 'string', description: 'Google Search Console verification token (the content value of google-site-verification)' },
   { key: 'seo.bingSiteVerification', value: '', type: 'string', description: 'Bing Webmaster Tools verification token (msvalidate.01)' },
@@ -442,7 +443,8 @@ export async function seed(db: Database): Promise<void> {
 /** Default menu items from newer versions (merged into any existing dashboard.menu config). */
 const NEW_DEFAULT_MENU_ENTRIES: Array<{ table: string, label: string, icon: string, order: number }> = [
   { table: 'templates', label: 'Templates', icon: 'i-lucide-file-text', order: 25 },
-  { table: 'oauthClients', label: 'OAuth Clients', icon: 'i-lucide-key-round', order: 47 }
+  { table: 'oauthClients', label: 'OAuth Clients', icon: 'i-lucide-key-round', order: 47 },
+  { table: 'walletTransactions', label: 'Wallet Ledger', icon: 'i-lucide-wallet', order: 49 }
 ]
 
 /**

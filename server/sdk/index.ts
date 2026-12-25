@@ -99,6 +99,30 @@ export {
 } from '../utils/stripe'
 export { fulfilRegisteredOrder, registerOrderFulfiller } from '../utils/orderFulfilment'
 export type { OrderFulfilmentInput, OrderFulfiller } from '../utils/orderFulfilment'
+/**
+ * Host wallet: a per-user balance ledger modules sell against. Top-ups are
+ * host-owned (`wallet.recharge` gateway orders); a module debits the balance
+ * inside `runWalletTransaction` so its own rows commit with the ledger row.
+ */
+export {
+  adjustWallet,
+  creditWallet,
+  getWalletBalance,
+  insertWalletLedgerRow,
+  isWalletEnabled,
+  listWalletTransactions,
+  readWalletBalance,
+  requireWalletEnabled,
+  runWalletTransaction,
+  WALLET_BIZ_TYPE,
+  WALLET_ENABLED_KEY
+} from '../utils/wallet'
+export type {
+  WalletLedgerInput,
+  WalletQueryClient,
+  WalletTransactionRow,
+  WalletTxKind
+} from '../utils/wallet'
 export { enforceCourseAiAccess, parseDocPagePath, registerCourseGate } from '../utils/courseGate'
 export type { CourseGate, CourseGateInput } from '../utils/courseGate'
 export { resolveSiteOrigin } from '../utils/site'

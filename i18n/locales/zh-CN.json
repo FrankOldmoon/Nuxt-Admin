@@ -2778,5 +2778,41 @@
       "differentiation": "差异化",
       "overviewRefreshed": "统计更新于 {time}"
     }
+  },
+  "wallet": {
+    "title": "我的钱包",
+    "subtitle": "充值余额，查看每一笔收支记录。",
+    "loginRequired": "登录后即可使用钱包。",
+    "signIn": "去登录",
+    "balance": "余额",
+    "rechargeTitle": "充值",
+    "invalidAmount": "请输入 {min} – {max} 元之间的金额。",
+    "rechargeFailed": "发起支付失败",
+    "alipay": "支付宝",
+    "wxpay": "微信支付",
+    "stripe": "银行卡（Stripe）",
+    "ledgerTitle": "收支明细",
+    "empty": "暂无记录。",
+    "scanToPay": "请使用微信扫码支付。",
+    "paid": "支付成功，余额已到账。",
+    "disabled": "本站未开启钱包功能。",
+    "kind": {
+      "recharge": "充值",
+      "purchase": "购买",
+      "refund": "退款",
+      "adjust": "调整"
+    }
+  },
+  "usersImport": {
+    "button": "批量导入用户",
+    "title": "批量导入用户",
+    "subtitle": "使用表格快速导入教师或学生账号",
+    "hint": "列依次为：username、name、email、password、role。role 可填 student / teacher / editor（或 user / course_teacher / course_editor）。密码留空默认为 abc123。",
+    "submit": "开始导入",
+    "noRows": "请先在表格中填写用户数据",
+    "result": "成功 {succeeded} / {total}，失败 {failed}",
+    "failed": "导入用户失败",
+    "row": "行",
+    "username": "用户名"
   }
 }

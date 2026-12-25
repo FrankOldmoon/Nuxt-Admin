@@ -10,7 +10,8 @@ export default defineEventHandler(async () => {
       row.key.startsWith('seo.') ||
       row.key.startsWith('upload.') ||
       row.key.startsWith('analytics.') ||
-      row.key === 'security.captchaEnabled'
+      row.key === 'security.captchaEnabled' ||
+      row.key === 'wallet.enabled'
     ) {
       publicConfigs[row.key] = row.value
     }

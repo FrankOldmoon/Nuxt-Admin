@@ -2778,5 +2778,41 @@
       "differentiation": "Differentiation",
       "overviewRefreshed": "Stats refreshed at {time}"
     }
+  },
+  "wallet": {
+    "title": "Wallet",
+    "subtitle": "Top up your balance and review every payment.",
+    "loginRequired": "Sign in to use the wallet.",
+    "signIn": "Sign in",
+    "balance": "Balance",
+    "rechargeTitle": "Top up",
+    "invalidAmount": "Enter an amount between {min} and {max} CNY.",
+    "rechargeFailed": "Could not start the payment",
+    "alipay": "Alipay",
+    "wxpay": "WeChat Pay",
+    "stripe": "Card (Stripe)",
+    "ledgerTitle": "Transactions",
+    "empty": "No transactions yet.",
+    "scanToPay": "Scan the code with WeChat to pay.",
+    "paid": "Payment received — your balance is updated.",
+    "disabled": "The wallet is not enabled on this site.",
+    "kind": {
+      "recharge": "Top-up",
+      "purchase": "Purchase",
+      "refund": "Refund",
+      "adjust": "Adjustment"
+    }
+  },
+  "usersImport": {
+    "button": "Import users",
+    "title": "Batch import users",
+    "subtitle": "Import teacher or student accounts from the spreadsheet",
+    "hint": "Columns: username, name, email, password, role. role accepts student / teacher / editor (or user / course_teacher / course_editor). Empty password defaults to abc123.",
+    "submit": "Import",
+    "noRows": "Fill in the sheet first",
+    "result": "{succeeded} succeeded / {total}, {failed} failed",
+    "failed": "User import failed",
+    "row": "Row",
+    "username": "Username"
   }
 }

@@ -497,5 +497,41 @@
       "retry": "Réessayer",
       "loading": "Chargement..."
     }
+  },
+  "wallet": {
+    "title": "Portefeuille",
+    "subtitle": "Rechargez votre solde et consultez chaque paiement.",
+    "loginRequired": "Connectez-vous pour utiliser le portefeuille.",
+    "signIn": "Se connecter",
+    "balance": "Solde",
+    "rechargeTitle": "Recharger",
+    "invalidAmount": "Saisissez un montant entre {min} et {max} CNY.",
+    "rechargeFailed": "Impossible de démarrer le paiement",
+    "alipay": "Alipay",
+    "wxpay": "WeChat Pay",
+    "stripe": "Carte (Stripe)",
+    "ledgerTitle": "Transactions",
+    "empty": "Aucune transaction pour l’instant.",
+    "scanToPay": "Scannez le code avec WeChat pour payer.",
+    "paid": "Paiement reçu — votre solde est à jour.",
+    "disabled": "Le portefeuille n’est pas activé sur ce site.",
+    "kind": {
+      "recharge": "Recharge",
+      "purchase": "Achat",
+      "refund": "Remboursement",
+      "adjust": "Ajustement"
+    }
+  },
+  "usersImport": {
+    "button": "Importer des utilisateurs",
+    "title": "Importation groupée d’utilisateurs",
+    "subtitle": "Importez des comptes enseignants ou élèves depuis la feuille de calcul",
+    "hint": "Colonnes : username, name, email, password, role. role accepte student / teacher / editor (ou user / course_teacher / course_editor). Un mot de passe vide vaut abc123.",
+    "submit": "Importer",
+    "noRows": "Remplissez d’abord la feuille",
+    "result": "{succeeded} réussis / {total}, {failed} échoués",
+    "failed": "Échec de l’importation des utilisateurs",
+    "row": "Ligne",
+    "username": "Nom d’utilisateur"
   }
 }

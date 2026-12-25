@@ -497,5 +497,41 @@
       "retry": "再試行",
       "loading": "読み込み中..."
     }
+  },
+  "wallet": {
+    "title": "ウォレット",
+    "subtitle": "残高をチャージして、支払いの履歴を確認できます。",
+    "loginRequired": "ウォレットを使うにはログインしてください。",
+    "signIn": "ログイン",
+    "balance": "残高",
+    "rechargeTitle": "チャージ",
+    "invalidAmount": "{min} 〜 {max} CNY の金額を入力してください。",
+    "rechargeFailed": "支払いを開始できませんでした",
+    "alipay": "Alipay",
+    "wxpay": "WeChat Pay",
+    "stripe": "カード（Stripe）",
+    "ledgerTitle": "取引履歴",
+    "empty": "まだ取引はありません。",
+    "scanToPay": "WeChat でコードをスキャンして支払ってください。",
+    "paid": "支払いを受け付けました。残高に反映されています。",
+    "disabled": "このサイトではウォレットが有効になっていません。",
+    "kind": {
+      "recharge": "チャージ",
+      "purchase": "購入",
+      "refund": "返金",
+      "adjust": "調整"
+    }
+  },
+  "usersImport": {
+    "button": "ユーザーを一括インポート",
+    "title": "ユーザーを一括インポート",
+    "subtitle": "スプレッドシートから教師・生徒のアカウントを取り込みます",
+    "hint": "列: username、name、email、password、role。role は student / teacher / editor（または user / course_teacher / course_editor）。パスワードを空欄にすると abc123 になります。",
+    "submit": "インポート",
+    "noRows": "先にシートにデータを入力してください",
+    "result": "成功 {succeeded} / {total}、失敗 {failed}",
+    "failed": "ユーザーのインポートに失敗しました",
+    "row": "行",
+    "username": "ユーザー名"
   }
 }
