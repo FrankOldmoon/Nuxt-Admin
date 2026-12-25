@@ -7,6 +7,7 @@
 /** Sensitive tables accessible only to admins (users/roles/configs, etc.). */
 export const ADMIN_ONLY_TABLES = new Set([
   'report',
+  'aicareer-insights',
   'roles',
   'users',
   'files',
