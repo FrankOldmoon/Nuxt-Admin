@@ -239,7 +239,38 @@
       "unmute": "取消靜音",
       "stop": "結束對話",
       "retry": "重試",
-      "error": "語音連線發生問題"
+      "error": "語音連線發生問題",
+      "avatarAlt": "即時語音數位人形象",
+      "avatarLoading": "數位人載入中…",
+      "avatarError": "數位人暫不可用",
+      "whiteboardThinking": "正在查詢課程資料並繪製白板…"
+    },
+    "whiteboard": {
+      "title": "講解白板",
+      "loading": "正在檢索課程資料並生成白板…",
+      "error": "白板生成失敗，數位人將直接語音講解",
+      "sourceCourse": "來自課程資料",
+      "sourceGenerated": "AI 生成",
+      "collapse": "收起白板",
+      "expand": "展開白板",
+      "draw": "畫筆標註",
+      "exitDraw": "結束畫筆",
+      "clearDraw": "清除標註",
+      "drawHint": "畫筆模式：在白板上圈畫，數位人講解時會參考你的標註",
+      "undo": "復原畫筆",
+      "redo": "重做畫筆",
+      "pause": "暫停講解",
+      "resume": "繼續講解",
+      "prevStep": "上一步",
+      "replayStep": "重播本步",
+      "quizTitle": "隨堂檢測",
+      "quizCorrect": "回答正確！",
+      "quizWrong": "再想想～",
+      "favorite": "收藏白板",
+      "unfavorite": "取消收藏",
+      "favoriteAdded": "已收藏到我的收藏",
+      "favoriteRemoved": "已取消收藏",
+      "favoriteFailed": "收藏操作失敗，請稍後重試"
     }
   },
   "profile": {
@@ -501,6 +532,28 @@
   "dashboard": {
     "tables": {
       "report": "IGClass 數據報表"
+    }
+  },
+  "video": {
+    "fullscreen": "全螢幕播放",
+    "exitFullscreen": "退出全螢幕",
+    "avatar": {
+      "title": "AI 老師 · 即時語音",
+      "exit": "退出",
+      "startHint": "點擊數字人與 AI 老師即時語音對話；長按可拖曳",
+      "exitHint": "點擊右側退出按鈕結束語音對話並繼續",
+      "loginRequired": "請先登入後再與 AI 老師進行即時語音對話。",
+      "startFailed": "無法啟動即時語音對話。",
+      "connecting": "正在連線即時語音…",
+      "speaking": "AI 老師正在回答…",
+      "listening": "正在聆聽，請直接開口…",
+      "muted": "已靜音",
+      "errorStatus": "語音連線失敗",
+      "errorHint": "請檢查登入狀態或即時語音設定；點擊「退出」繼續。",
+      "hint": "直接開口向 AI 老師提問；點擊右側「退出」繼續。",
+      "preparing": "準備中…",
+      "loginStatus": "請先登入",
+      "unavailable": "語音暫不可用"
     }
   },
   "wallet": {

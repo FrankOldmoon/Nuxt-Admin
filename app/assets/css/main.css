@@ -17,6 +17,22 @@
   --color-green-950: #052E16;
 }
 
+/* Key terms: dotted underline + hover highlight; definition floats in BaseKeyTermTooltip. */
+.key-term {
+  cursor: help;
+  border-radius: 3px;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--ui-primary, #00a155) 65%, transparent);
+  transition: background-color 0.15s ease;
+}
+
+.key-term:hover {
+  background-color: color-mix(in srgb, var(--ui-primary, #00c16a) 12%, transparent);
+}
+
 @layer utilities {
   /* 移动端安全区 */
   .pt-safe {

@@ -55,6 +55,45 @@ export const IgcseBlock = blockAtom('igcseBlock', {
   id: { default: null },
 }, '[Content block]', true)
 
+export const IgclassWidget = blockAtom('igclassWidget', {
+  kind: { default: '' },
+  widgetId: { default: '' },
+  title: { default: null },
+  subtitle: { default: null },
+  gp: { default: null },
+  initial: { default: null },
+  presets: { default: () => [] },
+}, '[Interactive widget]', true)
+
+export const IgclassWorkedExample = blockAtom('igclassWorkedExample', {
+  title: { default: '' },
+  prompt: { default: '' },
+  marks: { default: '' },
+  steps: { default: () => [] },
+  answer: { default: '' },
+  cards: { default: () => [] },
+  mistake: { default: null },
+  tip: { default: null },
+}, '[Worked example]', true)
+
+export const IgclassSyllabus = blockAtom('igclassSyllabus', {
+  title: { default: '' },
+  subtitle: { default: null },
+  sections: { default: () => [] },
+  source: { default: null },
+}, '[Syllabus]', true)
+
+export const IgclassSummary = blockAtom('igclassSummary', {
+  kind: { default: '' },
+  title: { default: '' },
+  subtitle: { default: null },
+  headers: { default: () => [] },
+  rows: { default: () => [] },
+  cards: { default: () => [] },
+  note: { default: null },
+  mistake: { default: null },
+}, '[Summary]', true)
+
 export const MathInline = Node.create({
   name: 'mathInline',
   group: 'inline',
@@ -76,4 +115,15 @@ export const MathBlock = blockAtom('mathBlock', {
   latex: { default: '' },
 }, '[Math block]')
 
-export default [HtmlBlock, IgcseQuestion, IgcseQuiz, IgcseBlock, MathInline, MathBlock]
+export default [
+  HtmlBlock,
+  IgcseQuestion,
+  IgcseQuiz,
+  IgcseBlock,
+  IgclassWidget,
+  IgclassWorkedExample,
+  IgclassSyllabus,
+  IgclassSummary,
+  MathInline,
+  MathBlock
+]

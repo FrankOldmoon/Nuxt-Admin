@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Live2DCredit from '~/components/base/live2dCredit.vue'
+
 const { t } = useI18n()
 const requestUrl = useRequestURL()
 const requestHeaders = useRequestHeaders(['host', 'x-forwarded-host'])
@@ -19,10 +21,13 @@ const showWorkbaoIcp = computed(() => {
 <template>
   <UFooter>
     <template #left>
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-        <span class="font-semibold text-highlighted">IgClass</span>
-        <span aria-hidden="true">·</span>
-        <span>{{ t('footer.tagline') }}</span>
+      <div class="flex flex-col gap-1">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+          <span class="font-semibold text-highlighted">IgClass</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ t('footer.tagline') }}</span>
+        </div>
+        <Live2DCredit class="max-w-3xl text-[11px] leading-4 text-dimmed" />
       </div>
     </template>
     <a

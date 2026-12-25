@@ -18,7 +18,7 @@ const MAX_TOTAL_CHARS = 16000
 const MAX_BLOCK_CHARS = 700
 const CACHE_MAX_ENTRIES = 120
 const CACHE_TTL_MS = 30 * 60 * 1000
-const ALLOWED_KINDS = new Set(['heading', 'prose', 'math'])
+const ALLOWED_KINDS = new Set(['heading', 'prose', 'math', 'html', 'video'])
 
 interface InputBlock {
   id: string
@@ -125,7 +125,7 @@ function buildPrompt(
 ): string {
   const target = lang === 'zh' ? 'Simplified Chinese' : 'English'
   const lines = [
-    `You are an experienced ${lang === 'zh' ? 'mathematics' : 'IGCSE mathematics'} teacher narrating a textbook section aloud.`,
+    `You are an experienced ${lang === 'zh' ? '国际课程' : 'IGCSE'} teacher narrating a textbook section aloud.`,
     'Rewrite each input block as a short piece of teacher narration, explaining the idea to a student instead of reading the source text.',
     `Rules:`,
     `1. Write everything in ${target} only; never mix languages.`,
@@ -135,8 +135,10 @@ function buildPrompt(
     `5. For kind "heading": give a natural teacher transition into the topic (do not just repeat the heading).`,
     `6. For kind "prose": distill the key point, why it matters and what to watch out for.`,
     `7. For kind "math": say the formula in spoken words, then state what pattern or rule it shows.`,
-    `8. Do not output LaTeX commands, markdown, emojis, bullet lists or quotation marks around the whole answer.`,
-    `9. Return ONLY a valid JSON object mapping every input block id to its narration string. No code fences.`
+    `8. For kind "html": the text is the title and one-line instruction of an interactive widget. Say what the student can explore in one short sentence and invite them to try it on screen; do not read button labels or interface text verbatim.`,
+    `9. For kind "video": the text is a video title. Give one short transition sentence introducing the video and what to watch for; do not call a worked-example walkthrough an "overview".`,
+    `10. Do not output LaTeX commands, markdown, emojis, bullet lists or quotation marks around the whole answer.`,
+    `11. Return ONLY a valid JSON object mapping every input block id to its narration string. No code fences.`
   ]
   if (personalization.style) {
     lines.push(`Section teacher persona (follow this style): ${personalization.style}`)

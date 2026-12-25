@@ -16,7 +16,9 @@
 </template>
 
 <script setup>
+import { computed, inject, provide, toRaw, unref } from 'vue'
 import { useNodeDispatcher, TextRenderer } from './useNodeDispatcher'
+import { KEY_TERMS_CONTEXT, KEY_TERMS_SKIP } from '~/composables/useKeyTerms'
 
 defineOptions({ name: 'RenderNode' })
 
@@ -25,6 +27,18 @@ const props = defineProps({
 })
 
 const { currentComponent } = useNodeDispatcher(props)
+
+// Glossary terms are provided by the doc reader page. The key-terms block
+// itself (table/list) is skipped so its definitions stay plain text.
+const keyTermsRef = inject(KEY_TERMS_CONTEXT, null)
+const inheritedSkipRef = inject(KEY_TERMS_SKIP, null)
+const skipKeyTerms = computed(() => {
+  if (inheritedSkipRef && unref(inheritedSkipRef)) return true
+  const ctx = unref(keyTermsRef)
+  if (!ctx) return false
+  return ctx.skipNodes.has(toRaw(props.node))
+})
+if (keyTermsRef) provide(KEY_TERMS_SKIP, skipKeyTerms)
 
 const componentProps = computed(() => {
   return { node: props.node }

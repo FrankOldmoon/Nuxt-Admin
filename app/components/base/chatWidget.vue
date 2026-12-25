@@ -177,10 +177,20 @@ async function startRealtimeVoice() {
   const pageContext = await getChatContext({ path: route.path, params: routeParams() })
   if (!voiceOpen.value) return
   voiceInstructions.value = pageContext ? `${base}\n\n${pageContext}` : base
-  realtimeVoice.start({ instructions: voiceInstructions.value, pagePath: route.path })
+  realtimeVoice.start({
+    instructions: voiceInstructions.value,
+    pagePath: route.path,
+    locale: String(locale.value)
+  })
 }
 
 function closeRealtimeVoice() {
+  // Keep the voice conversation in the regular chat history when leaving voice mode.
+  for (const item of realtimeVoice.history.value ?? []) {
+    const text = item.text.trim()
+    if (!text) continue
+    messages.value.push(createMessage(item.role, text))
+  }
   realtimeVoice.stop()
   voiceOpen.value = false
 }
@@ -643,7 +653,9 @@ function onReload() {
         class="flex flex-col overflow-hidden border border-default bg-default shadow-xl"
         :class="expanded
           ? 'fixed inset-0 z-[60] h-dvh w-full max-w-none rounded-none border-0'
-          : 'relative h-[min(32rem,calc(100dvh-8rem))] w-[min(24rem,calc(100vw-3rem))] rounded-2xl'"
+          : voiceOpen
+            ? 'relative h-[min(44rem,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-3rem))] rounded-2xl'
+            : 'relative h-[min(32rem,calc(100dvh-8rem))] w-[min(24rem,calc(100vw-3rem))] rounded-2xl'"
         @dragover.prevent="dragging = true"
         @dragleave.prevent="dragging = false"
         @drop.prevent="onDropFiles"
@@ -959,6 +971,8 @@ function onReload() {
         <ChatRealtimeVoice
           v-else
           :instructions="voiceInstructions"
+          :page-path="route.path"
+          :locale="String(locale)"
           @close="closeRealtimeVoice"
         />
       </div>

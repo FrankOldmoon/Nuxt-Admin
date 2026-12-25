@@ -239,7 +239,38 @@
       "unmute": "Stummschaltung aus",
       "stop": "Gespräch beenden",
       "retry": "Erneut versuchen",
-      "error": "Fehler bei der Sprachverbindung"
+      "error": "Fehler bei der Sprachverbindung",
+      "avatarAlt": "Avatar des Sprachassistenten",
+      "avatarLoading": "Avatar wird geladen…",
+      "avatarError": "Avatar nicht verfügbar",
+      "whiteboardThinking": "Kursmaterial wird gesucht und Whiteboard vorbereitet…"
+    },
+    "whiteboard": {
+      "title": "Erklärungs-Whiteboard",
+      "loading": "Kursmaterial suchen und Whiteboard erstellen…",
+      "error": "Whiteboard konnte nicht erstellt werden; der Avatar antwortet mündlich",
+      "sourceCourse": "Kursmaterial",
+      "sourceGenerated": "KI-generiert",
+      "collapse": "Whiteboard einklappen",
+      "expand": "Whiteboard ausklappen",
+      "draw": "Auf Whiteboard zeichnen",
+      "exitDraw": "Zeichenmodus beenden",
+      "clearDraw": "Zeichnung löschen",
+      "drawHint": "Zeichenmodus: Markiere auf dem Whiteboard – der Avatar bezieht sich darauf.",
+      "undo": "Strich zurücknehmen",
+      "redo": "Strich wiederholen",
+      "pause": "Erklärung pausieren",
+      "resume": "Erklärung fortsetzen",
+      "prevStep": "Vorheriger Schritt",
+      "replayStep": "Diesen Schritt wiederholen",
+      "quizTitle": "Kurzcheck",
+      "quizCorrect": "Richtig!",
+      "quizWrong": "Noch nicht ganz –",
+      "favorite": "Whiteboard favorisieren",
+      "unfavorite": "Aus Favoriten entfernen",
+      "favoriteAdded": "Zu Favoriten hinzugefügt",
+      "favoriteRemoved": "Aus Favoriten entfernt",
+      "favoriteFailed": "Favoriten konnten nicht aktualisiert werden"
     }
   },
   "profile": {
@@ -496,6 +527,28 @@
       "login": "Anmelden",
       "retry": "Erneut versuchen",
       "loading": "Wird geladen..."
+    }
+  },
+  "video": {
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
+    "avatar": {
+      "title": "KI-Lehrer · Live-Sprache",
+      "exit": "Beenden",
+      "startHint": "Avatar anklicken, um mit dem KI-Lehrer zu sprechen; lange drücken zum Verschieben",
+      "exitHint": "Rechts auf Beenden klicken, um das Sprachgespräch zu beenden und fortzufahren",
+      "loginRequired": "Bitte melde dich an, um mit dem KI-Lehrer zu sprechen.",
+      "startFailed": "Live-Sprachgespräch konnte nicht gestartet werden.",
+      "connecting": "Live-Sprache wird verbunden…",
+      "speaking": "KI-Lehrer antwortet…",
+      "listening": "Ich höre zu — frag einfach…",
+      "muted": "Stummgeschaltet",
+      "errorStatus": "Sprachverbindung fehlgeschlagen",
+      "errorHint": "Anmeldestatus oder Spracheinstellungen prüfen; zum Fortfahren auf Beenden klicken.",
+      "hint": "Frag den KI-Lehrer direkt; zum Fortfahren rechts auf Beenden klicken.",
+      "preparing": "Wird vorbereitet…",
+      "loginStatus": "Bitte anmelden",
+      "unavailable": "Sprache nicht verfügbar"
     }
   },
   "wallet": {

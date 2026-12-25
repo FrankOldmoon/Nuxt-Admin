@@ -135,6 +135,8 @@ useSeoMeta({
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <BaseKeyTermTooltip />
+    <AppVideoAvatarPortal />
     <BaseChatWidget v-if="!hideChat" />
   </UApp>
 </template>

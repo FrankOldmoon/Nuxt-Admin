@@ -239,7 +239,38 @@
       "unmute": "ミュート解除",
       "stop": "会話を終了",
       "retry": "再試行",
-      "error": "音声接続でエラーが発生しました"
+      "error": "音声接続でエラーが発生しました",
+      "avatarAlt": "音声アシスタントのアバター",
+      "avatarLoading": "アバターを読み込み中…",
+      "avatarError": "アバターを利用できません",
+      "whiteboardThinking": "コース資料を検索してホワイトボードを準備中…"
+    },
+    "whiteboard": {
+      "title": "解説ホワイトボード",
+      "loading": "コース資料を検索し、ホワイトボードを作成しています…",
+      "error": "ホワイトボードを作成できませんでした。アバターが音声で説明します",
+      "sourceCourse": "コース資料",
+      "sourceGenerated": "AI 生成",
+      "collapse": "ホワイトボードを折りたたむ",
+      "expand": "ホワイトボードを展開",
+      "draw": "ペンで書き込む",
+      "exitDraw": "ペンを終了",
+      "clearDraw": "書き込みを消去",
+      "drawHint": "ペンモード：ホワイトボードに書き込むと、アバターがその内容を参考に説明します",
+      "undo": "ストロークを元に戻す",
+      "redo": "ストロークをやり直す",
+      "pause": "解説を一時停止",
+      "resume": "解説を再開",
+      "prevStep": "前のステップ",
+      "replayStep": "このステップを再生",
+      "quizTitle": "確認クイズ",
+      "quizCorrect": "正解！",
+      "quizWrong": "もう一度考えてみましょう",
+      "favorite": "ホワイトボードを保存",
+      "unfavorite": "お気に入りから削除",
+      "favoriteAdded": "お気に入りに保存しました",
+      "favoriteRemoved": "お気に入りから削除しました",
+      "favoriteFailed": "お気に入りの更新に失敗しました"
     }
   },
   "profile": {
@@ -496,6 +527,28 @@
       "login": "ログイン",
       "retry": "再試行",
       "loading": "読み込み中..."
+    }
+  },
+  "video": {
+    "fullscreen": "全画面再生",
+    "exitFullscreen": "全画面を終了",
+    "avatar": {
+      "title": "AI 先生 · リアルタイム音声",
+      "exit": "終了",
+      "startHint": "アバターをクリックして AI 先生と音声会話。長押しで移動できます",
+      "exitHint": "右側の終了ボタンをクリックして音声会話を終了し、続けます",
+      "loginRequired": "AI 先生と音声会話するにはログインしてください。",
+      "startFailed": "リアルタイム音声を開始できませんでした。",
+      "connecting": "リアルタイム音声に接続中…",
+      "speaking": "AI 先生が回答中…",
+      "listening": "聞いています。そのまま話してください…",
+      "muted": "ミュート中",
+      "errorStatus": "音声接続に失敗しました",
+      "errorHint": "ログイン状態または音声設定を確認してください。「終了」をクリックして続けます。",
+      "hint": "AI 先生に直接話しかけてください。右側の「終了」をクリックして続けます。",
+      "preparing": "準備中…",
+      "loginStatus": "ログインしてください",
+      "unavailable": "音声は利用できません"
     }
   },
   "wallet": {

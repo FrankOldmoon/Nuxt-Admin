@@ -26,6 +26,7 @@ export * from '../core/conversation'
 export * from '../core/componentBlock'
 export * from '../core/componentCatalog'
 export * from '../core/componentMetrics'
+export * from '../core/whiteboard'
 /**
  * Module database access. Modules must reach the host database through this
  * export (or their own `server/database` folder) so the coupling surface stays

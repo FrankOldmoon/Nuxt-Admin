@@ -239,7 +239,38 @@
       "unmute": "Reactivar",
       "stop": "Finalizar conversación",
       "retry": "Reintentar",
-      "error": "Error en la conexión de voz"
+      "error": "Error en la conexión de voz",
+      "avatarAlt": "Avatar del asistente de voz",
+      "avatarLoading": "Cargando avatar…",
+      "avatarError": "Avatar no disponible",
+      "whiteboardThinking": "Buscando material del curso y preparando la pizarra…"
+    },
+    "whiteboard": {
+      "title": "Pizarra de explicación",
+      "loading": "Buscando material y generando la pizarra…",
+      "error": "No se pudo generar la pizarra; el avatar responderá por voz",
+      "sourceCourse": "Material del curso",
+      "sourceGenerated": "Generado por IA",
+      "collapse": "Contraer pizarra",
+      "expand": "Expandir pizarra",
+      "draw": "Dibujar en la pizarra",
+      "exitDraw": "Dejar de dibujar",
+      "clearDraw": "Borrar dibujo",
+      "drawHint": "Modo dibujo: marca en la pizarra; el avatar usará tus marcas como contexto.",
+      "undo": "Deshacer trazo",
+      "redo": "Rehacer trazo",
+      "pause": "Pausar explicación",
+      "resume": "Reanudar explicación",
+      "prevStep": "Paso anterior",
+      "replayStep": "Repetir este paso",
+      "quizTitle": "Comprobación rápida",
+      "quizCorrect": "¡Correcto!",
+      "quizWrong": "Casi —",
+      "favorite": "Guardar pizarra en favoritos",
+      "unfavorite": "Quitar de favoritos",
+      "favoriteAdded": "Añadido a favoritos",
+      "favoriteRemoved": "Eliminado de favoritos",
+      "favoriteFailed": "No se pudieron actualizar los favoritos"
     }
   },
   "profile": {
@@ -496,6 +527,28 @@
       "login": "Iniciar sesión",
       "retry": "Reintentar",
       "loading": "Cargando..."
+    }
+  },
+  "video": {
+    "fullscreen": "Pantalla completa",
+    "exitFullscreen": "Salir de pantalla completa",
+    "avatar": {
+      "title": "Profesor IA · Voz en directo",
+      "exit": "Salir",
+      "startHint": "Haz clic en el avatar para hablar con el profesor IA; mantén pulsado para arrastrar",
+      "exitHint": "Haz clic en Salir a la derecha para terminar la conversación de voz y continuar",
+      "loginRequired": "Inicia sesión para hablar con el profesor IA por voz.",
+      "startFailed": "No se pudo iniciar la conversación de voz.",
+      "connecting": "Conectando voz en directo…",
+      "speaking": "El profesor IA está respondiendo…",
+      "listening": "Escuchando: habla cuando quieras…",
+      "muted": "Silenciado",
+      "errorStatus": "Error de conexión de voz",
+      "errorHint": "Comprueba tu sesión o la configuración de voz; haz clic en Salir para continuar.",
+      "hint": "Pregunta directamente al profesor IA; haz clic en Salir a la derecha para continuar.",
+      "preparing": "Preparando…",
+      "loginStatus": "Inicia sesión",
+      "unavailable": "Voz no disponible"
     }
   },
   "wallet": {

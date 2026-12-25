@@ -239,7 +239,38 @@
       "unmute": "Réactiver",
       "stop": "Terminer la conversation",
       "retry": "Réessayer",
-      "error": "Erreur de connexion vocale"
+      "error": "Erreur de connexion vocale",
+      "avatarAlt": "Avatar de l'assistant vocal",
+      "avatarLoading": "Chargement de l'avatar…",
+      "avatarError": "Avatar indisponible",
+      "whiteboardThinking": "Recherche de supports de cours et préparation du tableau…"
+    },
+    "whiteboard": {
+      "title": "Tableau d'explication",
+      "loading": "Recherche de supports et création du tableau…",
+      "error": "Impossible de générer le tableau ; l'avatar répondra à l'oral",
+      "sourceCourse": "Support de cours",
+      "sourceGenerated": "Généré par IA",
+      "collapse": "Réduire le tableau",
+      "expand": "Agrandir le tableau",
+      "draw": "Annoter au stylo",
+      "exitDraw": "Quitter le stylo",
+      "clearDraw": "Effacer les annotations",
+      "drawHint": "Mode stylo : annotez le tableau, l’avatar tiendra compte de vos marques.",
+      "undo": "Annuler le trait",
+      "redo": "Rétablir le trait",
+      "pause": "Mettre l'explication en pause",
+      "resume": "Reprendre l'explication",
+      "prevStep": "Étape précédente",
+      "replayStep": "Rejouer cette étape",
+      "quizTitle": "Vérification rapide",
+      "quizCorrect": "Correct !",
+      "quizWrong": "Pas tout à fait —",
+      "favorite": "Ajouter le tableau aux favoris",
+      "unfavorite": "Retirer des favoris",
+      "favoriteAdded": "Ajouté aux favoris",
+      "favoriteRemoved": "Retiré des favoris",
+      "favoriteFailed": "Impossible de mettre à jour les favoris"
     }
   },
   "profile": {
@@ -496,6 +527,28 @@
       "login": "Se connecter",
       "retry": "Réessayer",
       "loading": "Chargement..."
+    }
+  },
+  "video": {
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran",
+    "avatar": {
+      "title": "Professeur IA · Voix en direct",
+      "exit": "Quitter",
+      "startHint": "Cliquez sur l’avatar pour parler au professeur IA ; appui long pour déplacer",
+      "exitHint": "Cliquez sur Quitter à droite pour terminer la conversation vocale et continuer",
+      "loginRequired": "Veuillez vous connecter pour parler au professeur IA.",
+      "startFailed": "Impossible de démarrer la conversation vocale.",
+      "connecting": "Connexion à la voix en direct…",
+      "speaking": "Le professeur IA répond…",
+      "listening": "À l’écoute — posez votre question…",
+      "muted": "Micro coupé",
+      "errorStatus": "Échec de la connexion vocale",
+      "errorHint": "Vérifiez votre connexion ou les réglages vocaux ; cliquez sur Quitter pour continuer.",
+      "hint": "Posez directement votre question au professeur IA ; cliquez sur Quitter à droite pour continuer.",
+      "preparing": "Préparation…",
+      "loginStatus": "Veuillez vous connecter",
+      "unavailable": "Voix indisponible"
     }
   },
   "wallet": {

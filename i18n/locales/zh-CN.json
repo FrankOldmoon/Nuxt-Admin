@@ -689,7 +689,38 @@
       "unmute": "取消静音",
       "stop": "结束对话",
       "retry": "重试",
-      "error": "语音连接出现问题"
+      "error": "语音连接出现问题",
+      "avatarAlt": "实时语音数字人形象",
+      "avatarLoading": "数字人加载中…",
+      "avatarError": "数字人暂不可用",
+      "whiteboardThinking": "正在查课程资料并绘制白板…"
+    },
+    "whiteboard": {
+      "title": "讲解白板",
+      "loading": "正在检索课程资料并生成白板…",
+      "error": "白板生成失败，数字人将直接语音讲解",
+      "sourceCourse": "来自课程资料",
+      "sourceGenerated": "AI 生成",
+      "collapse": "收起白板",
+      "expand": "展开白板",
+      "draw": "画笔标注",
+      "exitDraw": "退出画笔",
+      "clearDraw": "清除标注",
+      "drawHint": "画笔模式：在白板上圈画，数字人讲解时会参考你的标注",
+      "undo": "撤销画笔",
+      "redo": "恢复画笔",
+      "pause": "暂停讲解",
+      "resume": "继续讲解",
+      "prevStep": "上一步",
+      "replayStep": "重播本步",
+      "quizTitle": "随堂检测",
+      "quizCorrect": "回答正确！",
+      "quizWrong": "再想想～",
+      "favorite": "收藏白板",
+      "unfavorite": "取消收藏",
+      "favoriteAdded": "已收藏到我的收藏",
+      "favoriteRemoved": "已取消收藏",
+      "favoriteFailed": "收藏操作失败，请稍后重试"
     }
   },
   "messages": {
@@ -2777,6 +2808,28 @@
       "weaknesses": "短板",
       "differentiation": "差异化",
       "overviewRefreshed": "统计更新于 {time}"
+    }
+  },
+  "video": {
+    "fullscreen": "全屏播放",
+    "exitFullscreen": "退出全屏",
+    "avatar": {
+      "title": "AI 老师 · 实时语音",
+      "exit": "退出",
+      "startHint": "点击数字人与 AI 老师实时语音对话；长按可拖动",
+      "exitHint": "点击右侧退出按钮结束语音对话并继续",
+      "loginRequired": "请先登录后再与 AI 老师进行实时语音对话。",
+      "startFailed": "无法启动实时语音对话。",
+      "connecting": "正在连接实时语音…",
+      "speaking": "AI 老师正在回答…",
+      "listening": "正在聆听，请直接开口…",
+      "muted": "已静音",
+      "errorStatus": "语音连接失败",
+      "errorHint": "请检查登录状态或实时语音配置；点击「退出」继续。",
+      "hint": "直接开口向 AI 老师提问；点击右侧「退出」继续。",
+      "preparing": "准备中…",
+      "loginStatus": "请先登录",
+      "unavailable": "语音暂不可用"
     }
   },
   "wallet": {

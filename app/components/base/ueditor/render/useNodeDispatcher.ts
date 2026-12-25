@@ -1,5 +1,6 @@
-import { defineComponent, computed, type Component } from 'vue'
+import { defineComponent, computed, h, inject, unref, type Component } from 'vue'
 import { renderTextWithMarks } from './helpers'
+import { KEY_TERMS_CONTEXT, KEY_TERMS_SKIP } from '~/composables/useKeyTerms'
 
 // Mapping of all node types -> render components (imports unchanged)
 import Paragraph from './nodes/paragraph.vue'
@@ -99,7 +100,31 @@ export const TextRenderer = defineComponent({
     marks: { type: Array, default: () => [] },
   },
   setup(props) {
-    return () => renderTextWithMarks(props.text, props.marks)
+    const keyTermsRef = inject(KEY_TERMS_CONTEXT, null)
+    const skipRef = inject(KEY_TERMS_SKIP, null)
+    return () => {
+      const text = props.text ?? ''
+      const marks = props.marks ?? []
+      const ctx = unref(keyTermsRef)
+      const skip = skipRef ? unref(skipRef) : false
+      if (!ctx || skip || !text) return renderTextWithMarks(text, marks)
+      // Inline code / links keep their native behaviour.
+      const markList = marks as Array<{ type?: string } | null | undefined>
+      if (markList.some(mark => mark?.type === 'code' || mark?.type === 'link')) {
+        return renderTextWithMarks(text, marks)
+      }
+      const segments = ctx.matcher.split(text)
+      if (!segments.some(segment => segment.term)) return renderTextWithMarks(text, marks)
+      return segments.map((segment, index) => {
+        if (!segment.term) return renderTextWithMarks(segment.text, marks)
+        return h('span', {
+          'key': `key-term-${index}`,
+          'class': 'key-term',
+          'data-keyterm-id': segment.term.id,
+          'data-keyterm-term': segment.term.term
+        }, [renderTextWithMarks(segment.text, marks)])
+      })
+    }
   },
 })
 

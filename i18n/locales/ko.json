@@ -239,7 +239,38 @@
       "unmute": "음소거 해제",
       "stop": "대화 종료",
       "retry": "재시도",
-      "error": "음성 연결 중 오류가 발생했습니다"
+      "error": "음성 연결 중 오류가 발생했습니다",
+      "avatarAlt": "음성 어시스턴트 아바타",
+      "avatarLoading": "아바타 불러오는 중…",
+      "avatarError": "아바타를 사용할 수 없습니다",
+      "whiteboardThinking": "강의 자료를 찾아 화이트보드를 준비 중…"
+    },
+    "whiteboard": {
+      "title": "설명 화이트보드",
+      "loading": "강의 자료를 검색하고 화이트보드를 생성하는 중…",
+      "error": "화이트보드를 생성하지 못했습니다. 아바타가 음성으로 설명합니다",
+      "sourceCourse": "강의 자료",
+      "sourceGenerated": "AI 생성",
+      "collapse": "화이트보드 접기",
+      "expand": "화이트보드 펼치기",
+      "draw": "펜으로 표시",
+      "exitDraw": "펜 종료",
+      "clearDraw": "표시 지우기",
+      "drawHint": "펜 모드: 화이트보드에 표시하면 아바타가 해당 내용을 참고해 설명합니다",
+      "undo": "획 되돌리기",
+      "redo": "획 다시 실행",
+      "pause": "설명 일시정지",
+      "resume": "설명 계속",
+      "prevStep": "이전 단계",
+      "replayStep": "이 단계 다시 듣기",
+      "quizTitle": "확인 문제",
+      "quizCorrect": "정답입니다!",
+      "quizWrong": "다시 생각해 보세요",
+      "favorite": "화이트보드 즐겨찾기",
+      "unfavorite": "즐겨찾기에서 제거",
+      "favoriteAdded": "즐겨찾기에 저장됨",
+      "favoriteRemoved": "즐겨찾기에서 제거됨",
+      "favoriteFailed": "즐겨찾기를 업데이트하지 못했습니다"
     }
   },
   "profile": {
@@ -496,6 +527,28 @@
       "login": "로그인",
       "retry": "다시 시도",
       "loading": "불러오는 중..."
+    }
+  },
+  "video": {
+    "fullscreen": "전체 화면 재생",
+    "exitFullscreen": "전체 화면 종료",
+    "avatar": {
+      "title": "AI 선생님 · 실시간 음성",
+      "exit": "종료",
+      "startHint": "아바타를 클릭해 AI 선생님과 음성 대화; 길게 눌러 이동",
+      "exitHint": "오른쪽 종료 버튼을 눌러 음성 대화를 끝내고 계속합니다",
+      "loginRequired": "AI 선생님과 음성 대화하려면 먼저 로그인하세요.",
+      "startFailed": "실시간 음성 대화를 시작할 수 없습니다.",
+      "connecting": "실시간 음성 연결 중…",
+      "speaking": "AI 선생님이 답변 중…",
+      "listening": "듣고 있습니다. 바로 말씀하세요…",
+      "muted": "음소거됨",
+      "errorStatus": "음성 연결 실패",
+      "errorHint": "로그인 상태나 음성 설정을 확인하세요. 「종료」를 눌러 계속합니다.",
+      "hint": "AI 선생님께 바로 질문하세요. 오른쪽 「종료」를 눌러 계속합니다.",
+      "preparing": "준비 중…",
+      "loginStatus": "로그인하세요",
+      "unavailable": "음성을 사용할 수 없습니다"
     }
   },
   "wallet": {

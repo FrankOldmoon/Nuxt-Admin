@@ -689,7 +689,38 @@
       "unmute": "Unmute",
       "stop": "End conversation",
       "retry": "Retry",
-      "error": "Realtime voice error"
+      "error": "Realtime voice error",
+      "avatarAlt": "Live voice assistant avatar",
+      "avatarLoading": "Loading avatar…",
+      "avatarError": "Avatar unavailable",
+      "whiteboardThinking": "Looking up course material and drawing the whiteboard…"
+    },
+    "whiteboard": {
+      "title": "Explanation whiteboard",
+      "loading": "Searching course material and preparing the whiteboard…",
+      "error": "Could not generate the whiteboard; the avatar will answer by voice",
+      "sourceCourse": "Course material",
+      "sourceGenerated": "AI generated",
+      "collapse": "Collapse whiteboard",
+      "expand": "Expand whiteboard",
+      "draw": "Draw on board",
+      "exitDraw": "Stop drawing",
+      "clearDraw": "Clear drawing",
+      "drawHint": "Drawing mode: mark on the board — the avatar will use your marks as context.",
+      "undo": "Undo stroke",
+      "redo": "Redo stroke",
+      "pause": "Pause explanation",
+      "resume": "Resume explanation",
+      "prevStep": "Previous step",
+      "replayStep": "Replay this step",
+      "quizTitle": "Quick check",
+      "quizCorrect": "Correct!",
+      "quizWrong": "Not quite —",
+      "favorite": "Favorite whiteboard",
+      "unfavorite": "Remove from favorites",
+      "favoriteAdded": "Saved to favorites",
+      "favoriteRemoved": "Removed from favorites",
+      "favoriteFailed": "Could not update favorites"
     }
   },
   "messages": {
@@ -2777,6 +2808,28 @@
       "weaknesses": "Weaknesses",
       "differentiation": "Differentiation",
       "overviewRefreshed": "Stats refreshed at {time}"
+    }
+  },
+  "video": {
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "avatar": {
+      "title": "AI teacher · Live voice",
+      "exit": "Exit",
+      "startHint": "Click the avatar to talk to the AI teacher by voice; long-press to drag",
+      "exitHint": "Click Exit on the right to end voice chat and continue",
+      "loginRequired": "Please sign in to talk to the AI teacher by voice.",
+      "startFailed": "Unable to start live voice chat.",
+      "connecting": "Connecting live voice…",
+      "speaking": "AI teacher is answering…",
+      "listening": "Listening — go ahead and ask…",
+      "muted": "Muted",
+      "errorStatus": "Voice connection failed",
+      "errorHint": "Check your sign-in status or live voice settings; click Exit to continue.",
+      "hint": "Ask the AI teacher directly; click Exit on the right to continue.",
+      "preparing": "Preparing…",
+      "loginStatus": "Please sign in",
+      "unavailable": "Voice unavailable"
     }
   },
   "wallet": {

@@ -119,6 +119,7 @@ interface DocPlayState {
   total: Ref<number>
   paused: Ref<boolean>
   waiting: Ref<boolean>
+  speaking: Ref<boolean>
   caption: Ref<string>
   status: Ref<DocPlayStatus>
   error: Ref<string>
@@ -619,6 +620,8 @@ class DocPlayEngine {
   private videoWaitCancel: (() => void) | null = null
   private checkpointResolve: ((reason: 'user' | 'continue' | 'timeout') => void) | null = null
   private checkpointCancel: (() => void) | null = null
+  private checkpointTimeoutMs = 15000
+  private customScript: DocPlayScript | null = null
   private spotlightEl: HTMLElement | null = null
   private annotationEl: HTMLElement | null = null
   private annotationStyle: 'box' | 'underline' = 'underline'
@@ -669,6 +672,10 @@ class DocPlayEngine {
     if (this.showCursor) this.mountCursor()
     else this.unmountCursor()
     this.scroller = null
+    // Play mode renders the whole section (not the paged subset); wait until the
+    // article has swapped to the full content before scanning headings/blocks.
+    await nextTick()
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
     this.scan()
     if (!this.steps.length) {
       this.state.status.value = 'done'
@@ -696,6 +703,7 @@ class DocPlayEngine {
     this.state.active.value = false
     this.state.paused.value = false
     this.state.waiting.value = false
+    this.state.speaking.value = false
     this.state.status.value = 'idle'
     this.state.caption.value = ''
     this.state.error.value = ''
@@ -835,6 +843,7 @@ class DocPlayEngine {
     this.state.paused.value = willPause
     const demo = this.activeDemo
     if (willPause) {
+      this.state.speaking.value = false
       try {
         this.currentAudio?.pause()
       } catch {
@@ -859,6 +868,7 @@ class DocPlayEngine {
   pauseForOverlay(): boolean {
     if (!this.state.active.value || this.state.paused.value) return false
     this.state.paused.value = true
+    this.state.speaking.value = false
     try {
       this.currentAudio?.pause()
     } catch {
@@ -927,6 +937,7 @@ class DocPlayEngine {
 
   private stopRun() {
     this.token++
+    this.state.speaking.value = false
     const cancel = this.cancelClip
     this.cancelClip = null
     cancel?.()
@@ -1211,7 +1222,35 @@ class DocPlayEngine {
       const annotation = el.querySelector('annotation[encoding="application/x-tex"]')
       return latexToSpeech(annotation?.textContent || '', this.documentLang)
     }
+    if (kind === 'html') {
+      const info = this.extractWidgetIntro(el)
+      return [info.title, info.hint].filter(Boolean).join('. ')
+    }
+    if (kind === 'video') return this.videoName(el)
     return ''
+  }
+
+  /** Read the visible title + one-line instruction from an interactive htmlBlock iframe. */
+  private extractWidgetIntro(el: HTMLElement): { title: string, hint: string } {
+    const iframe = el.querySelector('iframe') as HTMLIFrameElement | null
+    const srcdoc = iframe?.getAttribute('srcdoc') || ''
+    if (!srcdoc) return { title: '', hint: '' }
+    try {
+      const doc = new DOMParser().parseFromString(srcdoc, 'text/html')
+      const titleEl = doc.querySelector('.gx-h, .tt')
+      const hintEl = doc.querySelector('.gx-sub, .hint')
+      const title = trimSpeech(cleanSpeech(titleEl?.textContent || ''), 90)
+      const hint = trimSpeech(cleanSpeech(hintEl?.textContent || ''), 190)
+      return { title, hint }
+    } catch {
+      return { title: '', hint: '' }
+    }
+  }
+
+  private videoName(el: HTMLElement): string {
+    const iframe = el.querySelector('iframe') as HTMLIFrameElement | null
+    const raw = iframe?.getAttribute('title') || ''
+    return trimSpeech(cleanSpeech(raw), 120)
   }
 
   /**
@@ -1225,7 +1264,7 @@ class DocPlayEngine {
     this.steps.forEach((step, stepIndex) => {
       for (const item of step.items) {
         if (item.locked) continue
-        if (item.kind !== 'heading' && item.kind !== 'prose' && item.kind !== 'math') continue
+        if (item.kind !== 'heading' && item.kind !== 'prose' && item.kind !== 'math' && item.kind !== 'html' && item.kind !== 'video') continue
         if (!item.sourceText) continue
         allBlocks.push({ id: item.id, kind: item.kind, text: item.sourceText, stepIndex })
       }
@@ -1311,8 +1350,13 @@ class DocPlayEngine {
       if (/syllabus|考纲/.test(lower)) return '首先，我们来看本节的教学大纲要求，明确考试需要掌握的内容。'
       if (/learning objectives|学习目标/.test(lower)) return '接下来看学习目标，学习过程中请始终带着这些目标。'
       if (/key terms|关键词|核心术语/.test(lower)) return '现在我们来熟悉本节的关键术语，注意每个术语的准确含义。'
-      if (/video overview|视频/.test(lower)) return '我们先通过一段简短的视频总览，了解本节的整体内容。'
+      if (/video overview|视频总览/.test(lower)) return '我们先通过一段简短的视频总览，了解本节的整体内容。'
+      if (/video walkthrough|视频讲解|微视频/.test(lower)) return '接下来看一段分步视频讲解，边看边跟着屏幕上的步骤思考。'
       if (/summary and exam practice|总结/.test(lower)) return '最后，我们来总结本节的重点，并做几道考试风格的练习。'
+      if (/^worked example|^例题|例题/.test(topic)) return '我们一起来看一道例题。'
+      if (/^common mistake|常见错误/.test(topic)) return '注意一个常见错误。'
+      if (/^exam tip|考试提示/.test(topic)) return '这里有一个考试小技巧。'
+      if (/^interactive|互动/.test(topic)) return '我们来动手试一试屏幕上的互动内容。'
       if (!topic) return level === 1 ? '欢迎来到这一节。' : '我们继续看下一部分。'
       if (hasCjk(topic)) {
         if (level === 1) return `欢迎来到这一节，今天我们学习：${topic}。`
@@ -1334,8 +1378,23 @@ class DocPlayEngine {
     if (/video overview/i.test(lower)) {
       return 'Let\'s start with a short video overview to see the big picture.'
     }
+    if (/video walkthrough|walkthrough/i.test(lower)) {
+      return 'Now let\'s watch a step-by-step video walkthrough and follow each step on screen.'
+    }
     if (/summary and exam practice/i.test(lower)) {
       return 'Finally, let\'s bring everything together with a summary and some exam-style practice.'
+    }
+    if (/^worked example/i.test(topic)) {
+      return 'Let\'s work through an example together.'
+    }
+    if (/^common mistake/i.test(topic)) {
+      return 'Watch out for a common mistake here.'
+    }
+    if (/^exam tip/i.test(topic)) {
+      return 'Here is an exam tip worth remembering.'
+    }
+    if (/^interactive/i.test(topic)) {
+      return 'Let\'s try the interactive activity on screen.'
     }
     if (!topic) return level === 1 ? 'Welcome to this lesson.' : 'Let\'s move on to the next part.'
     if (!hasCjk(topic)) {
@@ -1502,23 +1561,34 @@ class DocPlayEngine {
         return `Now let's try a past-paper question.${extra} Read it carefully and have a go on the screen.`
       }
       case 'html': {
-        const variants = zh
-          ? [
-              '请仔细看屏幕上的这个图解，理解其中的关键关系。',
-              '试着操作一下屏幕上的互动图示，观察其中的变化。',
-              '读一读这个可视化总结，核对本节的关键点。'
-            ]
-          : [
-              'Take a closer look at this visual guide on screen.',
-              'Use this interactive diagram to explore the idea hands-on.',
-              'Read through this visual summary and check the key points.'
-            ]
-        return variants[index % variants.length]!
+        const intro = this.extractWidgetIntro(el)
+        if (zh) {
+          if (intro.title) {
+            const hint = intro.hint ? ` ${intro.hint.replace(/[。.!！?？]+$/, '')}。` : ''
+            return `接下来我们动手试一试：${intro.title}。${hint}在屏幕上操作并观察变化，完成后继续。`
+          }
+          return index % 2 === 0
+            ? '请仔细看屏幕上的这个图解，理解其中的关键关系。'
+            : '试着操作一下屏幕上的互动图示，观察其中的变化。'
+        }
+        if (intro.title) {
+          const hint = intro.hint ? ` ${intro.hint.replace(/[.!?]+$/, '')}.` : ''
+          return `Now let's try the interactive activity: ${intro.title}.${hint} Explore it on screen and watch how the values change, then continue.`
+        }
+        return index % 2 === 0
+          ? 'Take a closer look at this visual guide on screen.'
+          : 'Use this interactive diagram to explore the idea hands-on.'
       }
-      case 'video':
-        return zh
-          ? '接下来看一段简短的视频总览，它会把主要知识点串起来。'
-          : 'Now let\'s watch a short video overview. It brings the main ideas together.'
+      case 'video': {
+        const name = this.videoName(el)
+        const isOverview = /overview/i.test(name)
+        if (zh) {
+          if (name && !isOverview) return `接下来看视频讲解：${name}。请跟着画面一步一步理解。`
+          return '接下来看一段简短的视频总览，它会把主要知识点串起来。'
+        }
+        if (name && !isOverview) return `Now let's watch a short video walkthrough: ${name}. Follow each step on screen.`
+        return 'Now let\'s watch a short video overview. It brings the main ideas together.'
+      }
       case 'mindmap':
         return zh
           ? '这是本节的知识导图，可以用它梳理各个知识点之间的联系。'
@@ -1631,7 +1701,7 @@ class DocPlayEngine {
   private isInteractiveHtml(el: HTMLElement): boolean {
     const iframe = el.querySelector('iframe') as HTMLIFrameElement | null
     const srcdoc = iframe?.getAttribute('srcdoc') || ''
-    return /data-gx-widget|gx-predict|class="gx-token|class="gx-btn|class="gx-L|class="gx-R|<button|<details/.test(srcdoc)
+    return /data-gx-widget|gx-predict|class="gx-token|class="gx-btn|class="gx-L|class="gx-R|<button|<input|<details/.test(srcdoc)
   }
 
   private compileCustomScene(scene: DocPlayScriptScene, step: PlayStep): RuntimeAction[] {
@@ -1904,7 +1974,11 @@ class DocPlayEngine {
     const iframe = el.querySelector('iframe') as HTMLIFrameElement | null
     if (!iframe) return true
     this.startItemDemo(el, 'video')
-    this.state.caption.value = this.documentLang === 'zh' ? '正在播放视频总览…' : 'Playing the video overview…'
+    const name = this.videoName(el)
+    const isOverview = !name || /overview/i.test(name)
+    this.state.caption.value = this.documentLang === 'zh'
+      ? (isOverview ? '正在播放视频总览…' : `正在播放视频讲解：${name}…`)
+      : (isOverview ? 'Playing the video overview…' : `Playing the video walkthrough: ${name}…`)
     const ended = await this.waitForVideoEnd(token)
     if (token !== this.token || !this.state.active.value) return false
     this.stopItemDemo()
@@ -1953,10 +2027,14 @@ class DocPlayEngine {
         audio.onerror = null
         audio.onplay = null
         this.cancelClip = null
-        if (this.currentAudio === audio) this.currentAudio = null
+        if (this.currentAudio === audio) {
+          this.currentAudio = null
+          this.state.speaking.value = false
+        }
         resolve(ok)
       }
       this.cancelClip = () => {
+        this.state.speaking.value = false
         try {
           audio.pause()
         } catch {
@@ -1967,7 +2045,10 @@ class DocPlayEngine {
       audio.onended = () => finish(true)
       audio.onerror = () => finish(false)
       audio.onplay = () => {
-        if (token === this.token) this.state.status.value = 'speaking'
+        if (token === this.token) {
+          this.state.speaking.value = true
+          this.state.status.value = 'speaking'
+        }
       }
       audio.play().catch((err: unknown) => {
         const name = (err as { name?: string } | null)?.name
@@ -2369,6 +2450,7 @@ export function useDocPlay() {
     total: useState<number>('doc:play:total', () => 0),
     paused: useState<boolean>('doc:play:paused', () => false),
     waiting: useState<boolean>('doc:play:waiting', () => false),
+    speaking: useState<boolean>('doc:play:speaking', () => false),
     caption: useState<string>('doc:play:caption', () => ''),
     status: useState<DocPlayStatus>('doc:play:status', () => 'idle'),
     error: useState<string>('doc:play:error', () => ''),
