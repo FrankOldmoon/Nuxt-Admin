@@ -7,6 +7,7 @@ const localePath = useLocalePath()
 const { isLoggedIn } = useAuth()
 const { unreadNotifications } = useWebSocket()
 const headerActions = useHeaderActions()
+const headerSearches = useHeaderSearch()
 
 // Header navigation links from site.navigation config
 const { data: publicConfig } = usePublicConfig()
@@ -128,6 +129,11 @@ function openAuth(mode: AuthMode = 'login') {
     </template>
 
     <template #right>
+      <component
+        :is="search.component"
+        v-for="search in headerSearches"
+        :key="search.key"
+      />
       <UColorModeButton />
 
       <template v-if="isLoggedIn">

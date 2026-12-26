@@ -20,8 +20,6 @@
           :class="['image-modal-img', 'image-modal-img-png', { 'image-modal-img-svg': isSvg }]"
           @click.stop="next"
         />
-        <!-- 前端显示层 logo 水印 -->
-        <div class="image-modal-watermark" :class="{ 'has-thumbs': images.length > 1 }" aria-hidden="true" />
 
         <!-- 顶部工具栏（hover 显示）：左计数 / 右关闭 -->
         <div class="image-modal-toolbar" @click.stop>

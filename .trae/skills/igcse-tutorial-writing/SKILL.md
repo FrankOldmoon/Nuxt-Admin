@@ -394,6 +394,8 @@ description: IGCSE 通用课程章节教程写法（适用于 IGCSE Mathematics 
 
 信息图/图解是章节教学的一部分，必须占位规范、可检索、可替换。
 
+制作数理化海报时，按 academic-poster 的公式规范执行。正文、表格、坐标轴和页脚中的公式均用 TeX 经 MathJax SVG 或 KaTeX 渲染，化学式使用 mhchem。禁止用普通根号字符拼数字或直接采用模型生成的公式。导出前核对公式数量和布局，导出后逐式检查压缩成图的原尺寸局部，确认根号横线覆盖完整被开方数、分数线和上下标清晰、无缺字和裁切。失败则修复并重新导出，检查通过再入库。
+
 ### 配图位置与格式
 
 - **资源目录**：图片放 `modules/igclass/public/tutorial/`，页面路径 `/igclass-assets/tutorial/<file>`（如 `/igclass-assets/tutorial/0580-c1-1-types-of-number.webp`）；命名 `0580-<code-slug>-<topic>.webp`。**入库前必须压缩（见下「配图压缩」）**。不要塞进 `htmlBlock`，也不要用外链图片。

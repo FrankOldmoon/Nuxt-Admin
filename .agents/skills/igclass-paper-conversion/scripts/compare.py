@@ -20,7 +20,8 @@ data = json.loads(Path(f'modules/igclass/server/data/papers/{paper}.json').read_
 folder = Path('modules/igclass/papers/igcse_' + paper[:4])
 def paper_pdf(kind):
     code, session, component = paper.split('_')
-    for filename in [f'{code}_{session}_{kind.lower()}_{component}.pdf',f'{paper}_{kind}.pdf']:
+    month = {'m':'March', 's':'June', 'w':'November'}.get(session[0])
+    for filename in [f'{code}{component}_20{session[1:]}_{month}20{session[1:]}_{kind.lower()}.pdf',f'{code}_{session}_{kind.lower()}_{component}.pdf',f'{paper}_{kind}.pdf']:
         path = next(folder.rglob(filename), None)
         if path:
             return fitz.open(path)

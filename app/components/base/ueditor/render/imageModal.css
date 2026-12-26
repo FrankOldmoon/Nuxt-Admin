@@ -115,24 +115,6 @@
     object-fit: cover;
 }
 
-/* 右下角 logo 水印（前端显示层） */
-.image-modal-watermark {
-    position: absolute;
-    right: 24px;
-    bottom: 24px;
-    width: min(14vw, 132px);
-    aspect-ratio: 228 / 64;
-    background: url('/logo-watermark.svg') no-repeat center / contain;
-    opacity: 0.55;
-    pointer-events: none;
-    user-select: none;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
-    z-index: 1;
-}
-.image-modal-watermark.has-thumbs {
-    bottom: 92px;
-}
-
 .image-modal-enter-active,
 .image-modal-leave-active {
     transition: opacity 0.2s;

@@ -1,0 +1,4 @@
+interface:
+  display_name: "IGClass 真题转换情况检查"
+  short_description: "只读体检题库转换覆盖率、判分类型、文本缺陷与可转候选"
+  default_prompt: "使用 $igclass-conversion-audit 检查 <SUBJECT> 真题的转换现状并生成报告和清单。"

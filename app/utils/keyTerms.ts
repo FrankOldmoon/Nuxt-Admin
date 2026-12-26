@@ -152,7 +152,7 @@ function isHeaderLabel(text: string): boolean {
   return HEADER_TERM_RE.test(normalized) || HEADER_DEF_RE.test(normalized)
 }
 
-function isGlossaryHeading(text: string): boolean {
+export function isGlossaryHeading(text: string): boolean {
   const value = cleanText(text)
   if (!value) return false
   return GLOSSARY_HEADING_RE.test(value) && !NON_GLOSSARY_HEADING_RE.test(value)
@@ -1020,7 +1020,10 @@ function expandCompoundTerms(
  * Extract glossary terms from a Tiptap document (already-hydrated section
  * content, including expanded `igcseBlock` children).
  */
-export function extractKeyTermsFromTiptap(root: unknown): TiptapKeyTerms {
+export function extractKeyTermsFromTiptap(
+  root: unknown,
+  options: { expandCompound?: boolean } = {}
+): TiptapKeyTerms {
   const sink = createSink()
   const skipNodes = new WeakSet<object>()
   if (!root) return { terms: sink.terms, skipNodes }
@@ -1046,7 +1049,9 @@ export function extractKeyTermsFromTiptap(root: unknown): TiptapKeyTerms {
   if (Array.isArray(rawRoot?.content)) walk(rawRoot.content)
   const contextBlocks = collectTiptapContextBlocks(root, skipNodes)
   return {
-    terms: expandCompoundTerms(sink.terms, contextBlocks, 'tiptap'),
+    terms: options.expandCompound === false
+      ? sink.terms
+      : expandCompoundTerms(sink.terms, contextBlocks, 'tiptap'),
     skipNodes
   }
 }
