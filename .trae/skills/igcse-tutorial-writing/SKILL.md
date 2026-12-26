@@ -125,6 +125,7 @@ description: IGCSE 通用课程章节教程写法（适用于 IGCSE Mathematics 
 每节 `content` 数组按以下顺序，**H2 标题固定**以便校验：
 
 1. **导语段落**（1～2 句，点明本节考纲范围与核心问题）+ **学习提示 blockquote**（常见考法 / 易错点）。
+   - 可选**全局配图**：在 blockquote 之后、第一个 H2 之前放 1 张全章信息图，格式固定为 **H3 标题 + `image` 节点**（见「章节配图与图片位预留」）。
 2. **`📜 Syllabus requirements`（二级标题）**
    - 第一个 H2，紧接导语之后。
    - 放官方考纲对本节的要求：从对应 syllabus PDF 抽取 `Candidates should be able to:` 下的原文条目；**优先用 `igclassSyllabus` Vue 节点**（结构化 sections/source，见「Tutorial Vue 组件节点」），旧写法可用 `bulletList` 或 `data-gp="syllabus"` 的 `htmlBlock`。
@@ -145,7 +146,7 @@ description: IGCSE 通用课程章节教程写法（适用于 IGCSE Mathematics 
 5. **3～6 个知识点 H2**（命名如 `1 · Types of number`、`2 · Prime factors, HCF and LCM`；一个 H2 一个核心概念）
    - **每个知识 H2 下必须严格按以下固定顺序组织（可有多个块）：**
      1. **video（1 个）**：H2 后紧跟该知识点的 `video` 节点（40～90 秒分步讲解视频），视频前不要再放导语段落；视频必须动态呈现步骤（高亮当前步、逐步写出/变换公式、最后核对答案），详见「HyperFrames 视频规范」。
-     2. **图文介绍（可有多个块）**：用 H3 拆分概念，配 `paragraph`、`bulletList`/`orderedList`、对比 `table`；关键公式用 **`mathBlock`**，行内数学用 **`mathInline`**；讲述简洁，避免大段纯阅读。
+     2. **图文介绍（可有多个块）**：用 H3 拆分概念，配 `paragraph`、`bulletList`/`orderedList`、对比 `table`；关键公式用 **`mathBlock`**，行内数学用 **`mathInline`**；讲述简洁，避免大段纯阅读。如本知识点有信息图/图解，放在该 H2 的导语段落之后、第一个小节 H3（如 `1.1 ...`）之前，格式固定为 **H3 标题 + `image` 节点**（见「章节配图与图片位预留」）。
      3. **互动体验（可有多个块）**：每个知识 H2 **至少 1 个真实互动模拟**（`igclassWidget` Vue 节点，或自定义 `htmlBlock` 的 `data-gx-widget` / `.gx-lab`），点击/输入/拖动后实时更新输出；禁止静态阅读卡片、传统选择题/填空题/匹配/排序判分。
      4. **Worked examples（可有多个块，必须结构化排版）**：例题解法**不要只用纯文本 paragraph / orderedList**；**优先用 `igclassWorkedExample` Vue 节点**（题目卡 + 分值 + 编号步骤 + 答案核对 + cards/tree/table/chips + Exam tip / Common mistake），旧内容可用 `htmlBlock`；一个知识点可拆成多个 worked example；每个例题必须完整、核算过。
      5. **Past-paper practice（可有多个题目）**：放在知识 H2 最后，用 H3 标注 + 一个或多个 `igcseQuestion`（**每个知识 H2 推荐 2～4 道**，优先互动题型/子题；该知识点确实不足 2 道时至少 1 道，由前面的 worked example / 互动承担其余练习，不要硬凑无关题）；每道题前放独立的 `Past-paper question N` H3（可追加简短考点避免重名，例如 `Past-paper question 1 · Place value`；仍以 `Past-paper question N` 开头，便于分页/TOC 区分同一知识 H2 下的多道题）。
@@ -388,6 +389,63 @@ description: IGCSE 通用课程章节教程写法（适用于 IGCSE Mathematics 
 - **讲解动作时间线（`meta.narration.script`，可选）**：播放器按句子级 `speak / spotlight / laser / annotate / click / wait_for_user / play_video / wait` 动作执行；未提供 script 时会按扫描到的标题/段落/互动块自动编译时间线。自定义 script 的 `scenes[].heading` 匹配标题文本，`target` 使用相对 `.doc-article` 的 CSS 选择器（如 `#heading-3`、`[data-play-id="..."]`、`.tiptap-math-block`）。
 - **检查点状态机**：互动 `htmlBlock` 与 `igcseQuestion` 在讲完提示后进入 `waiting` 状态，先等待学习者在页面上操作或点击 HUD「Continue」，超时时间由 `meta.narration.checkpointTimeoutMs` 控制（默认 15s）；用户未操作超时后才自动演示互动，题目在用户作答/继续后给出简短口语反馈。
 - **舞台叠加层**：讲解时自动显示 spotlight 聚光灯、激光笔光点与公式/标题标注层；暂停或等待操作时隐藏叠加层，允许自由滚动和交互。
+
+## 章节配图与图片位预留（强制）
+
+信息图/图解是章节教学的一部分，必须占位规范、可检索、可替换。
+
+### 配图位置与格式
+
+- **资源目录**：图片放 `modules/igclass/public/tutorial/`，页面路径 `/igclass-assets/tutorial/<file>`（如 `/igclass-assets/tutorial/0580-c1-1-types-of-number.webp`）；命名 `0580-<code-slug>-<topic>.webp`。**入库前必须压缩（见下「配图压缩」）**。不要塞进 `htmlBlock`，也不要用外链图片。
+- **节点格式**：每张图前必须有独立 **H3 标题**（英文，如 `Visual overview · Types of number`、`Visual guide · Natural numbers, integers and place value`），紧接着是 Tiptap `image` 节点：
+  ```json
+  {
+    "type": "image",
+    "attrs": {
+      "src": "/igclass-assets/tutorial/0580-c1-1-types-of-number.webp",
+      "alt": "Infographic summarising C1.1 / E1.1 Types of number: number families, primes, factors and multiples, squares and cubes, prime factorisation, HCF and LCM, reciprocals and number words.",
+      "title": "C1.1 · Types of number — visual overview"
+    }
+  }
+  ```
+  `alt` 必须具体描述图中内容（无障碍 + 可检索），`title` 写图名；`heading → image` 之间不得夹其他标题。
+- **允许的位置（两种）**：
+  1. **全局配图（1 张，可选）**：章节导语 blockquote 之后、`📜 Syllabus requirements` 之前，概括整节考纲内容；
+  2. **知识点配图（每个知识 H2 最多 1 张）**：该知识 H2 的 `video` 与导语段落之后、第一个小节 H3（如 `1.1 ...`）之前。
+- 图片内容必须与本节考纲/真题考点一致，且**不得照搬真题数字/列表**（禁止泄题，同 worked example 规则）；图中文字使用英文。
+- 渲染约定：`image` 节点由 `image.vue` 渲染为 `.umo-node-image img`（`width:100%; max-width:100%`），并在图片右下角叠加前端 logo 水印（`public/logo-watermark.svg`，inline 小图除外）；点击图片打开全屏预览（`imageModal.vue`），底部缩略图列表**默认 50% 透明**、hover 完全不透明，支持左右切换、计数、键盘与触屏滑动。文档里无需额外写弹层或水印节点。验收时检查图片 HTTP 200、`naturalWidth > 0`、1440/1024/390 宽度无横向溢出。
+
+### 配图压缩（强制，海报/信息图入库前必做）
+
+原始 PNG/JPG 信息图（海报）通常 1–2 MB，**禁止直接入库**；必须先用 `sharp` 压缩为 WebP 并替换：
+
+```js
+const sharp = (await import('sharp')).default
+await sharp('source-poster.png')
+  .webp({ quality: 88, effort: 6 })
+  .toFile('modules/igclass/public/tutorial/0580-c1-1-types-of-number.webp')
+```
+
+- 保持 16:9 原比例与原始分辨率（信息图文字不能缩糊；若超过 2048px 宽再缩到 ≤ 2048px）；质量 82–88，单张目标 ≤ 300 KB；
+- 同时删除旧 `.png`，更新 DB 中 `image` 节点 `attrs.src` 为 `.webp`，并 `update doc_sections set updated_at = now()` 刷新缓存；
+- 实测参考（C1.1 两张海报）：`1.89 MB → 241 KB`、`1.76 MB → 214 KB`（quality 88）；
+- 验收：`/igclass-assets/tutorial/<file>.webp` 返回 200、页面 `naturalWidth > 0`、全屏预览与导出 PDF 中图片均正常。
+
+### 上传链路双端压缩（平台已实现，直接复用）
+
+- **前端**：`app/utils/image.ts` 的 `compressImageToWebp`（browser-image-compression，同源 Worker `public/browser-image-compression.js`，不访问 CDN；GIF/SVG 原样返回；失败或体积未变小自动回退原图）。
+- **后端**：`server/api/files/upload` 调用 `server/utils/imageCompress.ts`（sharp：光栅图最长边 2048 + WebP q82；GIF → 动态 WebP；SVG/非图片不动；失败回退原图）。
+- 通过编辑器或 `/api/files/upload` 上传的图片前后端各压一次，文档配图优先走该链路或按上方 `sharp` 预压缩后放 `public/tutorial/`。
+
+### 无图片生成能力时：先预留图片位（强制）
+
+大模型没有生成图片能力时，**不能跳过配图，也不能留空标题或裸 TODO**；必须先按最终路径预留图片位，保证页面可读、不破图，后续只需替换文件：
+
+1. 按最终资源路径写 **H3 标题**（如 `Visual guide · Natural numbers and integers`）；
+2. 放 `image` 节点：`attrs.src` 指向预留路径（占位阶段用 `.svg`，如 `/igclass-assets/tutorial/0580-c1-1-natural-numbers-integers.svg`），`attrs.alt` 与 `attrs.title` 写清**需要生成的图：主题、要出现的模块/公式/示例、版式（建议 16:9，如 1672×941）**；
+3. 在 `modules/igclass/public/tutorial/` 生成同路径的**占位 SVG**（纯文本即可：虚线边框、`Illustration reserved` 标题、`alt` 中的生成要求、预留尺寸 `viewBox="0 0 1672 941"`），确保页面不出现破图；占位文件用 `data-image-slot="pending"` 标记（或文件名以 `-slot.svg` 结尾），便于批量检索；
+4. 后续拿到真实图片后：按「配图压缩」先压成 `.webp`，按原路径（或改为 `.webp` 并更新 `attrs.src`）放入 `modules/igclass/public/tutorial/`，更新 `alt`/`title` 并删除占位 SVG；节点结构不用改；写库后 `doc_sections.updated_at = now()` 刷新缓存；
+5. 已知未补图的任务在验收记录中列出「预留图片位清单」（section、H3 标题、路径、生成要求），不要用占位文字冒充正文。
 
 ## HyperFrames 视频规范
 
@@ -710,7 +768,8 @@ htmlBlock 不是“能点就行”，必须和站点 `.gx` 设计语言保持一
 - [ ] 最后 H2 `📝 Summary and exam practice`：mindmap + 互动 explore（`igclassWidget kind="number-detective" gp="explore"` 或 htmlBlock）+ summary 块（`igclassSummary` 或 htmlBlock）；**章节最末尾是一组 `igcseQuiz`（每 10 题 1 个；余数 1–9 题作为最后一个）**，全部 quiz 合计且仅一次覆盖所有前面知识 H2 未使用的、经审计属于本节标签的真题 + 原本 Exam-style 题；每个 quiz 前的 H3 与 `attrs.title` 仅为 `Quiz 1 (Q1–10)` 这种格式（无 emoji、无课程码、无 past-paper 前缀）
 - [ ] 题量审计：每个知识 H2 的 direct past-paper 题 2～4 道（确实不足时至少 1 道）；题库中带本节标签的叶子题已全量复核，无关的父题连带子题已记录跳过原因；不能只沿用旧 section 的题单
 - [ ] 题码存在、子题 label 存在、同节不重复（知识 H2 与末尾 quiz 不重复）；题目卡片与 quiz 正常加载
-- [ ] 无 `still being written` / TODO / 占位文字；无原始 HTML 泄漏
+- [ ] 配图合规：全局/知识点配图均为「H3 标题 + `image` 节点」，资源位于 `modules/igclass/public/tutorial/` 且已压缩为 `.webp`（单张 ≤ 300 KB，旧 `.png` 已删除、DB `src` 同步更新）、`/igclass-assets/tutorial/...` 200 可访问；`alt` 非空且无泄题数字；图片在 1440/1024/390 无横向溢出；点击图片可全屏预览、底部缩略图列表默认 50% 透明且可切换、正文与预览均显示 logo 水印；暂无图片生成能力时已按「章节配图与图片位预留」放置同路径占位 SVG 并登记预留图片位清单
+- [ ] 无 `still being written` / TODO / 占位文字（已登记的图片位占位 SVG 除外）；无原始 HTML 泄漏
 - [ ] 页面无控制台错误；iframe 自适应高度
 - [ ] 题目 KaTeX 全链路审计通过：本节与 quiz 所有题（含折叠父题 stem + 子题 title、按 `___` 拆分后的片段）经 `renderIgclassMarkdownInline` / `renderIgclassMarkdown` 渲染后 0 个 `.katex-error`、无残留 `$}`/`{$`/裸 TeX
 - [ ] 写前已备份原 section；改 block 后同步 `doc_sections.updated_at`；不再使用的 block 确认无其他 section 引用后软删除；旧版 htmlBlock 章节按新 Vue 节点迁移时逐节验证（参考 C1.1 / section 2354 的迁移：19 个 htmlBlock → 8 widget + 7 worked + 3 summary + 1 syllabus，并在 Notes/PDF 投影中保持可读）

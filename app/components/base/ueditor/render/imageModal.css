@@ -1,0 +1,164 @@
+.image-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.86);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 64px 92px;
+    box-sizing: border-box;
+}
+.image-modal-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-drag: none;
+    border-radius: 6px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* ===== 覆盖层 UI：工具栏/导航默认隐藏，hover 后显示 ===== */
+.image-modal-toolbar,
+.image-modal-nav {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+.image-modal-overlay:hover .image-modal-toolbar,
+.image-modal-overlay:hover .image-modal-nav {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 底部缩略图：默认 50% 透明，hover 后完全不透明 */
+.image-modal-thumbs {
+    opacity: 0.5;
+    pointer-events: auto;
+    transition: opacity 0.2s;
+}
+.image-modal-thumbs:hover {
+    opacity: 1;
+}
+
+/* 顶部工具栏 */
+.image-modal-toolbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    z-index: 2;
+}
+.image-modal-counter {
+    color: #fff;
+    font-size: 14px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+/* 左右导航 */
+.image-modal-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+}
+.image-modal-nav-left {
+    left: 20px;
+}
+.image-modal-nav-right {
+    right: 20px;
+}
+
+/* 底部缩略图 */
+.image-modal-thumbs {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    gap: 8px;
+    padding: 12px 20px;
+    overflow-x: auto;
+    justify-content: center;
+    z-index: 2;
+}
+.image-modal-thumb {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: all 0.2s;
+    background: #fff;
+}
+.image-modal-thumb:hover {
+    opacity: 0.8;
+}
+.image-modal-thumb.active {
+    border-color: #fff;
+    opacity: 1;
+}
+.image-modal-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 右下角 logo 水印（前端显示层） */
+.image-modal-watermark {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    width: min(14vw, 132px);
+    aspect-ratio: 228 / 64;
+    background: url('/logo-watermark.svg') no-repeat center / contain;
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+    z-index: 1;
+}
+.image-modal-watermark.has-thumbs {
+    bottom: 92px;
+}
+
+.image-modal-enter-active,
+.image-modal-leave-active {
+    transition: opacity 0.2s;
+}
+.image-modal-enter-from,
+.image-modal-leave-to {
+    opacity: 0;
+}
+
+/* 触屏设备没有 hover：常显工具栏/导航/缩略图，保证可操作 */
+@media (hover: none) {
+    .image-modal-overlay {
+        padding: 56px 12px 92px;
+    }
+    .image-modal-toolbar,
+    .image-modal-nav {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .image-modal-thumbs {
+        pointer-events: auto;
+    }
+    .image-modal-nav-left {
+        left: 10px;
+    }
+    .image-modal-nav-right {
+        right: 10px;
+    }
+}

@@ -10,9 +10,30 @@ export function isGifFile(file: File): boolean {
   return file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif')
 }
 
+/** SVG is vector text — re-encoding to WebP would rasterise it, so leave it untouched */
+export function isSvgFile(file: File): boolean {
+  return file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')
+}
+
+/**
+ * browser-image-compression runs its worker with `importScripts(libURL)`.
+ * Its default libURL points at jsdelivr CDN, which hangs on intranet / offline
+ * deploys — point it at our own `public/browser-image-compression.js` instead.
+ */
+function resolveWorkerLibUrl(): string {
+  if (typeof window === 'undefined') return ''
+  try {
+    const base = String((import.meta as any).env?.BASE_URL || '/').replace(/\/+$/, '')
+    return new URL(`${base}/browser-image-compression.js`, window.location.origin).href
+  } catch {
+    return ''
+  }
+}
+
 /**
  * Compress an image File/Blob to WebP using browser-image-compression.
- * Non-image inputs are returned unchanged.
+ * Non-image inputs, GIFs and SVGs are returned unchanged. Any compression
+ * failure falls back to the original file so uploads are never blocked.
  */
 export async function compressImageToWebp(
   file: File | Blob,
@@ -29,18 +50,33 @@ export async function compressImageToWebp(
     ? file
     : new File([file], 'image.png', { type: 'image/png' })
 
-  return imageCompression(inputFile, {
-    fileType: 'image/webp',
-    maxSizeMB,
-    maxWidthOrHeight,
-    initialQuality,
-    useWebWorker: true
-  })
+  if (!inputFile.type.startsWith('image/')) return inputFile
+  if (isGifFile(inputFile) || isSvgFile(inputFile)) return inputFile
+
+  const libUrl = resolveWorkerLibUrl()
+  try {
+    const compressed = await imageCompression(inputFile, {
+      fileType: 'image/webp',
+      maxSizeMB,
+      maxWidthOrHeight,
+      initialQuality,
+      // No window (SSR / tests): skip worker; in browser use worker with same-origin script
+      useWebWorker: Boolean(libUrl),
+      ...(libUrl ? { libURL: libUrl } : {})
+    })
+    // Keep the original when compression does not help (already small / optimised)
+    if (compressed.size >= inputFile.size) return inputFile
+    const webpName = inputFile.name.replace(/\.(png|jpe?g|bmp|webp)$/i, '.webp')
+    return new File([compressed], webpName, { type: 'image/webp' })
+  } catch (error) {
+    console.warn('Image compression failed, using original file:', error)
+    return inputFile
+  }
 }
 
 /** Convert a Blob/File to a data URL for use as cropper source */
 export function readFileAsDataURL(file: File | Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
+  return new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(reader.result as string)
     reader.onerror = () => reject(reader.error)

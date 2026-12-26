@@ -8,11 +8,14 @@
       <img
         v-if="attrs.src"
         :src="attrs.src"
+        :alt="attrs.alt || ''"
         :style="imgStyle"
         :data-id="attrs.id || undefined"
         :data-preview="attrs.previewType || undefined"
         loading="lazy"
       />
+      <!-- Front-end logo watermark (display layer; inline icons stay clean) -->
+      <span v-if="attrs.src && !attrs.inline" class="umo-image-watermark" aria-hidden="true"></span>
     </div>
   </div>
 </template>
@@ -49,3 +52,23 @@ function toPx(v) {
   return typeof v === 'number' ? `${v}px` : String(v)
 }
 </script>
+
+<style scoped>
+.umo-node-image {
+  position: relative;
+}
+
+.umo-image-watermark {
+  position: absolute;
+  right: 2.2%;
+  bottom: 3.5%;
+  width: min(14%, 132px);
+  min-width: 40px;
+  aspect-ratio: 228 / 64;
+  background: url('/logo-watermark.svg') no-repeat center / contain;
+  opacity: 0.42;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18));
+}
+</style>

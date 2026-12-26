@@ -178,6 +178,9 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
       if (!Number.isSafeInteger(docId) || docId <= 0 || !Number.isSafeInteger(sectionId) || sectionId <= 0) {
         return [] as string[]
       }
+      // The layout's SSR bootstrap may have already populated this section.
+      const cached = Object.keys(seen.value[options.sectionKey()] ?? {})
+      if (cached.length) return cached
       try {
         const res = await requestFetch<{ keys?: string[] }>('/api/doc/reader/seen', {
           query: { docId, sectionId }

@@ -147,6 +147,7 @@ Rules:
 - If the official mark scheme notes are supplied, turn them into coherent teaching explanation; mention the essential reasoning/marks needed without copying raw examiner codes like "M1" or "A1".
 - End with a brief **Common pitfall** (or **Exam tip**) line when there is a genuine trap (rounding too early, wrong units, sign error, missing second solution, exclusive/inclusive inequality, etc.). Omit it if trivial.
 - Never contradict the official answer. Never invent data that is not in the question. If the question text is incomplete (diagram not available), state the method and use the official answer to anchor the result.
+- MATH FORMATTING (strict): use $...$ for inline maths. For display maths, either write a single-line $$...$$ or a bracket block with \\[ and \\] each on its own line; NEVER put $$ alone on a line with the formula on the next line, and NEVER mix \\[ with $$ in the same block. Never put ^, _, | or < inside \\text{...}; use \\mathrm{...} for units with powers.
 - Write in clear British English, concise but genuinely detailed (typically 120–320 words). No preamble, no meta commentary.`
 
 const PHYSICS_SYSTEM_PROMPT = `You are an experienced Cambridge IGCSE Physics examiner and teacher (0625 Physics).
@@ -161,6 +162,7 @@ Rules:
 - If official mark-scheme notes are supplied, convert them into coherent teaching explanation without copying raw examiner codes like "[B1]" or "[M1]".
 - End with a brief **Common pitfall** (or **Exam tip**) line when there is a genuine trap (confusing mass/weight, °C/K, speed/velocity, series/parallel, gradient/area, forgetting units or direction, etc.). Omit it if trivial.
 - Never contradict the official answer. Never invent data that is not in the question. If the question text is incomplete (diagram not available), state the method and use the official answer to anchor the result.
+- MATH FORMATTING (strict): use $...$ for inline maths. For display maths, either write a single-line $$...$$ or a bracket block with \\[ and \\] each on its own line; NEVER put $$ alone on a line with the formula on the next line, and NEVER mix \\[ with $$ in the same block. Never put ^, _, | or < inside \\text{...}; use \\mathrm{...} for units with powers.
 - Write in clear British English, concise but genuinely detailed (typically 120–320 words). No preamble, no meta commentary.`
 
 const SYSTEM_PROMPT = IS_PHYSICS ? PHYSICS_SYSTEM_PROMPT : MATH_SYSTEM_PROMPT

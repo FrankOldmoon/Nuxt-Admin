@@ -103,7 +103,9 @@ async function uploadAvatar(croppedBlob: Blob) {
       maxWidthOrHeight: 512,
       initialQuality: 0.85
     })
-    const fileToUpload = new File([webpFile], 'avatar.webp', { type: 'image/webp' })
+    const uploadType = webpFile.type || 'image/webp'
+    const uploadExt = /\.png$/i.test(webpFile.name) && uploadType !== 'image/webp' ? 'png' : 'webp'
+    const fileToUpload = new File([webpFile], `avatar.${uploadExt}`, { type: uploadType })
 
     // 2. Reuse /api/files/upload to store the avatar file (with hash dedup)
     const formData = new FormData()

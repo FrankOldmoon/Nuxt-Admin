@@ -138,14 +138,20 @@ async function uploadFiles(files: File[]) {
       continue
     }
     try {
-      const webp = await compressImageToWebp(file, {
+      const compressed = await compressImageToWebp(file, {
         maxSizeMB: 2,
         maxWidthOrHeight: 2048,
         initialQuality: 0.8
       })
-      // Preserve original filename base but use .webp extension
-      const baseName = file.name.replace(/\.[^.]+$/, '')
-      prepared.push(new File([webp], `${baseName}.webp`, { type: 'image/webp' }))
+      const isWebp = compressed.type === 'image/webp' || /\.webp$/i.test(compressed.name)
+      if (isWebp) {
+        // Preserve original filename base but use .webp extension
+        const baseName = file.name.replace(/\.[^.]+$/, '')
+        prepared.push(new File([compressed], `${baseName}.webp`, { type: 'image/webp' }))
+      } else {
+        // GIF/SVG or compression fallback: keep original bytes and type untouched
+        prepared.push(compressed)
+      }
     } catch {
       compressErrors.push(t('files.upload.compressFailed', { name: file.name }))
     }

@@ -6,11 +6,15 @@
         <RenderNode :node="renderContent" />
       </div>
     </div>
+
+    <!-- Fullscreen image preview with gallery switching -->
+    <ImageModal v-model:open="imageModalOpen" :images="imageList" :initial-index="imageModalIndex" />
   </div>
 </template>
 
 <script setup>
 import RenderNode from './node.vue'
+import ImageModal from './imageModal.vue'
 import { useRenderIndex } from './useRenderIndex'
 
 const props = defineProps({
@@ -29,6 +33,9 @@ const {
   renderNodeRef,
   defaultLineHeight,
   renderContent,
+  imageModalOpen,
+  imageModalIndex,
+  imageList,
 } = useRenderIndex(props, null)
 </script>
 

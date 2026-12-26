@@ -1,4 +1,5 @@
 import { createError } from 'h3'
+import { compressUploadedImage } from '~~/server/utils/imageCompress'
 
 function parseAllowedMimeTypes(raw: string): string[] | null {
   const list = raw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
@@ -40,8 +41,9 @@ export default defineEventHandler(async (event) => {
 
   const results = []
   for (const part of fileParts) {
-    const buffer = part.data
-    const originalName = part.filename!
+    let buffer = part.data
+    let originalName = part.filename!
+    let mimeType: string | null = part.type || null
 
     // 0. Enforce size limit
     if (maxFileSizeBytes > 0 && buffer.length > maxFileSizeBytes) {
@@ -61,6 +63,12 @@ export default defineEventHandler(async (event) => {
         message: `File type "${partMime}" is not allowed`
       })
     }
+
+    // 0c. Server-side image compression (WebP; GIF → animated WebP)
+    const compressed = await compressUploadedImage(buffer, { originalName, mimeType })
+    buffer = compressed.buffer
+    originalName = compressed.originalName
+    mimeType = compressed.mimeType
 
     // 1. Calculate hash and check for existing file (dedup, scoped to user, with soft-delete resurrection)
     const hash = calculateHash(buffer)
@@ -88,7 +96,7 @@ export default defineEventHandler(async (event) => {
       filename: storagePath.split('/').pop()!,
       originalName,
       hash,
-      mimeType: part.type || null,
+      mimeType,
       size: buffer.length,
       path: storagePath,
       storage: 'local',

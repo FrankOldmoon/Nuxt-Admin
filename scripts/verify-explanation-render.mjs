@@ -29,7 +29,9 @@ const issues = { katexError: [], leakedDelim: [], leakedTex: [], empty: [] }
 for (const r of rows) {
   const exp = r.exp || ''
   if (!exp.trim()) { issues.empty.push(r.id); continue }
-  const html = md.render(exp)
+  // Mirror renderIgclassMarkdown's inline-TeX vertical-bar protection.
+  const blocks = exp.replace(/(?<!\$)(?<!\\)\$([^$\n]+)\$(?!\$)/g, span => span.replace(/(?<!\\)\|/g, '\\vert '))
+  const html = md.render(blocks)
   // KaTeX embeds the original TeX inside <annotation> for MathML; strip it before checking leaks.
   const visible = html.replace(/<annotation[^>]*>[\s\S]*?<\/annotation>/g, '')
   if (html.includes('katex-error')) {
