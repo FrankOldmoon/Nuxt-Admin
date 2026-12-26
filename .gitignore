@@ -173,3 +173,12 @@ outputs/
 *.dump
 *.backup
 pgdata/
+
+# Local scratch: ad-hoc scripts, screenshots, audit outputs and share packages
+tmp/
+reports/
+.trae-html-share-packages/
+
+# Python bytecode
+__pycache__/
+*.pyc
