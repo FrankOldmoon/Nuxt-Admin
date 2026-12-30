@@ -47,6 +47,24 @@ RUBRIC = re.compile(
 )
 NUMERIC_ONLY = {"1", "2", "3", "4"}
 
+# Explanation (student-facing worked solution) checks. Every part is expected to
+# carry a non-empty `explanation`; `explanationEn` is a retired field and any
+# residual occurrence is reported. Self-correction patterns are deliberately
+# narrow: benign uses like "multiply out each bracket carefully",
+# "Checking the list: 97 is prime", "more precisely 70.16", "Alternatively, ..."
+# or "Triangle B does not match these measurements" must not be flagged.
+EXPLANATION_MIN_LEN = 8
+EXPLANATION_MAX_LEN = 1100
+EXPLANATION_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\ufffd]")
+SELF_CORRECTION = re.compile(
+    r"\bwait\b|\brecheck(?:ing)?\b|\bsorry\b|\boops\b|\bhmm\b|\blet me\b|No —|"
+    r"\bcorrecting\b|\bcorrectly,|\bcorrect result\b|\binstead use\b|\binstead,\s|"
+    r"\binstead the\b|\binstead keep\b|\bis not the answer\b|\bbut the mark scheme\b|"
+    r"\bas stated in the mark scheme\b|\bis impossible;\s|\?\s*This equals\b|"
+    r"\?\s*Checking\b|\bnot consistent\b|\bnot matching\b",
+    re.I)
+UNESCAPED_DOLLAR = re.compile(r"(?<!\\)\$")
+
 
 def spec_type(sp):
     if not sp:
@@ -131,7 +149,9 @@ def main():
     questions_total = 0
 
     for f in files:
-        d = json.loads(Path(f).read_text())
+        raw_text = Path(f).read_text()
+        d = json.loads(raw_text)
+        raw_has_explanation_en = "explanationEn" in raw_text
         pid = d["id"]
         y = str(d.get("year", ""))
         variant = str(d.get("paper", pid.rsplit("_", 1)[-1]))
@@ -143,6 +163,7 @@ def main():
         for q in questions:
             qnum = str(q.get("number", ""))
             labels = []
+            parts_by_label = {str(pp.get("label", "")): pp for pp in q.get("parts", [])}
             if q.get("stem"):
                 stats["questions_with_stem"] += 1
             if q.get("stemFigure"):
@@ -183,7 +204,17 @@ def main():
                         fig_fmt["img"] += 1
                     else:
                         fig_fmt["other"] += 1
-                if p.get("needsDiagram") and not fig:
+                # `figureFrom` shares the figure of an earlier part in the same question
+                inherited = p.get("figureFrom")
+                has_inherited_fig = bool(
+                    inherited is not None and inherited in parts_by_label
+                    and any(parts_by_label[inherited].get(k) for k in ("figure", "figureSpec"))
+                )
+                has_structured_fig = bool(
+                    p.get("figureSpec") or p.get("answerFigure") or p.get("answerFigureSpec")
+                    or q.get("stemFigure") or q.get("stemFigureSpec")
+                )
+                if p.get("needsDiagram") and not fig and not has_inherited_fig and not has_structured_fig:
                     issues["needsDiagram-without-figure"] += 1
                     issue_papers["needsDiagram-without-figure"].add(pid)
                     issue_parts["needsDiagram-without-figure"].add((pid, qnum, label))
@@ -219,13 +250,60 @@ def main():
                                        "issue": "empty-officialAnswer", "detail": ""})
 
                 flags = []
+                # --- explanation (student-facing worked solution) checks ---
+                exp_raw = p.get("explanation")
+                exp = exp_raw.strip() if isinstance(exp_raw, str) else ""
+                if exp:
+                    stats["parts_with_explanation"] += 1
+                if (p.get("markscheme") or "").strip():
+                    stats["parts_with_markscheme"] += 1
+                if not exp:
+                    issues["missing-explanation"] += 1
+                    issue_papers["missing-explanation"].add(pid)
+                    issue_parts["missing-explanation"].add((pid, qnum, label))
+                    issue_rows.append({"paper": pid, "question": qnum, "label": label, "marks": marks,
+                                       "issue": "missing-explanation", "detail": "explanation missing or empty"})
+                else:
+                    exp_flags = []
+                    if len(exp) < EXPLANATION_MIN_LEN:
+                        exp_flags.append(("explanation-too-short", f"{len(exp)} chars"))
+                    if len(exp) > EXPLANATION_MAX_LEN:
+                        exp_flags.append(("explanation-too-long", f"{len(exp)} chars"))
+                    ctrl = EXPLANATION_CONTROL.search(exp)
+                    if ctrl:
+                        exp_flags.append(("explanation-control-char", repr(ctrl.group(0))))
+                    dollars = len(UNESCAPED_DOLLAR.findall(exp))
+                    if dollars % 2:
+                        exp_flags.append(("explanation-unbalanced-dollar", f"{dollars} bare $"))
+                    if "\\(" in exp or "\\[" in exp:
+                        exp_flags.append(("explanation-bracket-math", "uses \\(...\\) or \\[...\\]"))
+                    m = SELF_CORRECTION.search(exp)
+                    if m:
+                        exp_flags.append(("explanation-self-correction", m.group(0)[:40]))
+                    for name, detail in exp_flags:
+                        flags.append(name)
+                        issues[name] += 1
+                        issue_papers[name].add(pid)
+                        issue_parts[name].add((pid, qnum, label))
+                        issue_rows.append({"paper": pid, "question": qnum, "label": label, "marks": marks,
+                                           "issue": name, "detail": detail})
+                if "explanationEn" in p:
+                    issues["explanationEn-residual"] += 1
+                    issue_papers["explanationEn-residual"].add(pid)
+                    issue_parts["explanationEn-residual"].add((pid, qnum, label))
+                    issue_rows.append({"paper": pid, "question": qnum, "label": label, "marks": marks,
+                                       "issue": "explanationEn-residual", "detail": "retired field still present"})
+
+                # Inline/display math uses geometry names like $RST$; they are not dropped ligatures.
+                text_no_math = re.sub(r"\$\$[^$]*\$\$|\$[^$]*\$", " ", text)
                 for name, rx in (
                     ("ligature-dropped", LIGATURE),
                     ("degree-symbol-missing", DEGREE),
                     ("percent-symbol-missing", PERCENT),
                     ("dot-leader-duplicate", DOTLEADER),
                 ):
-                    hits = [m.group(0) for m in rx.finditer(text)]
+                    hay = text_no_math if name == "ligature-dropped" else text
+                    hits = [m.group(0) for m in rx.finditer(hay)]
                     if hits:
                         flags.append(name)
                         issues[name] += 1
@@ -274,6 +352,14 @@ def main():
                 issue_rows.append({"paper": pid, "question": qnum, "label": "", "marks": 0,
                                    "issue": "duplicate-label-in-question", "detail": ",".join(labels)})
 
+        # explanationEn may also sit at question/root level; flag the paper once.
+        if raw_has_explanation_en and pid not in issue_papers["explanationEn-residual"]:
+            issues["explanationEn-residual"] += 1
+            issue_papers["explanationEn-residual"].add(pid)
+            issue_rows.append({"paper": pid, "question": "", "label": "", "marks": 0,
+                               "issue": "explanationEn-residual",
+                               "detail": "file contains retired key explanationEn"})
+
     triage_fields = ["paper", "year", "question", "label", "marks", "category", "official_len",
                      "short_clean_1mark", "text_flags", "official_preview"]
     with open(out / f"{subject}-ai-triage.csv", "w", newline="") as fh:
@@ -299,6 +385,13 @@ def main():
         "byYear": {k: dict(v) for k, v in sorted(by_year.items())},
         "byVariant": {k: dict(v) for k, v in sorted(by_variant.items())},
         "figureFormats": dict(fig_fmt),
+        "explanationCoverage": {
+            "parts": stats["parts"],
+            "withExplanation": stats["parts_with_explanation"],
+            "missingExplanation": stats["parts"] - stats["parts_with_explanation"],
+            "withMarkscheme": stats["parts_with_markscheme"],
+            "explanationEnResidualParts": len(issue_parts["explanationEn-residual"]),
+        },
         "issues": {
             k: {"parts": len(issue_parts[k]), "papers": len(issue_papers[k]), "rows": v}
             for k, v in issues.most_common()
@@ -313,7 +406,8 @@ def main():
     print(json.dumps({
         "subject": subject, "papers": len(files), "questions": questions_total,
         "parts": stats["parts"], "marks": stats["marks"],
-        "specTypes": inv["specTypes"], "issues": inv["issues"],
+        "specTypes": inv["specTypes"], "explanationCoverage": inv["explanationCoverage"],
+        "issues": inv["issues"],
         "aiCategories": inv["aiCategories"], "shortCleanOneMark": dict(short_clean),
         "written": [str(out / f"{subject}-inventory.json"),
                     str(out / f"{subject}-issue-list.csv"),

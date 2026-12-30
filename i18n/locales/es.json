@@ -599,5 +599,15 @@
     "failed": "Error al importar usuarios",
     "row": "Fila",
     "username": "Nombre de usuario"
+  },
+  "ueditor": {
+    "node": {
+      "edit": "Editar",
+      "preview": "Vista previa",
+      "remove": "Eliminar",
+      "html": "Bloque HTML",
+      "htmlSource": "Código HTML",
+      "htmlEmpty": "Aún no hay contenido HTML. Haz clic en editar para añadirlo."
+    }
   }
 }

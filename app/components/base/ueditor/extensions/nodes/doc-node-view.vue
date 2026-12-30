@@ -17,7 +17,7 @@
             color="neutral"
             variant="ghost"
             size="2xs"
-            :title="showConfig ? t('igclass.editor.preview') : t('igclass.editor.edit')"
+            :title="showConfig ? t('ueditor.node.preview') : t('ueditor.node.edit')"
             @click="showConfig = !showConfig"
           />
           <UButton
@@ -25,7 +25,7 @@
             color="error"
             variant="ghost"
             size="2xs"
-            :title="t('igclass.editor.remove')"
+            :title="t('ueditor.node.remove')"
             @click="deleteNode()"
           />
         </div>

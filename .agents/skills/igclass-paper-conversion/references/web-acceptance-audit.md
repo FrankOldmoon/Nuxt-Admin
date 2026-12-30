@@ -98,3 +98,23 @@
 - 任何“全绿”都要注明覆盖范围：例如“64 卷页面无 console 错误”不等于“每张图都有”“每个 AI 题都判对”。
 - 改了页面/组件或数据后复跑：`web_render_audit.mjs` → `reveal_audit.mjs` → `grade_api_audit.ts` → AI 抽样 → 组件 `grading-audit/run.ts` 与 `validate_cs.py`。页面脚本先确保服务真的在监听。
 - 本 skill 的脚本只依赖项目自带 `@playwright/test`，浏览器由 Playwright 提供；临时证据写入 `tmp/qa-<SUBJECT>/`，不要改 `reports/` 下正式产物。
+
+## 8. 交互绘图必须真实点击（2026-12-27 0580_s26_11 教训）
+
+- `grading-audit` 只做程序预填答案判分；`IgclassGridAnswer` 在 `showResult` 且答案等于标准答案时会直接画 `answerFigureSpec` 的密集曲线，所以 **组件审计通过 ≠ 学生能画对**。曾出现 `0580_s26_11 Q18(b)` 抛物线：真实点击表格点只连成 `M…L…` 折线，审计却全绿。
+- 每个含绘图/交互控件的卷必须用 Playwright 真实 `page.mouse.click()/drag` 操作一次：`grid`（`curve`/`shape`/`shade`/`net`/`region`/`lines`）、`construction`、`venn`、`slots`、`transform`、`hotspot`、`dial` 等，检查绘制出来的 SVG/控件状态与提交判分。`grid mode:'curve'` 要求 `path[d]` 有平滑 `C` 段（≥3 个不同 x 点），不是纯 `L`。
+- `paper-check` 管理员页额外清单：卡片上方不显示 `item.title`（单小问题 title 是整段题干，会漏原始 `$…$`/`**`/`___`）；非填空题型不得有尾部 `___` 引起的 `<hr>`；窄屏长公式容器允许横向滚动；`practice-mode` 要贯通 `IgclassQuestion → IgclassQuestionBody → IgclassComposite`（组合题子题自己调 `/api/igclass/answer`），否则检查页提交仍会写 attempts/progress。`paper-check` 页同时设 `:show-attempt-preview="false"`。
+- 验证“练习模式不记录”：拦截 `/api/igclass/answer` 看 `practice:true`，或提交前后对 `igclass_attempts / igclass_progress / igclass_mistakes` 做 `user_id` 计数比对。可用 `../igclass-conversion-audit/scripts/paper_check_audit.mjs` 一键检查以上页面项与 curve 绘图。
+
+## 9. 全量复审后的数据/判分修复（2026-12-27 0580 全量 59 套）
+
+- **移除题目后的种子清理**：`seedPapers()` 以文件 size/mtime 增量入库，重新入库只 upsert 不删旧。JSON 删掉官方撤销题（`0580_w25_33` Q20/Q27）后 `igclass_items` 与页面仍显示旧题。已修：reseed 时按 `code = ANY(新 items codes)` 反查，删除本卷陈旧行（`parent_id` 指向仍存在父行的是拆分出的子行，保留）。改数据/修种子后验证链路：`GET /api/igclass/papers/<pid>` 项数 = JSON 题数 = `/paper-check` `section` 数；必要时 `touch <json>` 触发单卷 reseed。
+- **公式判分要覆盖 Unicode 符号**：`igclassLatexToExpr()` 已补 `√`/`∛`（转 `sqrt(...)`/`cbrt(...)`）与 `π → pi`；否则 `kind:['formula']` / `irrationalRange` 题用 `√17`、`π+1` 会被判 0 分（`0580_m26_12 Q9(c)` `teacher-score`, `positive`）。`grading-audit` 出这类 issue 先检查 `example` 与 `officialAnswer` 里的非 ASCII 数学符号是否都被转换，修后同时确认真值判定不变（`√16+0.5` 仍拒、`4.5` 仍拒）。
+
+## 10. 0478 IGCSE CS 全量 64 套复审（2026-12-27）
+
+- **自动裁图会串题**：`attach_figures.py` 把 part span 内任意矢量聚簇裁成 `figure`。连线/勾选题的选项框（单个 `AND` 框、`the height of the fence` 选项框、`control unit (CU)` 框）会被误挂在相邻的 `choice`/`fill` 小题上，学生在题面看到完全无关的图（`0478_s25_22 Q1`、`0478_w25_12 Q3(a)`、`0478_w25_23 Q3`）。已删除这些 `figure`；`0478_w24_23 Q3`（“画线连接 4 个逻辑门与 5 个符号”）原来还是 AI 文本作答且只有 `AND` 框——用 `legacy_trace.py matching(..., reverse=True)` 补成 `matching`（右列 5 个符号 PNG 自动裁自 QP，图序 XOR/OR/NOR/NAND/AND，答案 AND→5、NAND→4、NOR→3、XOR→1）。**验收 CS 卷时把所有带图小题截图过一遍**，尤其 `choice`/`fill` 里只有一个小框的图，基本是串图。
+- **matching 题干里的图不会被渲染**：`IgclassMatching.vue` 不消费 `payload.figure`，图只通过 `matching.left/right` 里的 Markdown 图片渲染；所以 matching 题残留的 `figure` 字段是死数据（可删不影响页面），而 `choice`/`fill`/`short-answer` 的 `figure` 会显示。
+- **右栏答案 chip 布局**：见 `../igclass-conversion-audit/references/audit-playbook.md` 第 10 节（全 chip 下推 + 纸页增高；`chipOverlaps`/`chipClipped` 断言；点击前居中滚动）。
+- **overlay 生成器（0478 专属坑，已修）**：可读卷 Paper 2 代码行号 `01 DECLARE` 被误判题号；混淆卷 Q1 在第 2 页不能 `pno<2` 过滤；混淆卷 marks 标记映射到 ASCII 不能要求非 ASCII；槽位匹配应先带标签再无标签。修后 0478 anchored 1557/1598，`verify_overlay.py` 0 problems。**改完生成器必须回归其他学科的混淆卷**（0580_s26_11、0606_s25_11、0610_m22_12、0625_m24_22）：`pno<1` 让 0625/0610 找回第 2 页的 Q1–Q3（原先错位到第 3 页）；marks 去非 ASCII 让 0606 从 3→19 anchored；但新增 marks 锚点会改变标签学习的 active slot 数导致解码丢项（0580_s26_11 Q3 锚到 Q4 行），且混淆卷孤立题号（无邻行文本）与 `str.strip()` 吞控制字符（`\x1c`=9）会让题号撞 raw 被过滤——已修（先学数字 glyph 集再收孤立题号；core 用 `.strip(' \t\r\n')`），0580_s26_11 47/47 anchored。回归脚本：`build_overlay.py --explanation-dump /tmp/db_expl.json --subjects all-igcse --papers <9 样卷> --no-svg` 后对比备份 answers.json。
+- **复现命令**：`python3 modules/igclass/scripts/cspapers/validate_cs.py 0478` → 0 problems；`node_modules/.bin/tsx modules/igclass/scripts/grading-audit/run.ts 0478`；`ls modules/igclass/server/data/papers/0478_*.json` 逐卷 `QA_COOKIE=/tmp/qa0478.cookie node .agents/skills/igclass-conversion-audit/scripts/paper_check_audit.mjs <pid>`。

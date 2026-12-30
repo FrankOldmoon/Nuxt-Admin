@@ -1,17 +1,18 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
+const UNIVER_VERSION = '0.25.1'
 const CDN = {
-  css: 'https://unpkg.com/@univerjs/preset-sheets-core/lib/index.css',
+  css: `https://unpkg.com/@univerjs/preset-sheets-core@${UNIVER_VERSION}/lib/index.css`,
   scripts: [
     'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
     'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',
     'https://unpkg.com/rxjs/dist/bundles/rxjs.umd.min.js',
     'https://unpkg.com/echarts@5.6.0/dist/echarts.min.js',
-    'https://unpkg.com/@univerjs/presets/lib/umd/index.js',
-    'https://unpkg.com/@univerjs/preset-sheets-core/lib/umd/index.js',
+    `https://unpkg.com/@univerjs/presets@${UNIVER_VERSION}/lib/umd/index.js`,
+    `https://unpkg.com/@univerjs/preset-sheets-core@${UNIVER_VERSION}/lib/umd/index.js`,
   ],
-  locale: 'https://unpkg.com/@univerjs/preset-sheets-core/lib/umd/locales/zh-CN.js',
+  locale: `https://unpkg.com/@univerjs/preset-sheets-core@${UNIVER_VERSION}/lib/umd/locales/zh-CN.js`,
 }
 
 const HEADERS = ['Column A', 'Column B']

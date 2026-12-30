@@ -1,14 +1,27 @@
 import { describe, it, expect, vi } from 'vitest'
-import { setSessionCookie, clearSessionCookie, readSessionToken, SESSION_COOKIE_NAME } from '../../../server/utils/session'
 
-const { setCookie, deleteCookie, getCookie } = vi.hoisted(() => ({
+const cookieMocks = vi.hoisted(() => ({
   setCookie: vi.fn(),
   deleteCookie: vi.fn(),
   getCookie: vi.fn()
 }))
-vi.stubGlobal('setCookie', setCookie)
-vi.stubGlobal('deleteCookie', deleteCookie)
-vi.stubGlobal('getCookie', getCookie)
+
+// `server/utils/session.ts` imports the cookie helpers directly from h3, so
+// `vi.stubGlobal` cannot intercept them — mock the h3 module instead and keep
+// the real `getRequestProtocol` used to derive the Secure flag.
+vi.mock('h3', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('h3')>()
+  return {
+    ...actual,
+    setCookie: cookieMocks.setCookie,
+    deleteCookie: cookieMocks.deleteCookie,
+    getCookie: cookieMocks.getCookie
+  }
+})
+
+import { setSessionCookie, clearSessionCookie, readSessionToken, SESSION_COOKIE_NAME } from '../../../server/utils/session'
+
+const { setCookie, deleteCookie, getCookie } = cookieMocks
 
 /**
  * Minimal H3Event stand-in. `setSessionCookie` calls h3's

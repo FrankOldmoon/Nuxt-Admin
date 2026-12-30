@@ -1,3 +1,4 @@
+import { emitWhiteboardEvent } from '~/composables/useWhiteboardExtensions'
 /**
  * Browser side of the Qwen-Omni-Realtime voice conversation.
  *
@@ -1165,24 +1166,21 @@ class RealtimeVoiceEngine {
     extra: { quizCorrect?: boolean, quizWrongOption?: number | null, quizItemId?: number | null }
   ) {
     try {
-      await $fetch('/api/igclass/whiteboard-event', {
-        method: 'POST',
-        body: {
-          sessionId: session.sessionId,
-          question: session.question,
-          title: session.title,
-          mode: session.mode,
-          sourceTitle: session.sourceTitle,
-          stepsTotal: session.stepsTotal,
-          stepsCompleted: session.stepsCompleted,
-          pausedCount: session.pausedCount,
-          backSteps: session.backSteps,
-          durationMs: Date.now() - session.startedAt,
-          ...extra
-        }
+      await emitWhiteboardEvent({
+        sessionId: session.sessionId,
+        question: session.question,
+        title: session.title,
+        mode: session.mode,
+        sourceTitle: session.sourceTitle,
+        stepsTotal: session.stepsTotal,
+        stepsCompleted: session.stepsCompleted,
+        pausedCount: session.pausedCount,
+        backSteps: session.backSteps,
+        durationMs: Date.now() - session.startedAt,
+        ...extra
       })
     } catch {
-      // igclass may be disabled; learning-result sync is best-effort.
+      // Learning-result sync is best-effort (no sink registered -> no-op).
     }
   }
 

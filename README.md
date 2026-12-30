@@ -256,6 +256,17 @@ Business modules live under `modules/<id>/` and connect only through the public 
 - Build-time enablement uses `ENABLED_MODULES`; runtime state (`active`/`deactivated`/`uninstalled`) is managed at `/dashboard/modules`.
 - The repository is a **pnpm workspace** (`pnpm-workspace.yaml` covers `modules/*`). A module with its own `package.json` is installed as a workspace package, so run `pnpm install` after cloning or updating it.
 
+### Host frontend extension points & reader layer ownership
+
+Base UI never hardcodes business modules; modules contribute behavior through host-owned registries (no business tokens in base code, enforced by `test/unit/server/core/platformBoundary.test.ts`):
+
+- `app/components/base/ueditor/extensions/registry.ts` — extra Tiptap node schemas (base keeps only generic HTML/math nodes).
+- `app/composables/useAppMenuExtensions.ts` — user-menu entries (admin-only supported).
+- `app/composables/useWhiteboardExtensions.ts` — whiteboard favorites provider + learning-event sinks.
+- `app/composables/useReaderContentExtensions.ts` — reader wrapper/question node definitions for heading completion.
+
+The reader/whiteboard files left under `app/` (`useReader*.ts`, `useDoc*.ts`, `keyTerm*.vue`, `utils/keyTerms.ts`, `utils/tocFollow.ts`, `types/whiteboard.ts`, `chat/WhiteboardPanel.vue`, `useRealtimeVoice.ts`) are the **host reader extension layer**: reusable across learning consumers, business-agnostic, and extended only through the registries above or the server SDK. See [docs/architecture/PLATFORM_BOUNDARY_CLEANUP.md](docs/architecture/PLATFORM_BOUNDARY_CLEANUP.md) §7.
+
 ---
 
 ## Bundled Module (`modules/`)

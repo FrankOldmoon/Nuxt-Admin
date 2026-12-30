@@ -20,11 +20,82 @@ def numbers(text):
     return [float(v) for v in NUM.findall(text or '')]
 
 
+_CMD = re.compile(r'[MmLlHhVvCcSsQqTtAaZz]')
+
+
 def path_bbox(d):
-    """Rough bbox of a path (control points included, so a touch generous)."""
-    vals = numbers(d)
-    xs = vals[0::2]
-    ys = vals[1::2]
+    """Rough bbox of a path (control points included, so a touch generous).
+
+    Parses SVG path commands instead of pairing raw numbers: commands like
+    `V-363` (vertical line) or `H18` carry one coordinate, and pairing numbers
+    blindly mis-assigns them to x/y — which dropped vertical axes/lines from
+    cropped figures (e.g. 0606_w25_23 Q2 y-axis lost its bbox).
+    """
+    d = d or ''
+    if not d.strip():
+        return None
+    tokens = []
+    for m in re.finditer(r'[MmLlHhVvCcSsQqTtAaZz]|-?(?:\d+\.\d+|\.\d+|\d+)(?:[eE][-+]?\d+)?', d):
+        tokens.append(m.group(0))
+    xs, ys = [], []
+    cur = [0.0, 0.0]
+    start = [0.0, 0.0]
+    i = 0
+    cmd = None
+    n = len(tokens)
+    def is_cmd(t):
+        return len(t) == 1 and t.isalpha()
+    while i < n:
+        t = tokens[i]
+        if is_cmd(t):
+            cmd = t
+            i += 1
+            if cmd in 'Zz':
+                cur = list(start)
+                continue
+        elif cmd is None:
+            break
+        if cmd in 'Zz':
+            continue
+        up = cmd.upper()
+        rel = cmd.islower()
+        if up == 'M':
+            x, y = float(tokens[i]), float(tokens[i + 1]); i += 2
+            if rel: x += cur[0]; y += cur[1]
+            cur = [x, y]; start = [x, y]; xs.append(x); ys.append(y)
+            cmd = 'l' if rel else 'L'
+        elif up == 'L':
+            x, y = float(tokens[i]), float(tokens[i + 1]); i += 2
+            if rel: x += cur[0]; y += cur[1]
+            cur = [x, y]; xs.append(x); ys.append(y)
+        elif up == 'H':
+            x = float(tokens[i]); i += 1
+            if rel: x += cur[0]
+            cur[0] = x; xs.append(x); ys.append(cur[1])
+        elif up == 'V':
+            y = float(tokens[i]); i += 1
+            if rel: y += cur[1]
+            cur[1] = y; xs.append(cur[0]); ys.append(y)
+        elif up in ('C', 'S', 'Q', 'T'):
+            # control points + endpoint (all included, generous)
+            cnt = 3 if up in ('S', 'Q', 'T') else 3
+            # C: 3 pairs; S/Q/T: 2 pairs
+            if up == 'C': pairs = 3
+            else: pairs = 2
+            for _ in range(pairs):
+                x, y = float(tokens[i]), float(tokens[i + 1]); i += 2
+                if rel: x += cur[0]; y += cur[1]
+                xs.append(x); ys.append(y)
+            cur = [x, y]
+        elif up == 'A':
+            # rx ry rot large sweep x y
+            for k in range(5):
+                v = float(tokens[i]); i += 1
+            x, y = float(tokens[i]), float(tokens[i + 1]); i += 2
+            if rel: x += cur[0]; y += cur[1]
+            cur = [x, y]; xs.append(x); ys.append(y)
+        else:
+            i += 1
     if not xs or not ys:
         return None
     return (min(xs), min(ys), max(xs), max(ys))
@@ -166,7 +237,7 @@ class Page:
                             want.add(ref)
                             changed = True
         parts = []
-        for i in want:
+        for i in sorted(want):
             el = self.defs.get(i)
             if el is not None:
                 parts.append(ET.tostring(el, encoding='unicode').replace('ns0:', ''))
@@ -211,7 +282,7 @@ def factor_repeats(body, defs, prefix, min_count=3, dedup_tol=0.1):
     groups = {}
 
     def attrs_key(attrs):
-        pairs = [(k, v) for k, v in re.findall(r'([a-zA-Z:]+)="([^"]*)"', attrs)
+        pairs = [(k, v) for k, v in re.findall(r'([a-zA-Z:-]+)="([^"]*)"', attrs)
                  if k not in ('transform', 'id')]
         return tuple(sorted(pairs))
 

@@ -2,7 +2,7 @@
   <div>
     <!-- Inline edit panel: raw HTML source with live preview below -->
     <div v-if="showConfig" class="border-b border-default bg-elevated/30 p-3">
-      <div class="mb-2 text-xs font-medium text-muted">{{ t('igclass.editor.htmlSource') }}</div>
+      <div class="mb-2 text-xs font-medium text-muted">{{ t('ueditor.node.htmlSource') }}</div>
       <BaseMonaco v-model="htmlDraft" language="html" />
     </div>
 
@@ -17,7 +17,7 @@
       </div>
     </div>
     <div v-else class="px-3 py-6 text-center text-xs text-muted">
-      {{ t('igclass.editor.htmlEmpty') }}
+      {{ t('ueditor.node.htmlEmpty') }}
     </div>
   </div>
 </template>
@@ -37,7 +37,7 @@ const { contentBox, iframeHeight, iframeContent } = useHtmlRender(props)
 
 const meta = inject('docNodeViewMeta', null)
 if (meta) {
-  meta.title = t('igclass.editor.html')
+  meta.title = t('ueditor.node.html')
   meta.icon = 'i-lucide-code'
   meta.hasSettings = true
 }

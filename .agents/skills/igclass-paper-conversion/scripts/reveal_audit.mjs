@@ -31,7 +31,11 @@ async function checkTeacher(pid) {
   const rec = { pid, flags: [], sections: 0, revealed: 0, schemeOk: 0, schemeBad: 0 };
   try {
     await page.goto(`${BASE}/paper/${pid}?mode=test`, { waitUntil: 'networkidle', timeout: 120000 });
-    await page.waitForTimeout(1200); // hydration
+    // SSR can show an inert button long before Nuxt binds the click handler.
+    await page.waitForFunction(() => {
+      const app = document.querySelector('#__nuxt')?.__vue_app__;
+      return app && !app.config.globalProperties.$nuxt?.isHydrating;
+    }, null, { timeout: 60000 });
     rec.sections = await page.locator('section[id^="q-"]').count();
     for (let i = 0; i < rec.sections; i++) {
       const sec = page.locator(`section#q-${i + 1}`);

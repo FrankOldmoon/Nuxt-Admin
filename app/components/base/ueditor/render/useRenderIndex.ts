@@ -1,5 +1,6 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { markdownToTiptap } from './markdownToTiptap'
+import { normalizeRenderTree } from './normalize'
 
 export interface RenderImageEntry {
   src: string
@@ -18,17 +19,17 @@ export function useRenderIndex(props: any, emit: any) {
     }
     // String: convert to TipTap JSON (supports plain text / markdown)
     if (typeof props.json === 'string') {
-      return markdownToTiptap(props.json)
+      return normalizeRenderTree(markdownToTiptap(props.json))
     }
     // Number / boolean: pure numeric jsonb strings get parsed as numbers by the driver, so convert back to string
     if (typeof props.json === 'number' || typeof props.json === 'boolean') {
-      return markdownToTiptap(String(props.json))
+      return normalizeRenderTree(markdownToTiptap(String(props.json)))
     }
     // Object: empty objects are not rendered
     if (!Object.keys(props.json).length) {
       return null
     }
-    return props.json
+    return normalizeRenderTree(props.json)
   })
 
   // ========== Image fullscreen preview + gallery switching ==========

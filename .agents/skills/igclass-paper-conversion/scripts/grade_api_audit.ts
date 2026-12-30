@@ -97,8 +97,8 @@ async function main() {
         const label = item.type === 'composite' ? String(apisub.label ?? sub.label ?? '') : undefined
         const itemId = item.type === 'composite' ? Number(item.id) : Number(apisub.id ?? item.id)
         let prefill: any
-        try { prefill = buildIgclassPrefillAnswer(sub.type, p) } catch (e: any) { records.push({ pid, key: `${pid} Q${qi + 1}${sub.label}`, error: 'prefill ' + e.message }); continue }
-        const key = `${pid} Q${qi + 1}${sub.label}`
+        try { prefill = buildIgclassPrefillAnswer(sub.type, p) } catch (e: any) { records.push({ pid, key: `${pid} Q${paper.questions[qi]?.number ?? qi + 1}${sub.label ?? ''}`, error: 'prefill ' + e.message }); continue }
+        const key = `${pid} Q${paper.questions[qi]?.number ?? qi + 1}${sub.label ?? ''}`
         const pos = await postGrade(itemId, label, prefill)
         await sleep(delay)
         let neg: any = null

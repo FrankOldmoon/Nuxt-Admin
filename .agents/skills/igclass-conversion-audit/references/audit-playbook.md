@@ -21,8 +21,8 @@ EOF
 
 `audit_subject.py` 输出：
 
-- `reports/<SUBJECT>-inventory.json`：卷数/题数/小问/分值、按年与卷型、`specTypes`（`ai`、`choice`、`fill-regex`、`fill-multi`、`fill-numeric`、`matching`、`select`、`computing`、`chemistry:*` 等）、配图格式、`issues`、`aiCategories`、`shortCleanOneMark`。
-- `reports/<SUBJECT>-issue-list.csv`：`paper,question,label,marks,issue,detail`，含文本缺陷、结构/图/选项问题、超长 MS。
+- `reports/<SUBJECT>-inventory.json`：卷数/题数/小问/分值、按年与卷型、`specTypes`（`ai`、`choice`、`fill-regex`、`fill-multi`、`fill-numeric`、`matching`、`select`、`computing`、`chemistry:*` 等）、配图格式、`explanationCoverage`（`parts`/`withExplanation`/`missingExplanation`/`withMarkscheme`/`explanationEnResidualParts`）、`issues`、`aiCategories`、`shortCleanOneMark`。
+- `reports/<SUBJECT>-issue-list.csv`：`paper,question,label,marks,issue,detail`，含文本缺陷、结构/图/选项问题、超长 MS、explanation 缺陷（`missing-explanation`、`explanation-too-short`、`explanation-too-long`、`explanation-control-char`、`explanation-unbalanced-dollar`、`explanation-bracket-math`、`explanation-self-correction`、`explanationEn-residual`）。
 - `reports/<SUBJECT>-ai-triage.csv`：每条 AI 小问一行，含通用初筛 `category`、`official_len`、`short_clean_1mark`、`text_flags`、`official_preview`。
 
 ## 1. 覆盖与结构
@@ -70,6 +70,22 @@ for pg in doc:
 ```
 
 已确认实例：`2022 March 32` 源抽取是 `¿ve atoms`（`five`）、`200 qC`（`200 °C`）、`78` 带 `\x1a8\x08`（`78%`）；`2024 March 62 Q4` 含整段 `Any 6 from: MP1…` MS 与 3000+ 字符长答案。不要把源 PDF 的 `¿`/`q` 或 JSON 缺字直接当原题错误。
+
+**explanation 专项扫描（2026-12-27 全量补齐后必查）**：
+
+| issue | 判据 | 说明 |
+|---|---|---|
+| `missing-explanation` | `explanation` 缺失/空串 | 学生提交后无解析可看；0580 已 5475/5475 全覆盖 |
+| `explanation-too-short` / `-too-long` | 长度 <8 / >1100 字符 | 太短多为回退 `officialAnswer` 占位；过长多为独白或整段 MS |
+| `explanation-control-char` | 含 `\x00-\x08\x0b-\x1f` 或 `\ufffd` | 常见 `\frac`/`\times` 被 JSON 误解析成 formfeed/tab（显示成 `rac`） |
+| `explanation-unbalanced-dollar` | 未转义 `$` 个数为奇数 | 货币 `$700` 未写成 `\$700`，数学定界符错位 |
+| `explanation-bracket-math` | 含 `\(` 或 `\[` | 统一要求 `$...$`，不允许 bracket 定界符 |
+| `explanation-self-correction` | `wait`/`recheck`/`correcting`/`correctly,`/`instead use`/`instead,`/`instead the`/`instead keep`/`is not the answer`/`but the mark scheme`/`as stated in the mark scheme`/`is impossible;`/`? This equals`/`? Checking`/`not consistent`/`not matching`/`rechecking` | LLM 自纠独白/前后矛盾，必须重生成后人工复读 |
+| `explanationEn-residual` | 任一层含废弃键 `explanationEn` | 该字段已从源码与 DB 清理，出现即回退/旧数据残留 |
+
+- 误报（不算缺陷）：`Alternatively, ...`（另解）、`Multiply out each bracket carefully`、`Checking the list: 97 is ...`（枚举验证）、`more precisely 70.16`、`Triangle B does not match these measurements`、小数省略号 `0.7986...`。正则刻意不收 `careful`/`more precisely`/`does not match`/`checking the`，避免误杀。
+- 0580 基线（2026-12-27）：5475/5475 有 `explanation`（25–816 字符，均值约 230），`missing` 0，`explanationEn` 0，`issues` 全 0；`0580_s24_41` 已于 2026-12-27 晚迁移为 `server/data/papers/0580_s24_41.json`（48 小问、`codeBase: "s24-41"`），全 127 套现均为 JSON（5523 小问）。
+- 生成/修复走 `../igclass-paper-conversion/SKILL.md` 的 `fill_explanations_0580.py`（独立小问缓存 `tmp/0580-explanations/<pid>_q<n>.json`，`--force` 忽略缓存），改完 JSON 需重启 dev 触发 `seedPapers()` 再跑页面检查。
 
 **不应算缺陷的误报（已核对）**：
 
@@ -120,3 +136,145 @@ for pg in doc:
 - 0620（IGCSE Chemistry，189 卷 / 3224 题 / 7183 小问 / 10119 分）：初始体检 `reports/0620-conversion-status.md`（2560 choice + 4623 AI，385 小问文本缺陷，61 条实验卷 overflow）；之后 `0620_s26_42` 试点已配置 36 个确定性小问/54 分（见 `reports/0620-2026-pilot-acceptance.md` 与 `igclass-paper-conversion/references/chemistry-0620.md`）；其余卷需重跑 `audit_subject.py` 得到当前值。
 - 0610/0625/0580：先看 `references/biology-0610.md` / `physics-0625.md` 与对应脚本；0610 有 `modules/igclass/scripts/igcse0610/audit.py`，0625 有 `modules/igclass/scripts/igcse0625/refine.py`。
 - 新学科/新缺陷类型：先加模式或脚本 → 在样例卷上校验 → 把可复现命令和误报说明写回本文件与报告。
+
+## 8. 页面级 / 交互控件验收（必做，2026-12-27 0580_s26_11 复盘）
+
+### 为什么组件审计全绿仍会漏（真实教训）
+
+- `grading-audit/run.ts` 对每道题调用 `buildIgclassPrefillAnswer()` 用**标准答案程序回填**后判分；`IgclassGridAnswer` 在 `showResult && points === expected` 时还会直接绘制 `answerFigureSpec` 里的密集 `polyline` 曲线。因此：
+  - `0580_s26_11 Q18(b)`（网格 `mode:'curve'` 画抛物线 `y=x²+x−3`）组件审计 `rate=1, issues=[]`，但**学生在页面真实点击 9 个点时，旧 `curvePoints` 只输出 `M…L…` 直线折线，根本画不出抛物线**。`answerFigureSpec` 的密集曲线只在 Show Answer / 预填标准答案时出现，掩盖了学生态缺陷。
+  - 之前只测了 DOM/Show answer/文本题提交（Q13/Q23 等），没对绘图控件发真实指针事件，所以漏检。
+- 结论：**没有真实点击交互题 = 页面验收未完成**。每份抽查卷至少对题内出现的每种交互控件（`grid` 各 mode、`construction`、`venn`、`slots`、`transform`、`hotspot`、`dial`、`matching` 等）做一次“点击/拖动 → 看画面 → 提交判分”的完整链路。
+
+### paper-check 页面检查清单（`scripts/paper_check_audit.mjs` 已自动化）
+
+1. 等 hydration 再操作：`await page.waitForFunction(() => { const app = document.querySelector('#__nuxt')?.__vue_app__; return app && !app.config.globalProperties.$nuxt?.isHydrating })`；不等会出现“点了跳题/切换/Show answer 没反应”的假失败。
+2. **卡片上方不得显示 `item.title`**：`paperImport.ts` 单小问的 `title` 是整段题干（含 `$...$`/`**`/`___`），`paper-check/[subject]/[paperId].vue` 直接插值会变成原始 Markdown 明文（0580_s26_11 曾 12/23 题命中）；组合题则冗余成 `Question 1 Q1`。已改为不显示 title。
+3. **非填空题型尾部 `___` 会变 `<hr>`**：venn 等题走富文本 Markdown，`text` 末尾残留 `___` 会被解析成横线（0580_s26_11 Q15(b)）。删数据里的尾部 `___`（改 JSON 后需重启 Nitro / 触发重建让 `seedPapers()` reseed，再验证接口与页面）。select 题型有专门处理不会出 hr。
+4. **窄屏不得裁切**：`IgclassQuestion` 根卡片 `overflow-hidden`，长单行公式（如一串数的 `$...\quad...$` 列表）在 ≤1024px 会超出并被裁掉。修法：`paper-check` 页给 `.igclass-rich` 加 `overflow-x:auto`（`@media` 同页已有堆叠规则）；检查要断言 `scrollWidth > clientWidth` 的元素 `overflow-x` 为 auto 且 `scrollLeft` 能移动，而不能只看 `body.scrollWidth`。
+5. **练习模式要贯通组合题**：`IgclassQuestion.practiceMode` 原来只传给它自己的 `submit()`；组合题子题由 `IgclassComposite.vue` 直接 `api.submitAnswer(...)`，不会带 `practice`。必须 `IgclassQuestion → IgclassQuestionBody → IgclassComposite` 逐层传 prop，并在 `IgclassComposite` 的两个 `submitAnswer` 调用加 `practice`（legacy fallback 在 practice 模式下跳过）。`paper-check` 页同时传 `:practice-mode="true"` 与 `:show-attempt-preview="false"`（避免 hover 回填管理员历史答案）。
+   - 验证：拦截 `POST /api/igclass/answer` 断言请求体 `practice:true` / 响应 `recorded:false`（或者先查 DB 再提交再查 `igclass_attempts`、`igclass_progress` 行数不变）；至少覆盖一个单题 + 一个组合题子题。
+6. **真实点击 grid curve**：按 `answerSpec.grid.expected` 与 `figureSpec` 算像素坐标（`igclassGridFrame`：MARGIN `{top:18,right:28,bottom:36,left:38}`，`height` 为 plotH，viewBox 高度 = top+plotH+bottom），用 `page.mouse.click()` 逐点描点；读 `.igclass-grid__layer path[d]`，≥3 个不同 x 点必须出现 `C`（三次 Hermite/贝塞尔平滑段），不能只有 `L`。修复见 `modules/igclass/components/IgclassGridAnswer.vue` 的 `curvePoints`（单调三次 Hermite，`breakAtZero` 仍分段）。`0580_s26_11 Q18(b)` 修复后实测 9 点 → `C×8, L×0`，提交 `rate=1`，截图曲线通过 `(±4,9)(±3,3)(±2,-1)(±1,-3)(0,-3)(4,17)`。
+
+### 复跑顺序
+
+```sh
+# 1) 静态 JSON 检查（改了 JSON 后必跑）
+python3 - <<'PY'
+import json
+d=json.load(open('modules/igclass/server/data/papers/<pid>.json'))
+print(sum(p['marks'] for q in d['questions'] for p in q['parts']), len(d['questions']), sum(len(q['parts']) for q in d['questions']))
+PY
+# 2) 组件级审计
+node_modules/.bin/tsx modules/igclass/scripts/grading-audit/run.ts <SUBJECT>
+# 3) 页面级 + 交互（真实点击，拦截提交不写库）
+QA_COOKIE=/tmp/qa<SUBJECT>.cookie node .agents/skills/igclass-conversion-audit/scripts/paper_check_audit.mjs <paperId>
+# 4) 真实提交一次（practice 模式）核对 DB 行数不变
+```
+
+## 9. 全量历年卷复审补充（2026-12-27 0580 全部 59 套）
+
+- **JSON 删题后必须查 DB 残留**：`seedPapers()` 在 JSON 变更时是 upsert，旧实现不会删除已被移出 JSON 的题行。`0580_w25_33` JSON 已删掉官方撤销的 Q20、Q27（27 题 / 74 分），但 `igclass_items` 仍保留旧的 `q20`、`q27` 父子行，`GET /api/igclass/papers/0580_w25_33` 返回 29 项、paper-check 页面渲染 29 个 section。已修 `paperSeed.ts`：重入库时删除 `tags->>0 = 本卷` 且 `code` 不在新 `paperToSeedItems()` 结果中的陈旧行（保留保留题的 split 子行，避免误删 `qN@(label)` 导致进度级联丢失）。改完 JSON 后 `touch` 该 JSON 触发 reseed，复核 `API items.length = JSON questions.length = 页面 section 数`。
+  - 注意 `GET /api/igclass/admin/paper-check` 的 `questionCount` 是原卷印刷题数（撤销题仍计入，如 `0580_w25_33` 为 29），`totalMarks: 74` 才反映撤销后的有效分；不要把它和 JSON 题数不等直接判成缺陷。
+- **Unicode 数学符号要能判分**：`answerSpec.kind: ['formula']` / `irrationalRange` 题的 `example` 常写 `√17`、`π+1`。`igclassLatexToExpr()` 原来只认 LaTeX 的 `\sqrt{}` / `\pi`，不认 Unicode `√`、`π`，导致 `grading-audit` 报 `teacher-score` + `positive`（`0580_m26_12 Q9(c)`：标准答案 `√17` 被判 0 分）。已补 `replaceUnicodeRoots()`（`√17`/`√(x+1)`/`√x`/`∛8` → `sqrt(...)`/`cbrt(...)`）与 `π → pi`。凡 `example`/`officialAnswer` 出现 Unicode 符号，必须用 `grading-audit` 的 `rate=1` 验证；修完补测 `igclassIrrationalInRange('π+1',[4,5]) === true`、`√16+0.5` 仍为 `false`。
+- **审计脚本多 grid 索引**：同一题含多个 `.igclass-grid` 时，DOM 中 grid 顺序对应所有 `answerSpec.grid` 小问（不只是 `mode:'curve'`）。`paper_check_audit.mjs` 旧版按 curve 子集下标取 `.igclass-grid`，在 `0580_m24_42 Q8(b)`、`0580_s25_22 Q13(b)(i)` 点到前一个小问的 grid（直线/直方图），误报 `curve-straight`。已改为按 `q.parts.filter(p => p.answerSpec?.grid).indexOf(part)` 定位。复跑这两卷：`circles=11/cubic=10`、`circles=13/cubic=12`，全部 `C` 段。
+
+- **右栏 SVG 叠加查看器也要查**：paper-check 右栏已是 `paper-viewer.js`（`/api/igclass/admin/paper-answers/<pid>` + `/api/igclass/admin/paper-svg/<pid>/<n>`，SVG `<img>` + 答案 chip + 解析弹窗），不再是 PDF iframe；不要只扫 `paper-pdf`。`paper_check_audit.mjs` 已加第 7 项：answers.json 200、`.pcv-page` 数 = `pageCount`、`.pcv-chip` 数 = answers 的 `parts` 数、滚动触发 lazy 加载后所有 `.pcv-page-img` `complete && naturalWidth>0`、点首个 `.pcv-explain-btn` 打开 `[role="dialog"]` 且 Escape 可关。API 全量扫 0580 的 127 套：2076 个 SVG 页全 200、5523 个 part 的 page/anchor 合法、0 issue（`tmp/qa-0580/viewer_sweep.mjs`）。
+
+- 批量跑法：58 套 JSON 用 `xargs -P 3` 约 6 分钟；结果写 `tmp/qa-0580/paper-check/<pid>-audit.json`；`0580_s24_41` 现已为 JSON（`codeBase:"s24-41"`），与其他卷同一路径检查。另用 API 扫 `/api/igclass/scheme?code=`（全量 2684 小问 200 且 scheme 非空）与 `paper-pdf?kind=qp|ms`（118 个 PDF 全 200 `application/pdf`）。
+
+## 10. 0478（IGCSE CS）全量 64 套复审补充（2026-12-27）
+
+- **右栏 chip 互相遮挡是真实缺陷，不只是“看着挤”**：`paper-viewer.js` 所有 chip 都按 anchor 绝对定位，15 分整题的 MS 文本（几百字，chip 高 300–500px）远超 anchor 高度。bottom 定位的 marks/line chip 向上生长会盖住同页上方 chip；float chip 按 12pt 步进更会大面积重叠（`0478_m23_12` 首个解析按钮被同页 485px 高的另一个 marks chip 盖住，`0478_w25_22` 等 25 卷 chip 被 `overflow:hidden` 裁出页面）。已修 `paper-viewer.js`：`relayout()` 对**每页所有 chip** 按原始 anchor 计算期望 top、排序后逐个下推 4px；超出页面底部时把 `.pcv-sheet` 放进 `.pcv-page` 并给它 `padding-bottom`，chip 显示在纸页下方空白处而不是被裁切（不要 `maxTop` clamp，会重新重叠）。`paper_check_audit.mjs` 已加 `viewer.chipOverlaps`（同页任意两 chip 重叠 >2px 计一次）与 `viewer.chipClipped`（chip 超出 `.pcv-page` 包围盒）两项断言。
+- **Playwright 点 chip 前要居中滚动**：`locator.click()` 自带的 scrollIntoView 会把按钮滚到页面 sticky header 下（`<header sticky top-0 z-50>`），报 `… intercepts pointer events` 假失败（s26_11 曾全是这个报错）。改为先 `el.scrollIntoView({ block: 'center' })` 再 `click()`。
+- **静态 PASS 不等于图正确**：0478 的 `attach_figures.py` 会按 part span 里的矢量聚簇自动裁图，把“画线连线”题的单个选项框（如只裁到 `AND` 框、`the height of the fence` 选项框）误当图挂在 `choice`/`fill` 小题上，页面上出现完全无关的图片（`0478_s25_22 Q1`、`0478_w25_12 Q3(a)`、`0478_w25_23 Q3`；`0478_w24_23 Q3` 只裁到左侧 `AND` 框且整题仍为 AI 文本作答）。已删除这 3 处 `figure`，并把 `w24_23 Q3` 用 `legacy_trace.py matching(..., reverse=True)` 转成 `matching`（5 个符号 PNG 裁自 QP 第 2 页，答案 AND→Symbol5 / NAND→4 / NOR→3 / XOR→1）。审计时把所有带 `figure`/`stemFigure` 的小题拼成一张联系表（或逐题截图）人工过一遍——只看 `validate_cs.py` / `grading-audit` 发现不了串图。
+- **`review_controls.py` 的图形线索要分类**：判“图形操作”的线索多是“画流程图/画并标注示意图”的 AI 自由作图题（0478 无通用画图控件，保留文字+AI/教师评阅，属已知限制，不是转换漏项）；“核对图形所属题号和页码”的线索反而抓到了上面 4 处串图，应逐条打开原卷图核对。
+- **锚点 `marks` 与 part `marks` 不一致未必是错**：表格/跟踪表题的 QP 上只有逐格 `[1]` 标记，`choose_anchor` 会取第一个 `[1]` 作为锚点（如 `0478_s23_22 Q9(a)` 5 分、`0478_s24_21 Q6(a)` 7 分、`0478_s24_22 Q9(a)` 5 分），chip 仍落在表格首格附近，属预期。
+- **批量页面审计的 `ECONNREFUSED` / `ERR_ABORTED` 不是论文缺陷**：同时有其他会话/进程在重启同一端口 3000 的 dev 时，批量 `paper_check_audit.mjs` 会出现连接被拒或 `page.goto: net::ERR_ABORTED`；这是服务端断连，不是答案或页面问题。先 `curl -s -o /dev/null -w '%{http_code}' -b <cookie> http://127.0.0.1:3000/paper-check/...` 确认 200 再重跑失败卷；审计结果 JSON 若缺 `chipOverlaps`/`chipClipped` 字段说明是旧脚本产物，需重跑。另外 `pgrep -fl "关键字"` 可能输出整条 sandbox 包装命令（把日志撑爆），看监听用 `lsof -nP -iTCP:3000 -sTCP:LISTEN` 即可。
+- **改 overlay 生成器后必须跨学科回归混淆卷**：0478 的修复（`pno<1`、marks 去非 ASCII、槽位匹配顺序）会波及 0580/0606/0610/0625 的混淆卷。2026-12-27 实测：0580_s26_11 的 Q3 被错绑到 Q4 锚点（不是 pno 问题，而是 marks 锚点让某 slot 变 active 打乱标签学习 + Q1/Q3/多位数题号无邻行文本漏检 + `\x1c` 被 `strip()` 吞掉导致 raw 撞名被过滤）；0606_s25_11 3→19、0610_m22_12 Q1–Q3 从 p3 回到 p2、0625_m24_22 Q1–Q4 回到 p2，这三者是修复。改完必须拿备份 answers.json 逐卷核对 diff，确认变化全是「fallback → 正确锚点/correct page」而不是错位。
+
+- `needsDiagram-without-figure`：脚本曾只检查本 part 的 `figure`，对 `figureFrom` 引用同题前一小问图、`figureSpec`、`stemFigure` 全部误报（0580 新批 1433 条）。已在 `scripts/audit_subject.py` 解析 `figureFrom`/`figureSpec`/`stemFigure` 后清零；报告里如再出现先看这些字段。
+- `ligature-dropped`：数学题里的点/线/三角形名 `$RST$`/`$PQRS$` 大小写不敏感命中 `rst`（假 `first` 丢字）。已在脚本中先剥离 `$...$`/`$$...$$` 再扫 ligature（0580 8 条全为误报，可改 `w23_32 Q8` 三角形 RST 核对）。
+- `paper_check_audit` 并发注意：仅保留一个 dev server（本机 3000 用了 `--host 127.0.0.1` + 8GB heap）；并行跑多个审计时如果 `curl http://127.0.0.1:3000/` 拒连/挂起是服务进程问题，不是页面缺陷（会出现成批 `ERR_CONNECTION_REFUSED` 假失败），先停 worker、重启单实例再复跑。
+
+## 11. explanation 列全量覆盖与检查基线（2026-12-27）
+
+- 背景：0580 曾只有 `0580_s26_11` 与手工卷有真实解析，其余 125 套回退 `officialAnswer`；2026-12-27 用 LLM 全量补齐 `explanation`（126 套 JSON / 5475 小问），并删除废弃字段 `explanationEn`（源码、JSON、DB 全清）。
+- 技能更新：`scripts/audit_subject.py` 已加 explanation 检查（`explanationCoverage` + 7 类 issue）；`scripts/paper_check_audit.mjs` 第 5 项对**每个小问**做解析检查（2026-12-27 从“第 1 个单题小问抽样”升级为逐小问全量）。
+- 页面检查流程：`Show answer` 只在老师/管理员（或课程 staff）可见，需要 admin cookie；单题点卡片上的 `Show answer`，组合题点底部汇总按钮 `Show all answers`（DOM 里是最后一个 `Show answer` 按钮，一次并发揭晓全部子题），请求 `GET /api/igclass/scheme?code=<pid.replace('_','-')-q<N>[ @label ]`（组合题子题代码是 `@label`，如 `0580-s25-22-q13@(b)(i)`，JSON 里没有 `code` 字段）。脚本按 code 逐个 `waitForResponse`，断言 `scheme.explanation` 与 JSON 逐字一致、该 section 内 `Explanation` 标签数 ≥ 有解析的子题数、正文片段命中；全卷揭晓后逐题点 `Reset`/`重做` 恢复本地状态（不 reload 整页，`:nth()` 重载在多卷并发下偶发 `waitHydrated` 超时）再跑 practice 提交检查，所以 `skipped` 正常为 0。
+- 提交前不得泄露：`explanation` 在 `hideAnswers.ts` 的 `SCHEME_FIELDS` 中，初始 DOM 文本不应出现解析正文；脚本在 hydration 后立刻取 `body.innerText()`（`initialBody`）做泄漏比对，不要用 `page.content()`（原始 HTML 夹标签，片段永远匹配不到；且含 `__NUXT_DATA__` 需另判）。
+- 解析渲染判定的 4 个假失败/假通过坑（本轮全量跑 126 卷时踩到）：
+  1. **去掉数字造出不存在的串**：旧 `plainSnippet` 把 `\d` 删掉后得到 `"a factor of is a whole number"`，页面实际是 `"a factor of 28 is a whole number"` → 全卷误报 `explanation-not-rendered`。正确做法：按 `$...$` 切出数学段，只对非数学段落做 LaTeX 宏/花括号清理，保留数字与标点，每段 ≥12 个字母数字才作为候选片段（`some` 命中即可）。
+  2. **题干复述造成假泄漏/假通过**：解析里常复述题干（如 `"to 4 significant figures."`），会命中 `initialBody` 被误报 `explanation-leak`，也会因题干本来就在 section 内而让渲染检查恒真。必须先用 `part.text + q.stem + officialAnswer` 归一化文本把命中题干的片段剔掉（`ownChunks`）再做泄漏/渲染判断。
+  3. **转义美元符 `\$`**：`\$46.25` 不是数学定界符，旧切分 `/\$[^$]*\$/` 会把两个 `$` 之间的整段正文当数学删掉，且文字里的 `$` 会让片段对不上 KaTeX 渲染文本。切分用 `/(?<!\\)\$[^$]*\$/`，比对两侧都走 `matchNorm`（去掉 `$`、`\u2019\'`、压缩空白）。
+  4. **纯公式解析**（无 ≥12 字自然语言段落，0580 有 114 条）：退化为从 `\text{}`/`\frac{}{}`/数学段抽 ≥6 字符英文 token 命中，或 `Explanation` 标签数达标。
+  5. **Unicode 符号**：解析正文里的 `−`（U+2212，如 `24:00 − 21:15`）、`×`、`°` 等在页面保持原字符，片段归一化必须两侧都折叠（`matchNorm` 把 `\u2010-\u2015\u2212` 变 `-`、所有非 ASCII 变空格、去 `$`），否则长段落整段对不上（`0580_m22_22 q3`）。
+  6. **渲染时序**：组合题 `Show all answers` 并发请求所有子题 scheme，结果卡异步挂载，固定 `waitForTimeout(150)` 不够；必须轮询 section 内 `div.text-xs` 且文案为 `Explanation`/`解析` 的叶子节点数，达到该题有解析的小问数后再取 `innerText`。否则 `m24_12 q11@(a)`、`m24_42 q1@(b)(iv)`、`m25_22 q15@(a)` 会假阴性（页面实际都渲染了，`labelCount` 2/2、6/6、3/3），把这些题的轮询补上后单跑全 PASS。
+  7. **片段比对改为“字母数字紧凑串”**：KaTeX 会把文本 run 拆成视觉 + MathML 多份（`kg/m$^3$` 的 `innerText` 是 `kg/\nm\n3\nm\n3`）、LaTeX 间距 `\,` 在 JSON 是 `22 ,000` 页面是 `22 000`、JSON 里的 `"two million"` 在页面保留直引号而旧片段把标点删掉——逐字符比对必然踩坑。最终方案：`compact = s.toLowerCase().replace(/[^a-z0-9]/g,'')`，片段与页面两侧都 compact 后 `includes`（长度阈值仍按字母数字算）。一次解决了 `s22_23 q7(d)`、`s23_31 q5(b)(i)(a)/(b)(ii)`、`s23_41 q2(e)`、`s24_23 q1` 的 `explanation-not-rendered`。
+  8. **泄漏检查要按 section 范围 + 排除整道题所有 parts 的可见文本**：旧版用整页 `body.innerText` + 只过滤当前 part 的题干，导致解析里的通用短语命中别的题（`s22_42 q3(a)` 的 `to 3 significant figures`、`s25_12 q16(a)` 的 `cm and perpendicular height` 命中另一题题干）或命中本题其他子问的题干预览（`w22_41 q1(d)` 的 `total surface area of the cone`，该句在 `(a)` 的 part 文本里）。正确做法：揭晓前先取本 section `innerText` 做 `secBeforeCompact`，过滤集合用 `q.stem + 所有 q.parts 的 text/officialAnswer`。
+- 性能与并发：explanation 全量点 40+ 小问时用 `btn.evaluate(el => el.click())`（DOM click，不做 scrollIntoView/稳定性等待），单卷 ~25s；右栏 `pcv-page-img` 懒加载在 `-P 3` 并发下可能 >1s 才 `complete`，要轮询等待 `every(img => img.complete && img.naturalWidth > 0)` 再统计 `brokenImgs`，否则出现假 `viewer-broken-img`（并发下还曾偶发 `sections 29 != 27`、`viewer-broken-img x16`，均已复跑确认为环境抖动）。
+- `0580_w25_33` 曾报 `sections 29 != 27`：属旧批量并发偶发，单跑与新批次均为 27；曲线题 `0580_s25_22 q13(b)(i)`、`0580_w25_33 q22(b)` 单跑 13 点 / 12 段 `C` 均正常（`figureSpec` 在 JSON 与 DB 都是 `width`/`height`，不是 `w`/`h`）。
+- 当前 0580 静态基线：`explanationCoverage.withExplanation = parts = 5475`、`missingExplanation = 0`、`explanationEnResidualParts = 0`、`issues = {}`（含既有 unknown syllabus code 在 `validate_paper.py` 侧仍为已知告警）。
+
+## 12. 全题逐小问浏览器模拟作答（`paper_full_attempt.mjs`，2026-12-27）
+
+- 起因：`paper_check_audit.mjs` 的**提交**只抽样（1 单题 + 1 组合题子题、1 道 curve 点击；explanation 已在 2026-12-27 升级为逐小问全量），被问“是抽样还是全题都模拟做题”时不能说已全验。新增 `scripts/paper_full_attempt.mjs` 把全部小问在真实 UI 上做完并提交。
+- 驱动方式（按 `answerSpec` 类型）：
+  - `blanks`：`kind=regex/example/exact` 填 `<input>`（`fill()`），`kind=formula` 点 MathLive `<math-field>` 后用 `keyboard.type()`（`\frac{P}{y}` 要输成 `P/y`，math-field 自己转成 latex）；`construction` 是 `input[inputmode="decimal"]` 两个半径 + 点 SVG 里圆弧交点（用 `getScreenCTM()` 把数据坐标换成屏幕坐标）。
+  - `select`：点 `.igclass-rselect`，再按 `accept` 命中 `options` 的下标点第 n 个 `.igclass-rselect__option`（不要按文字匹配，选项是 KaTeX 渲染的）。
+  - `grid`：`mode` 在 payload 里才补齐（JSON `answerSpec.grid` 常不写 mode，默认 `shape`）。`curve`/`lines`/无 `start` 的 `shape` 用 `page.mouse.click` 点数据坐标；**带 `start` 的 `shape` 是“拖动已有顶点”**（`points` 初始就是 `start`，点新点会被 `count` 上限忽略），必须 `mouse.move→down→move→up` 逐个把顶点拖到目标；`lines` 按每条线两端依次点。坐标映射复制 `igclassGridFrame()`（`figureSpec` 用 `width`/`height`，`igclass-grid__layer` 的 `viewBox` 与 frame 同尺寸）。
+  - `venn`：点 `.igclass-venn__stage` 对应区域（560×320，两圆 r=108，圆心 x=220.6/339.4、cy=168；`ab` 点 (280,168)）。
+  - `transform`：`select.igclass-transform__select` 选类型，再填 `input.igclass-transform__num`（centre/vector）与 `input.igclass-transform__text`（scale/line）；rotation 还需角度/方向两个 select（180° 无方向）。
+- **卡片定位坑（首版 45/47 假失败的真因）**：提交后子题的 `Submit` 按钮消失，用 `filter({ has: Submit })` 取卡片会让下标整体错位（后续小问把答案填到错卡上，被记成 rate=0）。固定定位器：单小问 = `section > div.igclass-question`；组合题子卡片 = `div.igclass-question > div > div.space-y-4 > div.rounded-xl.border:not([class*="bg-default/40"])`（排除 stem 盒）。
+- 断言与产物：每小问 `status/practice/correct/rate/recorded/uiCorrect/explanationMatchesJson`，报告写 `tmp/qa-<SUBJECT>/full-attempt/<pid>-full-attempt.json`，截图同名 png。
+- 写库边界：提交走 practice，`igclass_progress/attempts/exp_log` 不变；**错答仍会 upsert `igclass_mistakes`**（见 `answer.post.ts` 末尾），调试期出错后必须按 `last_wrong_at >= 开跑时间` 删除本次新增行并复核四张表行数回到基线（0580 管理员基线：68/32/47/269）。
+- 0580_s26_11 基线：23 题 / 47 小问全部 `rate=1`、`uiCorrect=true`、解析一致，0 flags；耗时约 2–3 分钟/卷（页面加载 30s+ 为 dev 首次编译）。
+
+## 13. 完整检查 = 原卷 PDF 对照渲染 + 全题正反答案（2026-12-27 用户要求）
+
+- **“完整检查”（一套卷）定义**，缺一不算完：
+  1. `paper_full_attempt.mjs`（默认 `QA_WRONG=1`）：全部小问填标准答案 → `rate=1 / correct:true / practice:true / recorded:false / UI Correct / scheme.explanation 与 JSON 一致`；同一批小问再故意填错 → `correct:false`、`rate<1`、UI 不显示 Correct（自动判分允许部分给分）；`self` 题走 reviewOnly 口径。
+  2. `paper_render_check.mjs`：原卷 PDF 文字（macOS Vision OCR）↔ 页面 DOM ↔ `answers.json` overlay 三方对照，输出 flags/warnings/ocrReview。
+  3. `paper_check_audit.mjs`：右栏 SVG 查看器、页面结构、explanation 逐小问全量。
+  4. 收尾 `qa_db_snapshot.mjs restore` + `verify`（错误答案会写 `igclass_mistakes`，必须按基线清理）。
+- **OCR 工具链**（QP/MS PDF 文本层是混淆字形，PyMuPDF `get_text()` 是乱码，只能 OCR）：
+  - `scripts/pdf_ocr.py <pid> [--pdf path] [--dpi 150] [--out-dir tmp/qa-<SUBJECT>/ocr] [--force] [--pages a,b]`：逐页渲染 PNG → `osascript -l JavaScript scripts/ocr_page.js <png>`（macOS Vision `VNRecognizeTextRequest`，`recognitionLevel=1`（accurate）+ languageCorrection——**level 0 是 fast，会整行漏掉原卷数学印刷行**：`0580_w25_21` p11 的 `19 Solve.` 与公式行全丢，band 里只剩页边 `DO NOT WRITE IN THIS MARGIN`，直接产出 `ocr-text-missing q19 0% [solve]` 假 flag；accurate 同页能识别 `19 Solve.`（整卷行数 458→313，噪声行同步减少）；**不要用 NSImage/CGImage**，直接 `$.NSURL.fileURLWithPath` + `VNImageRequestHandler.alloc.initWithURLOptions(url, $())` + `performRequestsError($([req]), $())`）。缓存已存在自动跳过；单卷 ~8s（150dpi accurate，16 页约 300 行）。
+  - Vision 输出归一化坐标原点左下，转换：`x=vx*W, y=(1-vy-vh)*H`（top-left PDF 点）。质量：英文/数字行可靠；分数 `1/2`、`√`、`°`、负号、上标常丢；Venn/图表内部文字大量漏检；无 `[n]` 的稀疏页分值标记常漏 → **这些不能硬判失败**。
+- **`paper_render_check.mjs`**（`QA_COOKIE` 必填；`QA_SUBJECT_SLUG`、`QA_DATA`、`QA_OCR` 默认 `tmp/qa-0580/ocr/<pid>.json`，缺失自动调 `pdf_ocr.py`，`QA_OCR=off` 关闭，`QA_OCR_MIN=0.45`/`QA_OCR_REVIEW=0.8`，`QA_SHOTS=dir` 逐题截图；产物 `tmp/qa-<前4位>/render-check/<pid>-render-check.json`，有 flags 退出码 1）：
+  - DOM：`section#q-N` 存在；`span.font-mono` = `${QA_CODE_BASE}-qN`；part 卡片数=parts 数；**label 从 part 卡片正文首行正则 `/^((?:\([^)]{1,8}\))+)/` 取**（meta 行没有 label，旧版取 meta 误报 `Dropdown!=(a)`）；各 part marks 与 `N pt`；组合题 header marks = 各 part 之和；控件数量按 `answerSpec` 推导（grid/venn/dial/hotspot/nline/compass/rselect/transform/mc/mathfield/input）；原始 LaTeX 泄漏正则（`\frac|\sqrt|\times|\div|\cdot|\text|\begin|\left|\quad|\neq|...`、`**`、`___`）——**不要把单独 `$` 当泄漏**（货币合法）；`img` `complete && naturalWidth>0`；DOM 文本词覆盖 ≥0.9。
+  - OCR：**按原卷题号切区**（`questionRegions()`，2026-12-27 改）：每页取左边距（`x<=150`、`40<=y<=725`）以题号开头的行（`^\s*0*N(?!\d)(?:\s*[.)]|\s+)[A-Za-z(]`，按 JSON 题号顺序向前扫）作为该题起点，区间到下一题起点；某题题号未被 OCR 识别时区间自然覆盖到相邻题（放宽、不切字），仅当整卷找到 <2 个起点才退回旧 anchor band。**不要按 `answers.json` 的 anchor 切 band**：overlay anchor 不可靠——`0580_s26_21` 43 小问里 17 个是 `fallback`（堆在页顶 y=68/80/92），q16 的 anchor 落在印刷位置的下一页，旧算法产出 6 卷 `ocr-text-missing` 假 flag（m26_32 q3、s22_12 q10、s26_21 11 问、s26_22 q22、w24_11 q14、w24_13 q14、w25_21 q19/q26）。数字容错（O→0、l/I→1、S→5、B→8）、单词 lev1/包含；**词覆盖忽略 <4 字母短词**（`for`/`or`/`and`/`tan`：Vision 对数学密集行会截断，`0580_w25_21` p16 只读出 `26 Solve tanx -`，`for 0° <= x <= 360°` 全丢）；**先删作答格式提示句** `Give/Write your answer ...`（数字化时添加、原卷只印括号或点线框：`0580_s22_12` q10 “Give your answer as a column vector.”、`0580_w24_13` q14 “Give your answer in its simplest form.”）；跳过含 `Cambridge|UCLES|Permission to repro|copyright|publisher` 的末页版权段；`descLike` 题（题面含 diagram/figure/grid/venn/shaded/labelled/axes...）低覆盖只进 `ocrReview`；construction UI 提示词（"Set the two compass radii…"）不计缺失。
+  - 查看器：`.pcv-page` 数 = OCR `pageCount` = `answers.pageCount`；`.pcv-chip` 数 = answers `parts` 数 + 每页分布；chip 答案 token 比对（**chip 文本含 KaTeX 视觉+MathML 重复**：`18\sqrt{18}18`、`b+5b + 5b+5`，不能整串比对；数字按**多重集合**比对：KaTeX 分数的 DOM 顺序把 `-\frac12` 读成 `21`、`\frac23x` 读成 `32x`，有序子串会误报 `viewer-chip-answer`——`0580_s23_41` q7(b)/q8(a)/q8(b) 三处即此误报）；overlay vs JSON：parts 数、label 集合、marks（null 记 warning `overlay-marks-null`、不等记 flag、`fallback` 记 warning）。
+  - 噪声过滤：`/node_modules/.cache/`、`/sounds/`、`favicon.ico`、`Failed to load resource`；hydration 等待 150s（dev 冷编译/并发会慢），`goto` 120s。
+- **渲染对照抓到的真实数据缺陷与修法（0580 2026-12-27，其他学科同样适用）**：
+  - **货币 `$` 未转义**：`$750`、`$1.19`、`$a` 与真数学 `$\frac14$` 混排时定界错配，KaTeX 吞掉正文（`0580_s24_12 Q8` 渲染成 `Hespends\frac{1}{4}$`），表格式 `| $1.30 | $3.20 | $5.25 |` 也会两两误配。全 0580 修 125 字段/55 卷（`\$`）。扫描/修复用真渲染器：`renderIgclassMarkdown('$'+span+'$')` 判 `katex-error`、annotation 残留英文散文、可见文本 `$` 数 > 输入 `\$` 数、可见文本残留 LaTeX 命令；逐 `$` 按 KaTeX open 规则（前字符 alnum 且后字符非 `^`/`_`/`\` 不能开）校验，非合法数学对就转 `\$`（参考 `tmp/qa-0580/scan_render.ts`、`fix_dollars.ts`；**span 含反斜杠命令时不要套“奇数竖线=表格”规则**，会误伤 `$\;|\;1\quad4$`；纯大写字母 `OPQR`/`PQRS` 是几何点点名，合法数学）。
+  - **`\neq` / `\notin` 被 JSON 当转义吃成换行**：`$k\neq 19$` 实存换行+`eq`（m24_32 q5(c)、w24_13 q12、w24_42 q4(b)(ii)(b)、w25_22 q24(a)；s23_22 q6(c) `\notin`）。反向的 markscheme 换行+`eg`（s23_33 q1(d)、s23_42 q9(b)、s24_42 q5(d)、w24_43 q12(c) "Correct explanation\neg …"）是真换行，**不要改**。
+  - **源数据 LaTeX 定界丢失/损坏**（37 字段/17 卷）：`\frac{5}{8}`、`27^{\circ}`、`\sqrt[3]{157464}`、`\begin{aligned}…\end{aligned}` 无 `$`/`$$`（页面显示原始 `\frac`）；图坐标关键点被写坏 `$(70,$ ___$)$`（katex-error）；负数 `$-$3` 在 KaTeX 闭合规则下不成立。
+  - **JSON 写回必须保持格式**：`0580_*.json` 由 Python `json.dump(indent=1, ensure_ascii=False)` 生成；实测 Python 往返 **126/126 字节一致**，Node `JSON.stringify(v,null,1)` 会把浮点 `1.0` 写成 `1`（18/126 卷不一致）→ 批量改数据统一用 Python 读改写（见 `tmp/qa-0580/apply_patch.py`：校验 `old` 原文、写前备份、`assert` 往返一致）。
+  - 修后复跑 `scan_render.ts`：181 → 1（仅 `\textbf{not}` 嵌套 `\text{}` 的扫描误报，KaTeX 无 error、annotation 正常）。
+- **批量节奏与资源**：dev 单实例（127.0.0.1:3000，8GB heap）；Playwright 并发 >2–3 或与 Vision OCR 同时跑会互相拖慢，表现为 hydration 150s 超时、`ERR_CONNECTION_REFUSED`、`[1] <pid> (no json)`（`all-run.txt` 里成批 no json 先查服务，不是卷坏了）。`curl -s -o /dev/null -w '%{http_code} %{time_total}s\n' -m 30 -b <cookie> http://127.0.0.1:3000/paper-check/...` 正常后再跑；`qa_run_one.sh` 对 Timeout/ERR 重试 3 次，失败卷无 json，用 `grep -v -F -f <(ls tmp/qa-0580/full-attempt/*.json | sed 's#.*/##; s/-full-attempt.json//') /tmp/pids126.txt` 生成剩余卷重跑；批量 OCR 用 `xargs -P 2 -n1 /tmp/ocr_one.sh`（缓存跳过，`tmp/qa-0580/ocr/all-ocr.txt` 末尾 `OCR-BATCH-DONE`）。
+- **`0580_s24_41` 已迁移为 JSON（2026-12-27 晚）**：原先它是唯一内嵌在 `modules/igclass/server/utils/igcse0580Paper.ts` 的卷（9 题/48 小问），已由 `tmp/qa-0580/build-s24_41-paper-json.ts` 从 TS 源无损生成 `modules/igclass/server/data/papers/0580_s24_41.json`，并在 `paperImport.ts` 的 `PaperFileSpec` 增加可选 `codeBase`（本卷 `"codeBase":"s24-41"`，保持既有 item code `s24-41-qN` / `s24-41-qN@(a)(i)` 与答题记录引用不变）；`seedData.ts` 已移除 `igcse0580PaperQuestionItems()`，TS 文件已删除（备份 `tmp/qa-0580/backup-igcse0580Paper.ts`）。旧 fixture 归档为 `tmp/qa-0580/backup-s24_41-fixture.json`，不再需要 `QA_DATA`/`QA_CODE_BASE` 环境变量；`paper_check_audit.mjs` / `paper_render_check.mjs` 现在默认读取 JSON 的 `codeBase`（仍可用 `QA_CODE_BASE` 覆盖）。迁移后核对：seed 产出 9 个 composite（48 子题、原有 code 与子题行保留）、DB 无重复/残留、`paper_check_audit` pass、`paper_render_check` pass（flags 0）、`paper_full_attempt` 48/48 正例 + 48/48 错例、`grading-audit` 全 0580 5523 条 issues=0。
+- **grid `mode:'line'` 负例点踩到坐标轴边界会被网格忽略**（`0580_s26_33 Q21(a)`：负例点选 `(-1,-0.5)` 正好在 `x.min` 上，两次点击只登记一次 → `submit-disabled (answer incomplete)` 的假 `neg-error`）：`gridPlan` 选负例端点必须严格在图内（内缩 0.5 单位，内点不足 2 个才退回全范围），不要把 `neg-error` 直接当判分缺陷，先看该题 figureSpec 的 `x.min/x.max/y.min/y.max`。
+- **`overlay-marks-null` warning 的键格式是 `<q>|<part label 去括号>`**（如 `19|`、`25|a`），不是数据缺 marks——`0580_s24_12` 的 q19 part marks=3 在 JSON 中存在；该 warning 只表示 `answers.json` overlay 生成时该 part 的 marks 为空，渲染/判分不受影响，报告里按 warning 汇总即可。
+- **负例覆盖必须算术闭合**：每卷 `wrongChecked + negSkipped == autoParts`，`flags` 为空不等于负例跑全。`grid mode:'region'` 若 `regions` 全在 `expectedRegions` 内，旧逻辑抛 `region-all-regions-expected` 被静默跳过（14 卷各漏 1 个小问，`wrongChecked 4150/4164`）→ 现点 `expectedRegions.slice(0,-1)` 真子集；仅 1 个可点区域且即答案时（`0580_w25_11` 10(a)、`0580_s26_22` 12(b)）UI 无错答路径（空选择不完整）记 `region-single-option`，这是唯一允许的 skip 原因。`hotspot` 若 `anyOf` 接受了全部单区域（`0580_s26_33` 5(b)），点两个区域判错。`aggregate.py` 对此有硬判据（skip 原因不在白名单或算术不闭合即 `incomplete`）。
+
+### 0580 自评转换回归
+
+在 modules/igclass 执行 `../../node_modules/.bin/tsx scripts/igcse0580/check.ts`，再执行 `../../node_modules/.bin/tsx scripts/igcse0580/sync.ts` 只读核对。分别记录标准答、反例、答案隐藏、边界和同步冲突。检查小问独立归属与父题并集。保留学生历史记录，真实浏览器抽测与全库组件审核分开报告。
+
+- 0580_m22_22 Q21(a) 接受 35.1 和闭区间 35.05–35.06，拒绝 35.08。
+- 0580_w22_21 Q17 对照 QP 第 7 页、MS 第 5 页核对外指数 1/5，校验化简形式，原式不得满分。
+- 0580_m22_12 Q14 对照 QP 第 6 页、MS 第 5 页，实画反射和平移并核对原图。旋转另测同中心顺时针 90° 与逆时针 270° 等价，以及错误中心反例。
+
+### 0580 数学 AI 评分
+
+分列规则题、带 maths 的混合题、自评题。paper_full_attempt 的 llmParts（dry 模式为 llmPartsDry） 需另测，不得计入手动题或自动通过数。work-check.ts 核对源图、合成笔迹、隐藏答案、表格边界和规则反例。probe.cjs 使用真实 grade 接口抽测简答、过程分、图文矛盾和部分正确表格，复测步骤见 reports/0580-self-assess-and-tags.md。额外在网页检查 answer 练习提交，确认保留作答与分项反馈。例 0580_w22_11 Q3(b) 平行线不得分，0580_m22_12 Q6 单写 6732 不得方法分。模型离线、低置信度或分项不闭合时要验证未记零分。组件无 issues 不能代替模型实测。
+
+## 14. 0580 全库 LLM 判分（`kind:['ai']` + `maths`）与标签复检（2026-12-28）
+
+- 0580 最新状态：5,523 小问 = 确定性 4,745 + LLM 778（分布在 68 套 2022–2024 卷），legacy `self` 0；778 中有 558 个带 `maths.sheets`（作图/过程作业），27 个 table。`paper_full_attempt.mjs` 已把 `kind:['ai']` 单列为 `llmParts`，只检查 `IgclassMathsWork` 控件存在性（`inspectLlmUi`），不混入 `autoParts` 正反例闭合；LLM 判分用独立 `llm_audit.mjs` 对 68 套每套抽样 1 题，走真实 `/api/igclass/answer`（`practice:true`）正例（explanation+officialAnswer，范围型参考答案需换成合法具体答案）与反例（`999991`），rate limit 30/min（并发 2 + 窗口节流，502/429 重试）。
+- `aiGrader.ts` 数学判分（`images !== undefined`）的 `validCredits()` 曾强制要求 `confidence` 字段：部分模型响应只返回合法一致的 `score`+`credits` 但省略 `confidence`，会抛 `Uncertain or inconsistent mathematics assessment` → HTTP 502。修法：`confidence === undefined` 时接受，仅在提供时校验 0.65–1；复测 `0580-w23-13-q18`、`0580-m24-22-q18` 反例 200/correct:false，LLM 抽样 68/68 正反例通过。另 3 个 `mathsRules.ts` 精确规则题（`0580-m22-12-q6`、`0580-w22-11-q3@(b)`、`0580-m22-32-q1@(b)(i)`）正反例直接走 rule，`ai.rule=true`。
+- 0580 标签全量规则校验脚本 `tmp/qa-0580/validate_tags_0580.py`（答案/解析/题干语义线索 + 编码表并集）：重点拦截 `E6.4` 被 `costs`/圆的 `tangent` 命中、复利误标 `E1.17`（应 `C1.13`）、圆角定理误标 `E4.8`（应 `E4.7`）、普通未分组统计误标 `E9.3`（应 `C9.3`）、箱线图误标 `E9.6`（应 `E9.3`）、`E7.*` 向量子类混用、`C9.1` 漏标 tally/双向表等；修改 200 小问/78 套后校验 0 problems。
+- `answers.json` 的 `marks:null` 可按 JSON 顺序对齐回填（保持单行 `json.dumps(ensure_ascii=False)` 格式并备份），重跑对应 render-check 后 `overlay-marks-null` 清零；`overlay-fallback` 仍是已知定位 warning。修改 markscheme 等非 sync.ts 覆盖字段时记得同步子题与父 composite 行 DB payload（`sync.ts` 不会自动回写 markscheme）。
+- 批量注意：并发 2 跑 127 套 full-attempt 约 1–1.5 小时；每 12 套一批更新进度；`qa_db_snapshot restore+verify` 必须在所有负例/LLM 测试后执行；本轮实际 restore 清理 4,803 mistakes 行并 verify 通过。
+
+- 0478 分诊时核对 multipleChoice 的实际导入类型，通用 other 不能直接当作非规则题。搜索 MS 的 removed from the question paper，库内仍列分的撤题要单列。

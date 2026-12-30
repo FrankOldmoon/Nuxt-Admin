@@ -19,6 +19,8 @@ withDefaults(defineProps<{
   fit: false
 })
 
+import { getAppMenuItems } from '~/composables/useAppMenuExtensions'
+
 const { t } = useI18n()
 const { user, isLoggedIn, isAdmin, logout } = useAuth()
 const { data: publicConfig } = usePublicConfig()
@@ -39,6 +41,14 @@ const walletEnabled = computed(() => {
   return raw === 'true' || raw === '1'
 })
 
+// Extra entries contributed by business modules through the host registry.
+const extensionMenuItems = computed(() => getAppMenuItems({ isAdmin: isAdmin.value }).map(item => ({
+  label: t(item.labelKey),
+  ...(item.icon ? { icon: item.icon } : {}),
+  ...(item.to ? { to: localePath(item.to) } : {}),
+  ...(item.onSelect ? { onSelect: item.onSelect } : {})
+})))
+
 const items = computed(() => [
   [
     { label: t('nav.profile'), icon: 'i-lucide-user-circle', onSelect: () => { profileOpen.value = true } },
@@ -49,7 +59,8 @@ const items = computed(() => [
     ...(isAdmin.value
       ? [
           { label: t('usersImport.button'), icon: 'i-lucide-user-plus', onSelect: () => { usersImportOpen.value = true } },
-          { label: 'Admin Dashboard', to: '/dashboard', icon: 'i-lucide-layout-dashboard' }
+          { label: 'Admin Dashboard', to: '/dashboard', icon: 'i-lucide-layout-dashboard' },
+          ...extensionMenuItems.value
         ]
       : [])
   ],

@@ -1,0 +1,126 @@
+# 方案 B 呼叫白名单：from -> to（一行一对，空格分隔）
+# 规则来源：.agents/agents/routing.md 的能力路由表。
+# 只有列在这里的「发起角色 -> 承接角色」可以直接 dispatch-b.sh 呼叫；
+# 未授权的配对会被 dispatch-b.sh 拒绝并提示升级 ceo。
+#
+# 设计原则：
+# - 独立审核角色可主动找 owner 复现/举证（只审不改，不请人改自己的结论）
+# - owner 之间可按 routing.md 直接找对口 owner
+# - 涉及底座/跨组裁决/优先级/发布，一律去 ceo（走 tech-lead）
+# - 被呼叫方不得再转派（链路上限 1 跳），防止 A->B->C 无限传话
+
+# ---- 开发与环境 ----
+platform-qa platform-frontend
+platform-qa platform-backend
+platform-qa platform-ux-designer
+platform-qa platform-ui-designer
+platform-qa platform-devops
+platform-qa learning-qa
+platform-qa paper-converter
+learning-qa learning-frontend
+learning-qa learning-backend
+learning-qa platform-devops
+learning-qa platform-qa
+learning-qa learning-ui-designer
+learning-qa learning-ux-designer
+learning-qa courseware-auditor
+learning-qa paper-auditor
+learning-qa paper-converter
+learning-qa learning-product-owner
+platform-devops platform-backend
+platform-devops platform-qa
+platform-devops learning-backend
+platform-devops learning-qa
+platform-devops learning-frontend
+learning-backend learning-frontend
+learning-backend learning-qa
+learning-backend platform-qa
+learning-backend platform-devops
+learning-backend course-producer
+learning-backend paper-converter
+learning-backend tutorial-author
+learning-frontend learning-backend
+learning-frontend learning-qa
+learning-frontend platform-qa
+learning-frontend platform-devops
+learning-frontend learning-ui-designer
+learning-frontend learning-ux-designer
+learning-frontend course-producer
+platform-frontend platform-backend
+platform-frontend platform-qa
+platform-frontend platform-ux-designer
+platform-frontend platform-ui-designer
+platform-frontend platform-devops
+platform-frontend learning-qa
+platform-backend platform-frontend
+platform-backend platform-qa
+platform-backend platform-devops
+platform-backend learning-backend
+platform-backend platform-ux-designer
+platform-backend platform-ui-designer
+
+# ---- 设计 ----
+platform-ui-designer platform-ux-designer
+platform-ui-designer platform-frontend
+platform-ui-designer platform-backend
+platform-ui-designer platform-qa
+platform-ui-designer learning-ui-designer
+platform-ux-designer platform-ui-designer
+platform-ux-designer platform-frontend
+platform-ux-designer platform-backend
+platform-ux-designer platform-qa
+platform-ux-designer learning-qa
+platform-ux-designer learning-ux-designer
+platform-ux-designer platform-devops
+learning-ui-designer learning-ux-designer
+learning-ui-designer learning-frontend
+learning-ui-designer learning-qa
+learning-ui-designer tutorial-author
+learning-ui-designer course-producer
+learning-ux-designer learning-ui-designer
+learning-ux-designer learning-frontend
+learning-ux-designer learning-backend
+learning-ux-designer learning-qa
+learning-ux-designer course-producer
+learning-ux-designer platform-ux-designer
+
+# ---- 教研内容 ----
+paper-auditor paper-converter
+paper-auditor learning-backend
+paper-auditor learning-frontend
+paper-auditor paper-overlay
+paper-auditor learning-qa
+paper-auditor course-producer
+paper-converter paper-auditor
+paper-converter paper-overlay
+paper-converter learning-backend
+paper-converter learning-frontend
+paper-converter learning-qa
+paper-converter course-producer
+paper-overlay paper-converter
+paper-overlay learning-backend
+paper-overlay learning-frontend
+paper-overlay paper-auditor
+paper-overlay learning-qa
+paper-overlay course-producer
+courseware-auditor tutorial-author
+courseware-auditor paper-converter
+courseware-auditor course-producer
+courseware-auditor learning-frontend
+courseware-auditor learning-backend
+courseware-auditor learning-ui-designer
+tutorial-author courseware-auditor
+tutorial-author paper-converter
+tutorial-author course-producer
+tutorial-author learning-frontend
+tutorial-author learning-ui-designer
+tutorial-author learning-qa
+course-producer paper-converter
+course-producer paper-auditor
+course-producer paper-overlay
+course-producer tutorial-author
+course-producer courseware-auditor
+course-producer learning-product-owner
+course-producer learning-backend
+
+# ---- 技术总监（technical-director，Codex gpt-6.3-astra，非 oc.sh 默认模型；仅CEO可指派，不列入 oc.sh 白名单）----

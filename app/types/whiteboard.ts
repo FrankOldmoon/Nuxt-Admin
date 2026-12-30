@@ -7,7 +7,8 @@ export interface WhiteboardBlock {
 }
 
 export interface WhiteboardSource {
-  kind: 'doc' | 'igclass'
+  /** Source kind contributed by the owning module (e.g. course, item). */
+  kind: string
   title: string
   subtitle?: string
   itemId?: number
@@ -100,7 +101,7 @@ export interface WhiteboardContextPayload {
 
 /**
  * Stable key for the same generated whiteboard content (title + blocks).
- * Shared by the panel and the igclass favorites API so the same board keeps
+ * Shared by the panel and any favorites backend so the same board keeps
  * one favorite entry even when regenerated for a follow-up question.
  */
 export function whiteboardFavoriteKey(data: Pick<WhiteboardData, 'title' | 'blocks'>): string {

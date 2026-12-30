@@ -23,9 +23,6 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  SMS_MODULE_REF: ${{ vars.SMS_MODULE_REF || 'd11987422e6b1877f727d08ad4cbf280d72f8328' }}
-
 jobs:
   validate:
     name: Validate
@@ -35,7 +32,11 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/nuxt_ai_ci
       SESSION_SECRET: ci-session-secret-not-for-production
       NUXT_PUBLIC_SITE_URL: http://localhost:3000
-      ENABLED_MODULES: example,sms
+      # The online learning platform (doc reader + igclass) is the product
+      # surface; runtime boot seeding is exercised by the browser-e2e job.
+      ENABLED_MODULES: doc,igclass
+      DOC_ENABLED: 'false'
+      IGCLASS_ENABLED: 'false'
       BLOG_ENABLED: 'true'
     services:
       postgres:
@@ -54,14 +55,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      # The SMS module lives in its own repository and is mounted as a Nuxt
-      # layer; `modules.catalog.ts` expects it at `modules/sms`.
-      - name: Checkout SMS module
-        run: |
-          git clone --depth 1 https://github.com/FrankOldmoon/Nuxt-Extend-SMS.git modules/sms
-          git -C modules/sms fetch --depth 1 origin "$SMS_MODULE_REF"
-          git -C modules/sms checkout --detach FETCH_HEAD
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -105,15 +98,6 @@ jobs:
           server/utils/fileStorage.ts
           modules/example
           app/components/chat
-
-      - name: Lint (SMS module, blocking)
-        run: >-
-          pnpm exec eslint --no-ignore
-          modules/sms/app
-          modules/sms/server
-          modules/sms/register.ts
-          modules/sms/module.ts
-          modules/sms/test
 
       # Report-only: transitive advisories (Nuxt/CLI tooling) are tracked in
       # docs/architecture/SECURITY_AUDIT.md until upstream patched versions land.
@@ -204,12 +188,10 @@ jobs:
       SESSION_SECRET: ci-session-secret-not-for-production
       NUXT_PUBLIC_SITE_URL: http://localhost:3000
       BLOG_ENABLED: 'false'
-      # SMS layer + seeded demo accounts are required by the role flows.
-      ENABLED_MODULES: example,sms
-      SEED_SMS_DEMO_USERS: 'true'
-      SMS_CHAT_SOCKET: /tmp/sms-chat-ci.sock
-      LLM_API_KEY: ci-test-fixture
-      LLM_BASE_URL: http://127.0.0.1:3032/v1
+      # Online learning platform: doc reader + igclass content are seeded on boot.
+      ENABLED_MODULES: doc,igclass
+      DOC_ENABLED: 'true'
+      IGCLASS_ENABLED: 'true'
       E2E_BASE_URL: http://localhost:3000
     services:
       postgres:
@@ -228,12 +210,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Checkout SMS module
-        run: |
-          git clone --depth 1 https://github.com/FrankOldmoon/Nuxt-Extend-SMS.git modules/sms
-          git -C modules/sms fetch --depth 1 origin "$SMS_MODULE_REF"
-          git -C modules/sms checkout --detach FETCH_HEAD
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -258,28 +234,39 @@ jobs:
       - name: Seed test database
         run: pnpm exec tsx test/setup/seed-ci.ts
 
-      - name: Start Chat test services
+      # The login form test signs in with the seeded admin through the UI;
+      # disable the image captcha for this ephemeral CI database only.
+      - name: Disable captcha for browser sign-in
         run: |
-          systemd-socket-activate --accept --inetd --listen="$SMS_CHAT_SOCKET" env -i "$(command -v node)" --experimental-strip-types scripts/chat-worker/worker.ts > /tmp/chat-worker.log 2>&1 &
-          node test/browser/model-fixture.mjs > /tmp/chat-model.log 2>&1 &
+          node --input-type=module - <<'NODE'
+          import pg from 'pg'
+          const client = new pg.Client({ connectionString: process.env.DATABASE_URL })
+          await client.connect()
+          await client.query(
+            "INSERT INTO configs (key, value, type) VALUES ('security.captchaEnabled', 'false', 'boolean') ON CONFLICT (key) DO UPDATE SET value = 'false'"
+          )
+          await client.end()
+          NODE
 
       - name: Build browser test app
         run: pnpm build
 
       - name: Start app
         run: |
-          node .output/server/index.mjs > /tmp/sms-dev.log 2>&1 &
+          node .output/server/index.mjs > /tmp/app.log 2>&1 &
           app_pid=$!
-          deadline=$((SECONDS + 240))
+          deadline=$((SECONDS + 420))
           while (( SECONDS < deadline )) && kill -0 "$app_pid" 2>/dev/null; do
-            if curl --connect-timeout 2 --max-time 5 -fsS http://localhost:3000/api/health > /dev/null; then
+            if curl --connect-timeout 2 --max-time 5 -fsS http://localhost:3000/api/health > /dev/null \
+              && curl --connect-timeout 2 --max-time 5 -fsS http://localhost:3000/api/doc/groups | grep -q '"docs"' \
+              && curl --connect-timeout 2 --max-time 5 -fsS http://localhost:3000/api/igclass/subjects | grep -q '"subjects"'; then
               echo "app is ready"
               exit 0
             fi
             sleep 2
           done
-          echo "::error::App exited or did not become ready within four minutes"
-          tail -n 200 /tmp/sms-dev.log
+          echo "::error::App exited or did not become ready with seeded content within seven minutes"
+          tail -n 200 /tmp/app.log
           exit 1
 
       - name: Run Playwright
@@ -287,7 +274,7 @@ jobs:
 
       - name: Show application diagnostics
         if: failure()
-        run: tail -n 60 /tmp/{sms-dev,chat-worker,chat-model}.log || true
+        run: tail -n 80 /tmp/app.log || true
 
       - name: Upload Playwright artifacts
         if: failure()

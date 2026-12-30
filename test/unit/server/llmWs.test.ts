@@ -26,6 +26,30 @@ const h = vi.hoisted(() => {
 import { readSessionTokenFromRaw } from '../../../server/utils/session'
 ;(globalThis as Record<string, unknown>).readSessionTokenFromRaw = readSessionTokenFromRaw
 
+// `server/api/llm/ws.ts` reads its config through `loadLlmConfig()` in
+// `server/utils/llm.ts`, which imports `getConfigValue` directly and therefore
+// bypasses the globalThis mock set up above. Route loadLlmConfig back through
+// the same mocked `getConfigValue` so the test stays independent of the DB.
+vi.mock('../../../server/utils/llm', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../server/utils/llm')>()
+  return {
+    ...actual,
+    loadLlmConfig: async () => {
+      const read = (globalThis as Record<string, unknown>).getConfigValue as
+        (key: string, fallback: unknown) => Promise<unknown>
+      const [apiKey, baseUrl, model, temperature, maxTokens, systemPrompt] = await Promise.all([
+        read('llm.apiKey', ''),
+        read('llm.baseUrl', 'https://api.openai.com/v1'),
+        read('llm.model', 'gpt-4o-mini'),
+        read('llm.temperature', 0.7),
+        read('llm.maxTokens', 2048),
+        read('llm.systemPrompt', 'You are a helpful assistant.')
+      ])
+      return { apiKey, baseUrl, model, temperature, maxTokens, systemPrompt }
+    }
+  }
+})
+
 import llmHandler from '../../../server/api/llm/ws'
 
 const handler = (typeof llmHandler?.upgrade === 'function' ? llmHandler : h.captured) as {

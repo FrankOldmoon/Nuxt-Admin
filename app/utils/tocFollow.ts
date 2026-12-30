@@ -63,7 +63,7 @@ export function ensureTocItemVisible(
   options: { stickySelector?: string, padding?: number } = {}
 ): void {
   if (!navEl || !itemEl) return
-  const stickySelector = options.stickySelector ?? '.toc-sticky, .igclass-toc-sticky'
+  const stickySelector = options.stickySelector ?? '.toc-sticky, [data-toc-sticky]'
   const padding = options.padding ?? 10
 
   let scroller: HTMLElement | null = navEl.parentElement

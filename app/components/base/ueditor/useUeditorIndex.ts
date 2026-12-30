@@ -1,5 +1,5 @@
 import { ref, computed, nextTick, onBeforeUnmount } from 'vue'
-import extensions from './extensions'
+import { resolveUeditorExtensions } from './extensions'
 
 export function useUeditorIndex(props: any, json: any) {
     const isReadonly = ref(false)
@@ -38,7 +38,7 @@ export function useUeditorIndex(props: any, json: any) {
         },
         contentType: 'markdown',
         readonly: isReadonly.value,
-        extensions,
+        extensions: resolveUeditorExtensions(),
         async onSave(content: any, page: any, document: any) {
             if (props.saveHandler) {
                 return props.saveHandler(content)

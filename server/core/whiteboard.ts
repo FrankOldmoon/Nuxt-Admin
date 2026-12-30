@@ -7,13 +7,14 @@
  * lets every provider enforce its own visibility/permission rules.
  */
 
-export type WhiteboardSourceKind = 'doc' | 'igclass'
+/** Business modules own their source kinds; the host only passes them through. */
+export type WhiteboardSourceKind = string
 
 export interface WhiteboardSource {
   kind: WhiteboardSourceKind
   title: string
   subtitle?: string
-  /** Owning item id inside the source module (e.g. igclass_items.id). */
+  /** Owning item id inside the source module, if any. */
   itemId?: number
 }
 

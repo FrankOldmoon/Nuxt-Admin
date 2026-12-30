@@ -159,6 +159,14 @@
       "unknown": "未知文件",
       "download": "下载",
       "unknownSize": "未知大小"
+    },
+    "node": {
+      "edit": "编辑",
+      "preview": "预览",
+      "remove": "删除",
+      "html": "HTML 块",
+      "htmlSource": "HTML 源码",
+      "htmlEmpty": "暂无 HTML 内容，点击编辑添加。"
     }
   },
   "treeEditor": {

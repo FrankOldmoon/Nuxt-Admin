@@ -599,5 +599,15 @@
     "failed": "사용자 가져오기 실패",
     "row": "행",
     "username": "사용자 이름"
+  },
+  "ueditor": {
+    "node": {
+      "edit": "편집",
+      "preview": "미리보기",
+      "remove": "삭제",
+      "html": "HTML 블록",
+      "htmlSource": "HTML 소스",
+      "htmlEmpty": "아직 HTML 내용이 없습니다. 편집을 클릭하여 추가하세요."
+    }
   }
 }

@@ -599,5 +599,15 @@
     "failed": "Échec de l’importation des utilisateurs",
     "row": "Ligne",
     "username": "Nom d’utilisateur"
+  },
+  "ueditor": {
+    "node": {
+      "edit": "Modifier",
+      "preview": "Aperçu",
+      "remove": "Supprimer",
+      "html": "Bloc HTML",
+      "htmlSource": "Source HTML",
+      "htmlEmpty": "Aucun contenu HTML pour le moment. Cliquez sur modifier pour en ajouter."
+    }
   }
 }

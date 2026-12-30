@@ -599,5 +599,15 @@
     "failed": "Benutzerimport fehlgeschlagen",
     "row": "Zeile",
     "username": "Benutzername"
+  },
+  "ueditor": {
+    "node": {
+      "edit": "Bearbeiten",
+      "preview": "Vorschau",
+      "remove": "Löschen",
+      "html": "HTML-Block",
+      "htmlSource": "HTML-Quellcode",
+      "htmlEmpty": "Noch kein HTML-Inhalt. Zum Hinzufügen auf Bearbeiten klicken."
+    }
   }
 }

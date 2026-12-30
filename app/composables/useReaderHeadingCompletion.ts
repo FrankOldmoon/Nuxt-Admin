@@ -1,5 +1,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import type { ReaderQuestionProgress } from './useReaderProgress'
+import { getReaderContentNode } from './useReaderContentExtensions'
 
 /**
  * TOC heading completion based on reading the blocks under the heading.
@@ -7,8 +8,9 @@ import type { ReaderQuestionProgress } from './useReaderProgress'
  * A heading is complete when:
  * - the heading itself has been encountered in the article body (never via the TOC),
  * - every top-level block below it (until the next heading) has been hovered,
- * - for `igcseQuestion` blocks, the reader only needs to have answered it
- *   (right or wrong); hover alone does not complete a question.
+ * - for embedded question blocks (registered via `useReaderContentExtensions`),
+ *   the reader only needs to have answered them (right or wrong); hover alone
+ *   does not complete a question.
  *
  * Seen blocks are persisted per user on the server so the initial TOC state is
  * rendered during SSR (no client-side flash), and question progress comes from
@@ -30,6 +32,8 @@ interface HeadingCompletionOptions {
   pageIndex?: () => number
   /** Section title (mirrors the TOC's level-1 title heading). */
   title?: () => string | null | undefined
+  /** A reader may supply its own evidence of reading in place of hover and page turns. */
+  readingKey?: (headingId: string) => string | undefined
   /** Called once when a heading transitions to complete by a user action. */
   onHeadingDone?: (headingId: string) => void
 }
@@ -50,7 +54,7 @@ function buildSegmentsFromJson(json: any, title: string | null | undefined): Rec
   const next: Record<string, CompletionBlock[]> = {}
   if (!json || typeof json !== 'object') return next
 
-  // `igcseBlock` wrappers are rendered as nested editors; flatten them so
+  // Registered wrapper nodes are rendered as nested editors; flatten them so
   // headings inside reusable blocks become real segments and questions land
   // under the heading that visually precedes them.
   const flat: any[] = []
@@ -58,7 +62,7 @@ function buildSegmentsFromJson(json: any, title: string | null | undefined): Rec
     if (!Array.isArray(nodes)) return
     for (const node of nodes) {
       if (!node || typeof node !== 'object') continue
-      if (node.type === 'igcseBlock') {
+      if (getReaderContentNode(node.type)?.wrapper) {
         collect(node.content)
         continue
       }
@@ -98,35 +102,11 @@ function buildSegmentsFromJson(json: any, title: string | null | undefined): Rec
       continue
     }
     if (!currentId) continue
-    const isQuestion = node?.type === 'igcseQuestion'
-    const code = isQuestion ? String(node?.attrs?.code ?? '').trim() : ''
-    if (isQuestion && code) {
-      next[currentId]!.push({ key: `q:${code}`, kind: 'question', code })
-    } else if (node?.type === 'igcseQuiz') {
-      let raw = node?.attrs?.questions ?? node?.attrs?.codes
-      if (typeof raw === 'string') {
-        try {
-          raw = JSON.parse(raw)
-        } catch {
-          raw = []
-        }
-      }
-      const codes: string[] = Array.isArray(raw)
-        ? raw.flatMap((entry: any): string[] => {
-            if (typeof entry === 'string') return entry.trim() ? [entry.trim()] : []
-            if (entry && typeof entry === 'object') {
-              const value = String(entry.code ?? '').trim()
-              return value ? [value] : []
-            }
-            return []
-          })
-        : []
-      if (codes.length) {
-        for (const quizCode of codes) {
-          next[currentId]!.push({ key: `q:${quizCode}`, kind: 'question', code: quizCode })
-        }
-      } else {
-        next[currentId]!.push({ key: `blk:${currentId}:${blockIndex++}`, kind: 'seen' })
+    const questionDef = getReaderContentNode(node?.type)
+    const codes = questionDef?.codes ? questionDef.codes(node) : []
+    if (codes.length) {
+      for (const code of codes) {
+        next[currentId]!.push({ key: `q:${code}`, kind: 'question', code })
       }
     } else {
       next[currentId]!.push({ key: `blk:${currentId}:${blockIndex++}`, kind: 'seen' })
@@ -304,7 +284,7 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
   }
 
   function markCurrentPageSeen(pageIndex: number, allowStale = false) {
-    if (pageIndex < 0) return
+    if (pageIndex < 0 || options.readingKey?.('heading-1')) return
     // The dwell timer must not credit a page the reader already left; the
     // page-turn / unmount path passes allowStale to credit the page just left.
     if (!allowStale && (options.pageIndex?.() ?? -1) !== pageIndex) return
@@ -363,11 +343,13 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
   }
 
   function onHover(event: Event) {
+    if (options.readingKey?.('heading-1')) return
     const key = keyFromEvent(event)
     if (key) markSeen(key)
   }
 
   function onInteract(event: Event) {
+    if (options.readingKey?.('heading-1')) return
     const key = keyFromEvent(event)
     if (!key || !key.startsWith('blk:')) return
     markSeen(key)
@@ -445,7 +427,7 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     const walkChildren = (container: Element) => {
       const children = Array.from(container.children) as HTMLElement[]
       for (const child of children) {
-        if (child.classList.contains('igclass-block-embed')) {
+        if (child.hasAttribute('data-reader-block-embed')) {
           const inner = child.querySelector('.umo-editor')
           if (inner) walkChildren(inner)
           else mapBlock(child)
@@ -485,6 +467,8 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
     if (!blocks?.length) return false
     const hasQuestion = blocks.some(block => block.kind === 'question')
     const bucket = seen.value[options.sectionKey()] ?? {}
+    const evidence = options.readingKey?.(headingId)
+    if (evidence && !hasQuestion) return !!bucket[evidence]
     return blocks.every((block) => {
       if (block.kind === 'question') return isQuestionAnswered(block.code)
       // Headings that carry questions are gated by answering them; the heading's
@@ -575,6 +559,7 @@ export function useReaderHeadingCompletion(options: HeadingCompletionOptions) {
 
   return {
     refresh: rebuild,
+    markSeen,
     isHeadingDone,
     doneMap
   }

@@ -18,6 +18,7 @@
 <script setup>
 import { computed, inject, provide, toRaw, unref } from 'vue'
 import { useNodeDispatcher, TextRenderer } from './useNodeDispatcher'
+import { originalNode } from './normalize'
 import { KEY_TERMS_CONTEXT, KEY_TERMS_SKIP } from '~/composables/useKeyTerms'
 
 defineOptions({ name: 'RenderNode' })
@@ -36,7 +37,9 @@ const skipKeyTerms = computed(() => {
   if (inheritedSkipRef && unref(inheritedSkipRef)) return true
   const ctx = unref(keyTermsRef)
   if (!ctx) return false
-  return ctx.skipNodes.has(toRaw(props.node))
+  // Normalised nodes may be clones; match the original node in `skipNodes`.
+  const node = originalNode(props.node)
+  return ctx.skipNodes.has(node) || ctx.skipNodes.has(toRaw(node))
 })
 if (keyTermsRef) provide(KEY_TERMS_SKIP, skipKeyTerms)
 

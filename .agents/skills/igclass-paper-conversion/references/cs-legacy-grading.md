@@ -30,3 +30,10 @@ IG_AUDIT_SCREENSHOTS=1 node_modules/.bin/tsx modules/igclass/scripts/grading-aud
 ```
 
 按实际目标替换截图命令的卷号。报告可参考 `reports/0478-legacy-grading.csv`，保留原清单并另列 QP/MS 页码、控件、得分方式、验证范围和未决问题。
+
+## 0478 分步判分与后续导入
+
+- 2026-12-29 的 64 套题按卷号、大题号、小问标签定位。用 `python3 modules/igclass/scripts/cspapers/rules_0478.py` 预览。补丁只适用于匹配的源题或已审核版本，源题变化时检查冲突，不能直接换哈希。重建后用 `python3 modules/igclass/scripts/cspapers/status_0478.py` 生成清单。原状态依赖 `reports/0478-rule-review/non-rule.csv`。
+- 完整规则按印刷得分点核对分档、去重、封顶及空白。异常输入题不能统一用字母或符号做错答。举例，0478_s25_22 Q3 的异常数据反例可用 −42。0478_s23_22 Q5 和 0478_s25_22 Q10 是官方撤题，保留原印刷分，导入计零，不写进度。
+- 简答题的 `answerSpec.rubric.structuredMarks` 配合 `response` 使用。points 的 row 和 col 从零开始，列号包括固定列。开放例子用 open，未命中保留原题复核。同义词用 classes 去重。核对 `server/utils/structuredMarks.ts` 的固定分和剩余分，不得重复计分。仅有模型答案或举例时用 acceptedExamples、identifiedAnswers、programExamples 确认完整正例，失配不判错。这类题均保留 AI 配置。
+- 学生接口不可返回答案、评分规则或教师示例。用 `node_modules/.bin/tsx --test modules/igclass/scripts/grading-audit/{regression.ts,*0478.test.ts}` 回归，另跑 `run.ts 0478` 默认宽度和 IG_AUDIT_WIDTH=390、真实页面、教师揭晓和只读 grade 接口。分开报告规则得分与模型复核效果。避免同时重启多个共享本地库的 Nitro 进程。

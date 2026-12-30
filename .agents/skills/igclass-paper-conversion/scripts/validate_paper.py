@@ -19,6 +19,7 @@ import sys
 
 KINDS = {'regex', 'formula', 'set', 'exact', 'numeric', 'keywords', 'ai'}
 STRUCTURED_KEYS = {
+    'timeline',
     'select', 'choice', 'multipleChoice', 'matching', 'transform', 'grid', 'venn',
     'hotspot', 'numberline', 'dial', 'slots', 'computing', 'codeTask', 'binarySum',
     'transmission', 'sketch', 'chemistry', 'construction', 'diagram', 'editor',
@@ -30,6 +31,43 @@ TOPICS |= {'Coordinate Geometry', 'Coordinate geometry', 'Transformations and ve
            'Ratio, Proportion and Rates of Change'}
 LATEX_IN_REGEX = re.compile(r'\\(?:d?frac|sqrt|times|div|begin|mathrm|circ|pi)')
 FIGURE_LIMIT = 200 * 1024
+
+
+# LaTeX commands that only make sense inside a maths span; if one shows up
+# outside `$...$` / `$$...$$` / `\(...\)` / `\[...\]` it leaks to the page as
+# raw source. 0580_m24_32 Q2(a)(iii) wrote `\\$63 \\qquad \\$84.50 ...` and
+# rendered a literal `\qquad`.
+LATEX_OUTSIDE = re.compile(
+    r'\\(?:qquad|quad|frac|dfrac|tfrac|sqrt|times|div|cdot|begin|end|'
+    r'mathrm|mathbb|text|boxed|underline|overline|left|right|circ|degree|'
+    r'pi|theta|alpha|beta|gamma|lambda|mu|sigma|omega|leq?|geq?|neq|approx|'
+    r'sim|propto|infty|sum|prod|int|lim|to|rightarrow|leftarrow|Rightarrow|'
+    r'binom|choose|overline|vec|hat|dot|ldots|cdots|vdots|ddots|'
+    r'overline|stackrel|overset|underset|rule|hspace|vspace|phantom|'
+    r'operatorname|textstyle|displaystyle|scriptstyle|'
+    r'qquad|quad)(?![A-Za-z])'
+)
+
+def strip_math(text: str) -> str:
+    """Remove every maths span so only literal prose is left."""
+    out = re.sub(r'\$\$.*?\$\$', ' ', text, flags=re.S)
+    out = re.sub(r'\\\[.*?\\\]', ' ', out, flags=re.S)
+    out = re.sub(r'\\\(.*?\\\)', ' ', out, flags=re.S)
+    # inline $...$ (not the currency-escaped \$)
+    out = re.sub(r'(?<!\\)\$(?!\$).*?(?<!\\)\$', ' ', out, flags=re.S)
+    return out
+
+def latex_outside_math(text: str):
+    return LATEX_OUTSIDE.findall(strip_math(text))
+
+def figure_srcs(html: str):
+    return re.findall(r'src="(/igclass-assets/papers/[^"]+)"', html or '')
+
+def asset_path(svc: str):
+    """Map /igclass-assets/... to the file under modules/igclass/public/."""
+    tail = svc.replace('/igclass-assets/', '', 1).lstrip('/')
+    return os.path.join(find_module_dir(), 'public', tail)
+
 
 def find_module_dir():
     """从当前目录向上寻找 doc-igclass 的 modules/igclass；也可用 IGCLASS_MODULE_DIR 指定。"""
@@ -55,6 +93,22 @@ def load_codes():
     return set(re.findall(r"code: '((?:C|E)[0-9]+\.[0-9]+)'", src))
 
 
+
+STD_FORM_PAT = re.compile(r'10\s*(?:\^|\\\^|⁻|⁰|¹|²|³|⁴|⁵|⁶|⁷|⁸|⁹)')
+
+def _std_form_regex_blanks(blanks, kinds):
+    """Regex blanks that expect a power-of-10 answer -> should be kind=formula."""
+    out = []
+    for i, b in enumerate(blanks or []):
+        if i < len(kinds) and kinds[i] == 'regex' and isinstance(b, str) and STD_FORM_PAT.search(b):
+            out.append(i)
+    return out
+
+def _formula_blank_is_regex(b):
+    """A kind=formula blank must be a maths expression, not a ^...$ regex."""
+    return isinstance(b, str) and b.startswith('^') and b.endswith('$')
+
+
 def check(path, codes):
     data = json.load(open(path))
     is_0580 = str(data.get('id') or '').startswith('0580')
@@ -62,17 +116,90 @@ def check(path, codes):
     total = 0
     crops = specs = answers = 0
     for q in data['questions']:
-        if is_0580 and q['topic'] not in TOPICS:
-            problems.append(f"Q{q['number']} topic={q['topic']!r}")
+        parts_q = q.get('parts') or []
+        if len(parts_q) >= 2 and not q.get('stem'):
+            texts = [str(pp.get('text') or '') for pp in parts_q]
+            heads = []
+            for t in texts:
+                m = re.match(r'^([^\n]{12,140}?[.:])\n\n', t)
+                heads.append(m.group(1) if m else None)
+            # a shared instruction is printed once above the parts: if two parts share the same
+            # leading sentence but the question has no stem, it was left duplicated in each part.
+            h0 = heads[0]
+            _task_start = re.compile(r'^(?:On the|Using|Write|Find|Calculate|Work|Solve|Simplify|Expand|Factorise|Complete|Show|Give|Draw|Plot|Sketch|State|Explain|Describe|Round|Estimate|Convert|Express|Solve|Use|List|Select|Tick|Ring|Change|Evaluate|Determine|Mark|Shade|Label|Add|Subtract|Multiply|Divide|Compare|Order|Copy|Read|Put|Fill|Insert|Measure|Construct|Reflect|Rotate|Translate|Enlarge|Identify|Name|Factorize|Substitute|Substitute|Prove|Verify|Justify|Suggest|Interpret|Deduce)', re.I)
+            if h0 and _task_start.match(h0) and any(h == h0 for h in heads[1:]):
+                problems.append(f'Q{q["number"]} stem-not-hoisted: shared instruction "{h0[:50]}" repeated in parts (set question.stem)')
+            # broader shared-context block: a table / key / shared instruction ("Complete these statements.")
+            # or data preamble sits at the start of part (a) while later parts are bare/dependent and parts
+            # do not share a common prefix (so paperImport.sharedStem cannot auto-hoist it).
+            _paras0 = [x.strip() for x in texts[0].lstrip().split('\n\n') if x.strip()]
+            if len(_paras0) >= 2:
+                _t1 = re.sub(r'^\s*(?:\([a-z0-9]+\)\s*)+', '', texts[1])
+                _no_autohoist = texts[0][:20] != _t1[:20]
+                _shared_instr = any(re.match(r'^(?:Complete (?:these|the) (?:statements?|sentences?|table)|Give your answers|Write your answers)', x, re.I) for x in _paras0[:-1])
+                _data_block = any(('|' in x and x.count('|') >= 4) or re.match(r'^key\s*[:：]', x, re.I) for x in _paras0[:-1])
+                _ctx_head = not _task_start.match(_paras0[0]) and len(_paras0[0]) >= 20
+                _later_bare = all(not re.match(r'^(?:The|This|These|Here|A|An)\b[^\n]{0,90}(?:shows|is drawn|are drawn|displays|gives|represents)\b', t.strip(), re.I) for t in texts[1:])
+                _later_blanks = any('___' in t for t in texts[1:]) or any(bool((pp.get('answerSpec') or {}).get(k)) for pp in parts_q[1:] for k in ('grid', 'venn', 'numberline', 'hotspot', 'transform', 'construction', 'slots', 'dial'))
+                _own_table_task = bool(re.match(r'^Complete the table of values', _paras0[0], re.I)) or any(('|' in x and x.count('|') >= 4 and '___' in x) for x in _paras0[:-1])
+                # A context sentence that only serves part (a) (e.g. "Bella is b years old..."
+                # or "Points A and B lie on a circle...") is NOT a shared stem: if no later
+                # part references any content word from the context, it is (a)'s own info.
+                _STOP = {'the','and','that','this','with','from','have','has','are','was','were','for','not','but','its','his','her','they','them','their','shown','diagram','below','above','each','which','when','then','than','into','onto','also','only','more','most','such','some','any','all','can','may','will','would','should','could','one','two','three','four','five','six','seven','eight','nine','ten'}
+                _ctx_src = []
+                for x in _paras0[:-1]:
+                    if _task_start.match(x):
+                        break
+                    _ctx_src.append(x)
+                _ctx_words = {w.lower() for x in _ctx_src for w in re.findall(r'[A-Za-z]{4,}', x) if w.lower() not in _STOP}
+                _later_words = {w.lower() for t in texts[1:] for w in re.findall(r'[A-Za-z]{4,}', t)}
+                _later_refs = bool(_ctx_words & _later_words)
+                if _no_autohoist and _later_bare and _later_blanks and not _own_table_task and (_shared_instr or _data_block or (_ctx_head and len(texts[0]) > 120 and _later_refs)):
+                    problems.append(f'Q{q["number"]} context-not-hoisted: shared data/instruction in part (a) not in question.stem ("{_paras0[0][:50]}")')
+            _ctx_short = re.compile(r'^(?:The|A|An|This|These|Here)\b[^\n]{6,140}?\b(?:is|are)\s+(?:shown|drawn|displayed|sketched|plotted|given|represents?|shows?)\b', re.I)
+            _ctx_obj = re.compile(r'\b(?:grid|diagram|graph|chart|figure|box|table|number line|curve|lines?|shape|scatter)\b', re.I)
+            _pp0 = [x.strip() for x in texts[0].split('\n\n') if x.strip()]
+            if _pp0 and _ctx_short.match(_pp0[0]) and _ctx_obj.search(_pp0[0]) and len(_pp0[0]) <= 140 and not q.get('stem'):
+                problems.append(f'Q{q["number"]} context-not-hoisted: "{_pp0[0][:50]}" printed before (a) must be question.stem')
+            if len(_pp0) >= 2 and _pp0[0].startswith('|') and _pp0[0].count('|') >= 4 and re.search(r'Complete the table', ' '.join(_pp0[1:]), re.I):
+                problems.append(f'Q{q["number"]} table-before-part-a: table printed above (a) must be hoisted into question.stem')
+            _bare = lambda t: len(t.strip()) < 40 and '___' in t and not _task_start.match(t.strip())
+            if h0 and _task_start.match(h0) and not any(heads[1:]) and texts[1:] and all(_bare(t) for t in texts[1:]):
+                problems.append(f'Q{q["number"]} stem-not-hoisted: instruction "{h0[:50]}" in first part only, later parts bare (set question.stem)')
+            # context sentence (e.g. 'The diagram shows a cuboid...') only in part (a), later parts
+            # refer back to 'the cuboid' without restating it or carrying their own numbers.
+            _ctx_m = re.match(r'^(The (?:diagram|graph|grid|table|figure|box|shape|net|sketch) [^\n]{10,200}?\.)\n\n', texts[0])
+            if _ctx_m and not any(re.match(r'^The (?:diagram|graph|grid|table|figure|box|shape|net|sketch) ', t) for t in texts[1:]):
+                _ctx = _ctx_m.group(1)
+                _refs = [t for t in texts[1:] if len(t) < 160 and re.search(r'\bthe (?:open box|box|net|diagram|graph|grid|shape|prism|triangle|rectangle|square|cuboid|angle|line|curve|field|tank|cone|sphere|cylinder|pyramid|pyramid)\b', t, re.I) and not re.search(r'\d', t)]
+                if _refs:
+                    problems.append(f'Q{q["number"]} context-not-hoisted: "{_ctx[:50]}" only in first part, later parts refer back (set question.stem)')
+        _stem_q = (q.get('stem') or '').strip()
+        if _stem_q:
+            _sp = [x.strip() for x in _stem_q.split('\n\n') if x.strip()]
+            if len(_sp) >= 2 and re.match(r'^(?:Complete|Fill in|Write down|Write|Insert|Choose|Tick|Circle|Ring|Put a ring|Copy)\b[^\n]{0,80}\b(?:statement|sentence|table|box|blank|gap)\b', _sp[-1], re.I) and any('___' in str(pp.get('text') or '') or bool((pp.get('answerSpec') or {}).get('blanks')) for pp in parts_q[:1]):
+                problems.append(f'Q{q["number"]} stem-trailing-instruction: "{_sp[-1][:50]}" introduces the blank in part (a) — move it into part (a).text')
+            if any(re.match(r'^\([a-z0-9]+\)\s', x) for x in _sp):
+                problems.append(f'Q{q["number"]} label-in-stem: a part label paragraph ("(a) …") is left inside question.stem')
+        if is_0580:
+            toks = [t.strip() for t in str(q.get('topic') or '').split('/') if t.strip()]
+            bad = [t for t in toks if t not in TOPICS]
+            if not toks or bad:
+                problems.append(f"Q{q['number']} topic={q['topic']!r}")
         for p in q['parts']:
             tag = f"Q{q['number']}{p['label']}"
             total += p.get('marks') or 0
             spec = p.get('answerSpec') or {}
             blanks, kinds = spec.get('blanks') or [], spec.get('kind') or []
             structured = any(key in spec for key in STRUCTURED_KEYS)
-            if not structured:
+            _ai_part = 'ai' in kinds  # ai 判分题（MathsWork 作答）没有 blanks
+            if not structured and not _ai_part:
                 text = p.get('text') or ''
                 n_blank = len(re.findall(r'_{2,}', text))
+                if n_blank == 0 and blanks:
+                    # 表格/挖空块上提到 question.stem（如 "Complete the table." 的子题），空位在 stem 里
+                    _sn = len(re.findall(r'_{2,}', q.get('stem') or ''))
+                    if _sn == len(blanks): n_blank = _sn
                 if n_blank != len(blanks):
                     problems.append(f'{tag} blanks {n_blank} vs {len(blanks)}')
                 if kinds and len(kinds) != len(blanks):
@@ -88,6 +215,12 @@ def check(path, codes):
                         re.compile(b)
                     except re.error as exc:
                         problems.append(f'{tag} bad regex {b[:40]}: {exc}')
+            sf = _std_form_regex_blanks(blanks, kinds)
+            if sf:
+                problems.append(f'{tag} regex blanks expect 10^n (use kind=formula + rubric.criteria.form=standard-form): {sf}')
+            for i, k in enumerate(kinds):
+                if k == 'formula' and i < len(blanks) and _formula_blank_is_regex(blanks[i]):
+                    problems.append(f'{tag} formula blank {i} looks like a regex (^...$): {blanks[i][:40]}')
             if not p.get('officialAnswer'):
                 problems.append(f'{tag} missing officialAnswer')
             if not p.get('marks'):
@@ -99,6 +232,13 @@ def check(path, codes):
                     break
                 if code not in codes:
                     problems.append(f'{tag} unknown code {code}')
+            # LaTeX leaking outside maths spans (raw \\qquad / \\frac on the page)
+            for fld in ('text', 'officialAnswer', 'explanation', 'markscheme'):
+                val = p.get(fld)
+                if isinstance(val, str) and val:
+                    leaked = latex_outside_math(val)
+                    if leaked:
+                        problems.append(f'{tag} latex-outside-math in {fld}: {sorted(set(leaked))[:6]}')
             for field in ('figure', 'stemFigure', 'answerFigure'):
                 svg = p.get(field)
                 if not svg:
@@ -114,12 +254,40 @@ def check(path, codes):
                     problems.append(f'{tag} {field} has newlines')
                 if len(svg) > FIGURE_LIMIT:
                     problems.append(f'{tag} {field} {len(svg) // 1024} KB')
+                # A crop that is 100% glyph outlines (no <path>/<line>/<rect> geometry)
+                # is a table/text re-drawn as vector text: the stem already carries it.
+                if field in ('figure', 'stemFigure'):
+                    for chunk in [svg] + [open(asset_path(svc), encoding='utf-8', errors='replace').read() for svc in figure_srcs(svg) if os.path.isfile(asset_path(svc))]:
+                        if not chunk.lstrip().startswith('<svg'):
+                            continue
+                        # Glyph outlines live in <path> inside <defs>; a table rule
+                        # can also add 1-2 unfilled <path> boxes. Real geometry means
+                        # drawable primitives OUTSIDE <defs>; a crop dominated by
+                        # glyph <use data-text=...> is a stem re-drawn as vector text.
+                        body = re.sub(r'<defs>.*?</defs>', '', chunk, flags=re.S)
+                        geom = sum(body.count(k) for k in (
+                            '<path', '<line', '<polyline', '<polygon', '<rect', '<circle', '<image'))
+                        glyphs = ''.join(re.findall(r'data-text="([^"]*)"', chunk))
+                        # A crop with no drawable geometry beyond 1-2 rules, whose
+                        # glyph text repeats the stem wording, is the stem re-drawn
+                        # as vector text (the page already shows the same words).
+                        def _n(x: str) -> str:
+                            return re.sub(r'[^a-z0-9]', '', (x or '').lower())
+                        ng = _n(glyphs)
+                        if geom == 0 and len(ng) >= 12 and ng[:18] in _n(p.get('text') or ''):
+                            problems.append(f'{tag} {field} is text-only SVG (duplicates stem)')
+                            break
+
             if p.get('figureSpec'):
                 specs += 1
             if p.get('answerFigureSpec'):
                 answers += 1
     numbers = [int(q['number']) for q in data['questions']]
-    if numbers != list(range(1, len(numbers) + 1)):
+    # CIE erratum: a few papers print 'Due to an issue with question N, the question has been
+    # removed from the question paper.' (confirmed against the QP OCR text) -> N is legitimately absent.
+    _removed = {'0580_w25_33': {20, 27}}.get(str(data.get('id') or '').replace('-', '_'), set())
+    _expect = [n for n in range(1, len(numbers) + len(_removed) + 1) if n not in _removed]
+    if numbers != _expect:
         problems.append(f'question numbers {numbers}')
     parts = sum(len(q['parts']) for q in data['questions'])
     print(f'{os.path.basename(path):22s} Q{len(data["questions"]):3d} parts{parts:3d} marks{total:4d} '

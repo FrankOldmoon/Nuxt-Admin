@@ -1,0 +1,7 @@
+{
+  "version":1, "subject":"0000", "slug":"igcse-0000", "name":"Replace with subject",
+  "paperRoot":"modules/igclass/papers/igcse_0000","dataRoot":"modules/igclass/server/data/papers",
+  "years":[2026],"syllabus":"replace","syllabusFiles":["replace.pdf"],"levels":["replace"],
+  "assessmentRevision":"1","lessons":[{"doc":0,"section":0,"unit":"replace","sourcePages":[1],
+    "skills":[["stable-name","observable-action"]],"review":[]}]
+}

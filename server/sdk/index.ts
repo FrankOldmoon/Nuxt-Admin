@@ -134,6 +134,9 @@ export { localizedSitemapPath, registerSitemapProvider, SEO_LOCALES } from '../u
  * provider configs stay server-side; modules never read credentials directly.
  */
 export { loadLlmConfig, runLlmChatSync, runLlmChatTurn } from '../utils/llm'
+export * from '../utils/contentMigrationHooks'
+export * from '../utils/docAccess'
+export { renderHtmlBlockMath, renderHtmlBlockMathInContent } from '../utils/htmlMath'
 export { validateModuleManifests, CORE_VERSION, MODULE_API_VERSION } from '../core/moduleManifest'
 export {
   ADMIN_ONLY_TABLES,

@@ -604,5 +604,15 @@
     "failed": "匯入使用者失敗",
     "row": "列",
     "username": "使用者名稱"
+  },
+  "ueditor": {
+    "node": {
+      "edit": "編輯",
+      "preview": "預覽",
+      "remove": "刪除",
+      "html": "HTML 區塊",
+      "htmlSource": "HTML 原始碼",
+      "htmlEmpty": "尚無 HTML 內容，點擊編輯新增。"
+    }
   }
 }

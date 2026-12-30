@@ -377,6 +377,7 @@ import { whiteboardFavoriteKey } from '~/types/whiteboard'
 import ChatMarkdown from '~/components/chat/ChatMarkdown.vue'
 import { KATEX_INLINE_STYLE, GX_BASE_STYLES } from '~/components/base/ueditor/extensions/nodes/vue/html/htmlBlockSharedAssets'
 import { useRealtimeVoice } from '~/composables/useRealtimeVoice'
+import { getWhiteboardFavoritesProvider } from '~/composables/useWhiteboardExtensions'
 
 const props = defineProps<{
   state: WhiteboardState | null
@@ -418,12 +419,18 @@ watch(favoriteKey, (key) => {
   if (key === favoriteCheckedKey.value) return
   favoriteCheckedKey.value = key
   favorited.value = false
-  void $fetch<{ keys?: string[] }>('/api/igclass/whiteboard-favorites')
-    .then((res) => {
-      if (favoriteKey.value === key) favorited.value = Array.isArray(res?.keys) && res.keys.includes(key)
+  const provider = getWhiteboardFavoritesProvider()
+  if (!provider) {
+    favorited.value = false
+    return
+  }
+  void provider.list()
+    .then((keys) => {
+      if (favoriteKey.value === key) favorited.value = keys.includes(key)
     })
     .catch(() => {
-      // igclass favorites are best-effort when the module is disabled.
+      // Favorites are best-effort; a disabled module or signed-out user simply
+      // leaves the star unset.
     })
 }, { immediate: true })
 
@@ -431,13 +438,15 @@ async function toggleFavorite() {
   const key = favoriteKey.value
   const data = props.state?.data
   if (!key || !data || favoriteBusy.value) return
+  const provider = getWhiteboardFavoritesProvider()
+  if (!provider) {
+    toast.add({ title: t('chat.whiteboard.favoriteFailed'), color: 'error' })
+    return
+  }
   const next = !favorited.value
   favoriteBusy.value = true
   try {
-    const res = await $fetch<{ favorited: boolean }>('/api/igclass/whiteboard-favorites', {
-      method: 'POST',
-      body: { key, favorited: next, question: props.state?.question || '', data }
-    })
+    const res = await provider.setFavorite({ key, favorited: next, question: props.state?.question || '', data })
     if (favoriteKey.value === key) favorited.value = res?.favorited === true
     toast.add({
       title: res?.favorited ? t('chat.whiteboard.favoriteAdded') : t('chat.whiteboard.favoriteRemoved'),

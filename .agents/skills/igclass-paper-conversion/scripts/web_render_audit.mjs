@@ -39,7 +39,11 @@ const results = [];
 for (const pid of papers) {
   const spec = JSON.parse(fs.readFileSync(`${DATA}/${pid}.json`, 'utf8'));
   const expParts = spec.questions.reduce((n, q) => n + q.parts.length, 0);
-  const expMarks = spec.questions.reduce((n, q) => n + q.parts.reduce((m, p) => m + p.marks, 0), 0);
+  // Economics shows all practice questions, but the badge reports exam marks.
+  const expMarks = /^0460_[msw]2[2-6]_1[123]$/.test(pid) ? 75
+    : /^0455_[msw]2[2-6]_2[123]$/.test(pid) ? 90
+    : ['0455_m22_12', '0455_s25_11', '0455_s26_11'].includes(pid) ? 29
+    : spec.questions.reduce((n, q) => n + q.parts.reduce((m, p) => m + p.marks, 0), 0);
   const page = await ctx.newPage();
   const consoleErrors = []; const pageErrors = []; const failedReq = [];
   page.on('console', c => { if (c.type() === 'error') consoleErrors.push(c.text().slice(0, 300)); });
@@ -51,7 +55,11 @@ for (const pid of papers) {
     const resp = await page.goto(`${BASE}/paper/${pid}?mode=test`, { waitUntil: 'networkidle', timeout: 90000 });
     status = resp?.status() ?? 0;
     await page.waitForTimeout(900);
-    const info = await page.evaluate(() => {
+    const info = await page.evaluate(async () => {
+      await Promise.all([...document.images].map(img => {
+        img.loading = 'eager';
+        return img.decode().catch(() => {});
+      }));
       const sections = [...document.querySelectorAll('section[id^="q-"]')];
       const textOf = e => (e?.innerText ?? '');
       const sectionsInfo = sections.map(sec => {

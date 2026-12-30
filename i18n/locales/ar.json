@@ -599,5 +599,15 @@
     "failed": "فشل استيراد المستخدمين",
     "row": "الصف",
     "username": "اسم المستخدم"
+  },
+  "ueditor": {
+    "node": {
+      "edit": "تعديل",
+      "preview": "معاينة",
+      "remove": "حذف",
+      "html": "كتلة HTML",
+      "htmlSource": "مصدر HTML",
+      "htmlEmpty": "لا يوجد محتوى HTML بعد. انقر على تعديل للإضافة."
+    }
   }
 }

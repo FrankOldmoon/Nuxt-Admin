@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "requireProfile": true,
+  "subject": "0580",
+  "slug": "igcse-0580",
+  "name": "IGCSE Mathematics",
+  "paperRoot": "modules/igclass/papers/igcse_0580",
+  "dataRoot": "modules/igclass/server/data/papers",
+  "years": [2022,2023,2024,2025,2026],
+  "syllabus": "2028-2030",
+  "levels": ["Core","Extended"],
+  "syllabusFiles": ["0580_syllabus_2028-2030.pdf","0580_syllabus_2028-2030_update.pdf"],
+  "priorEvidence": {"aggregate":"tmp/qa-0580/aggregate.json","ai":"tmp/qa-0580/llm-audit.json"},
+  "lessons": [
+    {"doc":44,"section":6594,"unit":"C1.1","sourcePages":[12,32],
+      "skills":[
+        ["natural","identify"],["integer","classify"],["notation","read","write","place-value"],
+        ["prime","identify","explain"],["square","recognise","root"],["cube","recognise","root"],
+        ["hcf","calculate"],["lcm","calculate"],["powers","hcf","lcm","algebra"],
+        ["rational","classify","justify"],["reciprocal","calculate"],
+        ["factors","list","filter"],["factorisation","decompose","index-form"]
+      ],
+      "review":[{"goal":6,"codes":["0580-m26-22-q3@(a)(ii)","0580-s25-33-q1@(c)"],"issue":"两道随堂题均从列表找立方数。补充未见过的立方根任务，另核对其考纲层级。"}]},
+    {"doc":44,"section":6595,"unit":"C1.2","sourcePages":[13,32],
+      "skills":[["membership","roster","count","subset"],["operations","union","intersection","complement"],
+        ["regions","two-sets","exactly-two","at-least-two"],["counting","overlap","neither","verify"]],
+      "review":[{"goal":2,"codes":["0580-w25-12-q20@(b)"],"issue":"交集题在系统讲授前出现。先补铺垫或移至集合运算之后。"}]}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "subject":"0580","syllabus":"2028-2030","level":"Core","sourcePages":[12],
+  "unit":"C1.1","goal":6,"skill":"C1.1.cube.recognise","action":"Identify a cube number from a list",
+  "prerequisites":["integer multiplication"],"teachingPages":[23,24],"labPages":[25],
+  "practiceCodes":["0580-m26-22-q3@(a)(ii)","0580-s25-33-q1@(c)"],"unseenCodes":[],
+  "state":"Review","reason":"Two list recognition tasks do not verify inverse reasoning."
+}

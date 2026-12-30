@@ -599,5 +599,15 @@
     "failed": "ユーザーのインポートに失敗しました",
     "row": "行",
     "username": "ユーザー名"
+  },
+  "ueditor": {
+    "node": {
+      "edit": "編集",
+      "preview": "プレビュー",
+      "remove": "削除",
+      "html": "HTML ブロック",
+      "htmlSource": "HTML ソース",
+      "htmlEmpty": "HTML コンテンツがまだありません。編集をクリックして追加してください。"
+    }
   }
 }

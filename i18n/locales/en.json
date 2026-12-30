@@ -159,6 +159,14 @@
       "unknown": "Unknown file",
       "download": "Download",
       "unknownSize": "Unknown size"
+    },
+    "node": {
+      "edit": "Edit",
+      "preview": "Preview",
+      "remove": "Delete",
+      "html": "HTML block",
+      "htmlSource": "HTML source",
+      "htmlEmpty": "No HTML content yet. Click edit to add it."
     }
   },
   "treeEditor": {

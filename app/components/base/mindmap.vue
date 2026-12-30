@@ -20,6 +20,7 @@
         ref="svgEl"
         class="mindmap-svg"
         :class="{ 'is-dragging': isDragging }"
+        :style="svgStyle"
         :viewBox="viewBoxAttr"
         preserveAspectRatio="xMidYMid meet"
         @pointerdown="onPointerDown"
@@ -704,10 +705,14 @@ function onNodeClick(node: LayoutNode) {
   if (node.depth > 0 && node.hasChildren) toggleNode(node.id)
 }
 
+const autoHeight = computed(() => props.height === 'auto')
 const bodyStyle = computed(() => {
-  if (isFullscreen.value) return {}
+  if (isFullscreen.value || autoHeight.value) return {}
   return { height: typeof props.height === 'number' ? `${props.height}px` : props.height }
 })
+const svgStyle = computed(() => autoHeight.value
+  ? { height: 'auto', aspectRatio: `${vb.value.w} / ${vb.value.h}` }
+  : undefined)
 
 function toggleFullscreen() {
   isFullscreen.value = !isFullscreen.value

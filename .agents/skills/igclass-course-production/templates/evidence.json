@@ -1,0 +1,101 @@
+[
+  {
+    "kind": "source",
+    "id": "replace",
+    "version": "replace",
+    "state": "Pending",
+    "reviewer": "",
+    "artifact": "",
+    "sha256": "",
+    "reason": {},
+    "checks": {
+      "sourcePages": "Pending",
+      "textFigures": "Pending",
+      "markScheme": "Pending",
+      "syllabus": "Pending",
+      "skills": "Pending",
+      "difficulty": "Pending",
+      "interaction": "Pending",
+      "scoring": "Pending"
+    }
+  },
+  {
+    "kind": "grading",
+    "id": "replace",
+    "version": "replace",
+    "state": "Pending",
+    "reviewer": "",
+    "artifact": "",
+    "sha256": "",
+    "reason": {},
+    "checks": {
+      "desktop": "Pending",
+      "touch": "Pending",
+      "correct": "Pending",
+      "equivalent": "Pending",
+      "wrong": "Pending",
+      "partial": "Pending",
+      "boundary": "Pending",
+      "blank": "Pending",
+      "privacy": "Pending",
+      "feedback": "Pending",
+      "modelPair": "Pending",
+      "modelVersion": "Pending",
+      "latency": "Pending",
+      "retry": "Pending"
+    }
+  },
+  {
+    "kind": "author",
+    "id": "replace",
+    "version": "replace",
+    "state": "Pending",
+    "reviewer": "",
+    "artifact": "",
+    "sha256": "",
+    "reason": {},
+    "checks": {
+      "sequence": "Pending",
+      "independentEvidence": "Pending",
+      "demonstrations": "Pending",
+      "handover": "Pending",
+      "posters": "Pending",
+      "quizSelection": "Pending"
+    }
+  },
+  {
+    "kind": "student",
+    "id": "replace",
+    "version": "replace",
+    "state": "Pending",
+    "reviewer": "",
+    "artifact": "",
+    "sha256": "",
+    "reason": {},
+    "checks": {
+      "scroll": "Pending",
+      "present": "Pending",
+      "play": "Pending",
+      "viewports": "Pending",
+      "progress": "Pending",
+      "noLeak": "Pending",
+      "independentQuiz": "Pending",
+      "transfer": "Pending"
+    }
+  },
+  {
+    "kind": "release",
+    "id": "replace",
+    "version": "replace",
+    "state": "Pending",
+    "reviewer": "",
+    "artifact": "",
+    "sha256": "",
+    "reason": {},
+    "checks": {
+      "humanTrial": "Pending",
+      "reviewedRisks": "Pending",
+      "signOff": "Pending"
+    }
+  }
+]

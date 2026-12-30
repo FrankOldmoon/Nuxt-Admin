@@ -1,6 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import './scripts/prepare-optional-modules.mjs'
 
 const { AVAILABLE_MODULE_IDS, DEFAULT_ENABLED_MODULE_IDS } = await import('./modules.catalog')
@@ -34,6 +34,41 @@ for (const id of ENABLED_MODULE_IDS) {
     throw new Error(`Unknown enabled module: ${id}. Install its manifest in modules/${id}/module.ts or remove it from ENABLED_MODULES.`)
   }
 }
+
+// Optional modules that are not checked out here may still have Nitro task
+// wrappers under `server/tasks/<module-id>/` in the host tree. Ignore those
+// folders whenever the module's `server/` code is absent so the build never
+// resolves a missing module. (Generic host rule — no concrete module names.)
+const MODULES_DIR = join(process.cwd(), 'modules')
+const HOST_TASKS_DIR = join(process.cwd(), 'server', 'tasks')
+const MISSING_MODULE_TASK_IDS = existsSync(HOST_TASKS_DIR)
+  ? readdirSync(HOST_TASKS_DIR, { withFileTypes: true })
+      .filter(entry => entry.isDirectory())
+      .map(entry => entry.name)
+      .filter(id => !existsSync(join(MODULES_DIR, id, 'server')))
+  : []
+const MISSING_MODULE_TASK_IGNORES = MISSING_MODULE_TASK_IDS.map(id => `**/tasks/${id}/**`)
+
+// Tests / task wrappers belonging to optional modules that are not checked out
+// would fail type-checking; derive their exclusions from the filesystem too.
+function collectTestFiles(dir: string): string[] {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) return collectTestFiles(full)
+    return entry.name.endsWith('.ts') ? [full] : []
+  })
+}
+const MISSING_MODULE_TEST_EXCLUDES = collectTestFiles(join(process.cwd(), 'test'))
+  .filter((file) => {
+    const source = readFileSync(file, 'utf8')
+    for (const match of source.matchAll(/modules\/([\w-]+)\//g)) {
+      if (!existsSync(join(MODULES_DIR, match[1]!))) return true
+    }
+    return false
+  })
+  .map(file => `../${relative(process.cwd(), file).replace(/\\/g, '/')}`)
+const MISSING_MODULE_TASK_TS_EXCLUDES = MISSING_MODULE_TASK_IDS.map(id => `../server/tasks/${id}/**`)
 
 // Nuxt layer inclusion is resolved at build time; runtime toggles cannot unload its routes.
 const ENABLED_MODULES = (() => {
@@ -78,55 +113,27 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-06-30',
 
   nitro: {
+    ignore: MISSING_MODULE_TASK_IGNORES,
+    typescript: {
+      tsConfig: {
+        exclude: MISSING_MODULE_TASK_TS_EXCLUDES
+      }
+    },
+    // dev 不生成 Nitro 产物 sourcemap：每次服务端热重建 Rollup 都要把整包
+    // sourcemap 解码成 mappings 数组（常驻 ~0.5-1GB、峰值把堆顶到 4.1GB 上限），
+    // 是 `pnpm dev` 改 server 文件就 OOM 的主因之一。生产构建照常生成。
+    sourceMap: process.env.NODE_ENV === 'production' || process.env.NUXT_SOURCEMAP === '1',
     experimental: {
       openAPI: true,
       websocket: true,
       tasks: true
     },
-    // Nitro scheduled tasks (server/tasks/**). Task names use `:` for folders.
-    ignore: ENABLED_MODULE_IDS.has('sms') ? [] : ['**/tasks/sms/**'],
-    // Without the optional `sms` module installed its Nitro tasks cannot
-    // resolve their imports, so skip type-checking them as well.
-    typescript: {
-      tsConfig: {
-        exclude: ENABLED_MODULE_IDS.has('sms') ? [] : ['../server/tasks/sms/**']
-      }
-    },
-    scheduledTasks: ENABLED_MODULE_IDS.has('sms') ? {
-      // Every day at 01:00 — attendance alert scan.
-      '0 1 * * *': ['sms:attendance-scan'],
-      // Every Monday at 02:00 — previous week's report.
-      '0 2 * * 1': ['sms:weekly-report'],
-      // Every hour — escalate approval steps that passed their SLA.
-      '0 * * * *': ['sms:approval-escalate'],
-      // Every day at 03:00 — pre-aggregate yesterday's attendance.
-      '0 3 * * *': ['sms:daily-report'],
-      // Every minute — retry pending external notifications and run queued jobs.
-      '* * * * *': ['sms:notification-outbox', 'sms:job-worker'],
-      // Every day at 04:00 — apply retention windows.
-      '0 4 * * *': ['sms:retention'],
-      // Every day at 05:00 — backfill knowledge embeddings when configured.
-      '0 5 * * *': ['sms:embedding-backfill']
-    } : {},
     compressPublicAssets: true
   },
 
-  // The optional `sms` module ships its own tests; when it is not enabled in
-  // this checkout those test files cannot resolve `modules/sms/**`, so leave
-  // them out of type-checking (same rule as `nitro.ignore` above).
   typescript: {
     tsConfig: {
-      exclude: ENABLED_MODULE_IDS.has('sms')
-        ? []
-        : [
-            '../test/nuxt/composables/chatFormLocale.nuxt.test.ts',
-            '../test/nuxt/composables/smsCardRefresh.nuxt.test.ts',
-            '../test/nuxt/composables/smsCrudLocale.nuxt.test.ts',
-            '../test/nuxt/composables/smsDataCards.nuxt.test.ts',
-            '../test/nuxt/composables/useSmsCardData.nuxt.test.ts',
-            '../test/nuxt/composables/useSmsChat.nuxt.test.ts',
-            '../test/nuxt/composables/useSmsChildren.nuxt.test.ts'
-          ]
+      exclude: [...MISSING_MODULE_TASK_TS_EXCLUDES, ...MISSING_MODULE_TEST_EXCLUDES]
     }
   },
 
@@ -165,9 +172,6 @@ export default defineNuxtConfig({
     detectBrowserLanguage: false
   },
 
-  // ONNX Runtime Web runs its WASM kernels multi-threaded only when the page is
-  // cross-origin isolated. Scope the headers to the igclass pages so the rest of
-  // the site (OAuth popups, third-party embeds) keeps working normally.
   routeRules: {
     // KaTeX woff2 fonts used by section HTML blocks inside sandboxed iframes:
     // cross-origin font fetches need CORS and the files never change.
@@ -175,18 +179,6 @@ export default defineNuxtConfig({
       headers: {
         'Access-Control-Allow-Origin': '*',
         'Cache-Control': 'public, max-age=31536000, immutable'
-      }
-    },
-    '/igclass/**': {
-      headers: {
-        'Cross-Origin-Opener-Policy': 'same-origin',
-        'Cross-Origin-Embedder-Policy': 'require-corp'
-      }
-    },
-    '/paper/**': {
-      headers: {
-        'Cross-Origin-Opener-Policy': 'same-origin',
-        'Cross-Origin-Embedder-Policy': 'require-corp'
       }
     }
   }
