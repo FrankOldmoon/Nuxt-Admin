@@ -179,6 +179,11 @@ tmp/
 reports/
 .trae-html-share-packages/
 
+# Local scratch: screenshot dumps and ad-hoc probe files
+0/
+probe.tmp.mjs
+dbg9.test.ts
+
 # Python bytecode
 __pycache__/
 *.pyc
