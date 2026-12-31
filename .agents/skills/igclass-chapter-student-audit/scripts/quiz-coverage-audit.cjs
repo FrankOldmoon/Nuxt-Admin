@@ -332,7 +332,7 @@ async function auditSection(client, sid, skipsAll, subjectIdOverride) {
   const baseCodes = Array.from(new Set(allCodes.map(c => c.split('@')[0])))
   const itemRows = baseCodes.length
     ? (await client.query(
-      'select id, code, title, type, payload, parent_id, part_label from igclass_items where subject_id = $1 and category = $2 and code = any($3::text[])',
+      'select id, code, content as title, type, payload, parent_id, part_label from igclass_items where subject_id = $1 and category = $2 and code = any($3::text[])',
       [subjectId || 81, 'question', baseCodes])).rows
     : []
   const byCode = new Map(itemRows.map(r => [r.code, r]))
@@ -383,15 +383,14 @@ async function auditSection(client, sid, skipsAll, subjectIdOverride) {
   const secSkipReasons = typeof secSkips === 'object' && !Array.isArray(secSkips) ? (secSkips.skips || secSkips) : {}
   if (codes.length && subjectId) {
     const bank = await client.query(
-      "select code, title, payload from igclass_items where subject_id = $1 and category = 'question' and type <> 'composite'",
+      "select code, content as title, payload from igclass_items where subject_id = $1 and category = 'question' and type <> 'composite'",
       [subjectId])
     const tagged = bank.rows.filter(r => (r.payload?.meta?.syllabusCodes || []).some(c => codes.includes(c)))
     const taggedSet = new Map(tagged.map(r => [r.code, r]))
     const directSet = new Set(direct.map(d => d.code))
     const quizSet = new Set(quizEntries.flatMap(q => q.codes))
     const usedAll = new Set([...directSet, ...quizSet])
-    const extra = new Set((meta.lesson?.morePractice || []).map(q => q.code))
-    const missing = tagged.filter(r => !usedAll.has(r.code) && !extra.has(r.code))
+    const missing = tagged.filter(r => !usedAll.has(r.code))
     const normalized = new Map()
     for (const r of bank.rows.filter(r=>usedAll.has(r.code))) {
       const key = String(r.title || '').toLowerCase().replace(/[$*_\s,]/g,'')
@@ -408,7 +407,7 @@ async function auditSection(client, sid, skipsAll, subjectIdOverride) {
     }
     const staleSkips = Object.keys(secSkipReasons).filter(c => !missing.some(r => r.code === c))
     const untaggedUsed = Array.from(usedAll).filter(c => !taggedSet.has(c))
-    info(`coverage: tagged=${tagged.length} direct=${direct.filter(d => taggedSet.has(d.code)).length} quiz=${Array.from(quizSet).filter(c => taggedSet.has(c)).length} extra=${tagged.filter(t=>extra.has(t.code)).length} skipped=${skipped.length} needsReview=${needsReview.length} (directTotal=${direct.length} quizTotal=${quizSet.size})`)
+    info(`coverage: tagged=${tagged.length} direct=${direct.filter(d => taggedSet.has(d.code)).length} quiz=${Array.from(quizSet).filter(c => taggedSet.has(c)).length} skipped=${skipped.length} needsReview=${needsReview.length} (directTotal=${direct.length} quizTotal=${quizSet.size})`)
     for (const r of skipped) info(`  SKIP ${r.code} | ${JSON.stringify(r.payload?.meta?.syllabusCodes)} | ${short(r.title, 90)} | reason: ${r.reason}`)
     for (const r of needsReview) {
       const msg = `[${sid}] tagged but not in chapter and not recorded as skip: ${r.code} | ${JSON.stringify(r.payload?.meta?.syllabusCodes)} | ${short(r.title, 110)}`
@@ -420,7 +419,6 @@ async function auditSection(client, sid, skipsAll, subjectIdOverride) {
     for (const code of meta.lesson?.requiredCodes || []) {
       if (!usedAll.has(code)) bug(`[${sid}] confirmed required question missing: ${code}`)
     }
-    for (const code of extra) if (usedAll.has(code)) bug(`[${sid}] repeated in core and extra: ${code}`)
   } else {
     note(`[${sid}] coverage audit skipped (no syllabus code from title, or subject id unresolved; pass --code / --subject)`)
   }

@@ -22,7 +22,7 @@ agent_created: true
 
 ## 练习分层和阅读模式
 
-分开报告内容、教学、功能和题库覆盖。候选池 = 命中标签的随堂 + 核心 Quiz + 扩展 + 明确跳过 + 待复核。待复核单列 NEEDS-REVIEW，--strict 将其升级为缺陷。确认必选题缺失始终报 BUG。1440/1024/768/390 各运行 deck-audit，核对分组计数、长页末尾、前后台、下拉控件和选做题不影响完成度。读完与掌握分开验收。检查关闭放大层后普通海报能累计阅读时间，放大层可见时暂停。桌面图文页展开所有步骤后检查纵向溢出，长页需能滚到底。点击当前 TOC 分组标题仅折叠或展开，页码与讲解位置保持不变。
+分开报告内容、教学、功能和题库覆盖。候选池 = 命中标签的随堂 + 章末 Quiz + 明确跳过 + 待复核。待复核单列 NEEDS-REVIEW，--strict 将其升级为缺陷。确认必选题缺失始终报 BUG。1440/1024/768/390 各运行 deck-audit，核对分组计数、长页末尾、前后台、下拉控件和页面完成条件。读完与掌握分开验收。检查关闭放大层后普通海报能累计阅读时间，放大层可见时暂停。桌面图文页展开所有步骤后检查纵向溢出，长页需能滚到底。点击当前 TOC 分组标题仅折叠或展开，页码与讲解位置保持不变。
 
 ## 教学顺序与练习梯度
 
@@ -55,11 +55,26 @@ API 展开 igcseBlock 后含 igclassSlide 即走新版。对照 igcse-tutorial-w
 ## 前置
 
 1. 本地 dev 服务在 `http://127.0.0.1:3000`（`pnpm dev`；大章节建议 `NODE_OPTIONS=--max-old-space-size=8192`）。**若 3000 已被占，Nuxt 会自动落到 3001**：先 `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/doc/44/2358` 确认，不是 200 就找实际端口（看启动日志 `Using alternative port 3001`），跑浏览器脚本时加 `--base http://127.0.0.1:3001`。首次请求可能编译较慢，脚本网页加载超时 120s。
-2. 仓库根目录运行（脚本依赖根目录 `@playwright/test` 与 `pg`）。Postgres 库 `postgres://postgres:postgres@localhost:5432/nuxt_igclass`；章节内容在 `doc_sections.content`（`igcseBlock` 引用 `doc_blocks`，题目 `igcseQuestion` 与综合练习 `igcseQuiz` 在 section 顶层），`doc_sections.meta` 含 `learningGoals` / `quizGoalMap` / `narration`。
+2. 仓库根目录运行（脚本依赖根目录 `@playwright/test` 与 `pg`）。Postgres 库 `postgres://postgres:postgres@localhost:5432/nuxt_igclass`；章节内容在 `doc_sections.content`（`igcseBlock` 引用 `doc_blocks`）：新版分页课件每个 block 是 `[heading, 单内容节点]`（`igclassSlide` / `igclassWidget` / `igcseQuestion` / `image` / `igcseQuiz` 等），旧版把题目 `igcseQuestion` 与综合练习 `igcseQuiz` 裸放在 section 顶层；`doc_sections.meta` 含 `learningGoals` / `quizGoalMap` / `narration`，新版另有 `meta.lesson`（`pages` / `groups` / `requiredCodes` / `syllabusCodes`）。
 3. 知道要审的 `docId` 和 `sectionId`（如 `doc=44`，`sections=2357,2358`）。
 4. 写作规范以 `.agents/skills/igcse-tutorial-writing/SKILL.md` 为准；审核清单见本技能 `references/audit-checklist.md`；考纲原文在 `modules/igclass/public/syllabus/0580_syllabus_*.pdf`。
 
 ## 审核步骤
+
+### 0. 先判定章节类型（决定后面跑哪套脚本）
+
+看 API 展开后的结构（`curl -s http://127.0.0.1:3000/api/doc/doc/44/<sid>`，或首步脚本输出的 `top-level nodes ... blocks`）：
+
+- **新版分页课件**：`section.meta.lesson.pages` 存在，或展开后含 `igclassSlide` / 逐页 `igcseQuestion` 块（例如 6594、6595、6596）。**不要**用 `chapter-walk.cjs`（按旧版 `.doc-embed-question`、`Page x / y` 与视频写死）。按以下顺序：
+  1. `node .agents/skills/igclass-chapter-student-audit/scripts/quiz-coverage-audit.cjs --doc 44 --sections <sid> --out /tmp/<task>/quiz`
+  2. `node .agents/skills/igclass-chapter-student-audit/scripts/deck-audit.cjs 44 <sid> 1440 --static`
+  3. `node .agents/skills/igclass-chapter-student-audit/scripts/deck-audit.cjs 44 <sid> <1440|1024|768|390>`（四档各跑一次）
+  4. `TEST_USER=testXX TEST_PASSWORD='Test@123' node .agents/skills/igclass-chapter-student-audit/scripts/deck-play.cjs 44/<sid>`（会写学习进度；每章换一个 0 attempt 干净账号）
+  5. `node .agents/skills/igclass-chapter-student-audit/scripts/quiz-end.cjs 44/<sid>`（游客，不交卷）
+  6. 再按 `references/audit-checklist.md` 人工核对新版适用项（泄题、考纲原文、复合题上下文、旁白/提示与题面一致、SVG 目视等）。
+- **旧版章节**：无 `igclassSlide`、以知识 H2 下直接 `video` 开头（例如 2357、2358）。沿用原流程：`quiz-coverage-audit.cjs` → `video-poster-scan.mjs`（有视频时）→ `chapter-walk.cjs --out /tmp/...` → 清单人工项。
+
+> 新版 `quiz-coverage-audit.cjs` 的「全量 tagged 必须入章或登记跳过」口径不适用精选抽样：新版会列出大量 NEEDS-REVIEW（如 6594 tagged 255 / 入章 33 → 223 条），按第 0 步与「审核通过判据」说明为候选池，不要逐条升级为漏题；确认必选题缺失（`requiredCodes`）仍报 BUG，`learningGoals > 6` 为 NOTE。
 
 ### 1. DB 侧结构、写作规范与末尾 Quiz 覆盖审计（只读）
 
@@ -149,8 +164,24 @@ node .agents/skills/igclass-chapter-student-audit/scripts/chapter-walk.cjs \
 
 ## 审核通过判据
 
-- `quiz-coverage-audit.cjs` 退出码 0（0 BUG）；每节的 `tagged = taggedDirect + taggedQuiz + extra + skipped + needsReview`，`needsReview = 0` 或有明确说明。
+先按第 0 步判定章节类型，只套用对应一套判据。
+
+### 新版分页课件（推荐主流程）
+
+- `quiz-coverage-audit.cjs` 退出码 0（0 BUG）：结构、唯一 10 题章末 Quiz、题码唯一且存在于题库、`meta.learningGoals`（≥3；官方多条 outcome 时可超过 6，如 C1.1New 13 条）与 `meta.quizGoalMap` 键集合 == 全节题码且索引合法、`meta.lesson.requiredCodes` 全部入章。
+- 覆盖口径：新版按目标与难度精选（随堂 + Quiz 合计），报告写明「全量候选池 / 已用 / 仅代表抽样未入章」统计即可，不要求 `needsReview = 0`；逐目标证据以 `deck-audit` 的 `Goal learn/lab/questions` 为准（每目标争取 ≥2 道独立题；不足 1 道的报 BUG，恰 1 道报 NOTE 并在报告说明原因）。
+- `deck-audit.cjs 44 <sid> 1440 --static` 退出码 0（Findings 0）：页清单 = Learning goals + 全部 blocks、每页 `[heading, 单内容体]`、slide 步骤/字幕/焦点、SVG 纯矢量、Quiz 10 题、目标三星判定。
+- `deck-audit.cjs 44 <sid> <1440|1024|768|390>` 四档均 `Findings 0`：逐页焦点可见、无横向溢出、长页纵向到底、无 `.katex-error` / Unknown widget、三主题切换、Scroll 块数一致且无 KaTeX 错误。
+- `deck-play.cjs 44/<sid>` 退出码 0（干净账号；记录 poster 页 TTS 状态码与字幕、模拟 503 时 `Captions only`、暂停/放大/Esc 回原页、实验点击不翻页、Continue 推进）。
+- `quiz-end.cjs 44/<sid>` 退出码 0：章节末尾唯一 Quiz、`data-question-codes` == 10 个有效叶子题码、题号按钮 10、最后一题可见。
+- 人工项按 `references/audit-checklist.md` 新版适用项逐条有证据；关键截图人工确认（Poster 可读、题卡/答题区完整、390 无横向滚动、Quiz 页正常）；无真实 console error / pageerror / HTTP ≥400。
+- 真实学习效果（无提示首答、掌握率、试学）需独立学生数据，脚本通过只代表结构/交互/资源验收通过。
+
+### 旧版章节（视频 / 旧 htmlBlock）
+
+- `quiz-coverage-audit.cjs` 退出码 0（0 BUG）；每节的 `tagged = taggedDirect + taggedQuiz + skipped + needsReview`，`needsReview = 0` 或有明确说明。
 - `chapter-walk.cjs` 退出码 0，`findings.txt` 无 `BUG`；或剩余 `NOTE` 有明确“既定行为/已知遗留”说明。
+- 有视频时 `video-poster-scan.mjs` 输出 `bad 0`。
 - `references/audit-checklist.md` 中适用项均已核对（自动或人工），报告写明证据与未覆盖项。
 - 关键截图人工确认：1024 网格表格可读不竖排、390 手机无横向滚动、SVG 可放大且讲解框对齐、quiz 结果页正常。
 - 无真实 console error / HTTP 4xx-5xx。
@@ -167,6 +198,12 @@ node .agents/skills/igclass-chapter-student-audit/scripts/chapter-walk.cjs \
 - **KaTeX/公式题**：公式输入框是 `mathfield`（MathLive），不是普通 input；脚本会点选项或填普通输入框。
 - **`tocLinks: 0`**：TOC 可能是按钮/自绘列表，选择器不全，仅作信息输出不作 BUG。
 - **`/tmp` 写入触发 reload**：走查产物写进项目 `tmp/` 会被 Vite 监听触发整页刷新，造成 `naturalWidth=0`、execution context destroyed、瞬时溢出等假 BUG；审核脚本 `--out` 必须指到项目外，或确认没有并发写入项目目录。
+- **新章出现大量 NEEDS-REVIEW 不是漏题**：`quiz-coverage-audit.cjs` 仍按全量标签池统计；新版分页课件是精选抽样（如 6594：tagged 255 / 入章 33；6595：tagged 140 / 入章 18），按新版判据只核对 `requiredCodes`、题码存在与目标证据，候选池在报告说明即可。
+- **`igclass_items` 无 `title` 列**：题干列已改名为 `content`（`summary` 为卷别信息）；脚本已同步为 `content as title`，不要再写 `select ... title from igclass_items`。
+- **`.deck-entry` 不再渲染 plan.title**：新版 deck 入口只显示主题名与 Present 按钮；`deck-audit.cjs` 改为等待 Present 按钮再点击。
+- **点击 Scroll view 偶发无响应**：模式切换时按钮会 detach，`deck-audit.cjs` 改用 `article button[aria-label="Switch reading mode"]` + DOM `el.click()` + 重试（hydration/关闭动画未完成时首次点击可能被忽略）。
+- **复合题上下文重复/指令冲突**：新版把子题拆成独立页时前端会前置父题 `payload.stem`；若叶子 `content` 本身已是完整题干（如 0580-s25-43-q3@(b) 自带列表且父题写 natural number、叶子写 irrational number），会重复列表并冲突。自动脚本不报，需看题卡渲染文本或按题干与父 stem 对比。
+- **提示条/旁白与题面不一致**：`igcseQuestion.attrs.note` 与 `meta.lesson.pages[id].cues[].speech` 可能提到题面不存在的名词（如 p28 的 volume）；需逐页对照题面与 `note`/旁白。
 
 ## 参考
 
@@ -174,7 +211,9 @@ node .agents/skills/igclass-chapter-student-audit/scripts/chapter-walk.cjs \
 - 详细根因、建议修法与样例输出：`references/playbook.md`
 - 案例（2357 / 2358：9 个视频封面 undefined、1024 下 `.we-table` 溢出、C1.5 / C1.4 Quiz 覆盖审计、C1.6 扫描遗留）：`references/case-2357-2358.md`
 - 审计跳过记录（题码 → 原因，按 section 分组）：`references/quiz-coverage-skips.json`
-- 脚本：`scripts/quiz-coverage-audit.cjs`（DB 结构与 Quiz 覆盖审计）、`scripts/chapter-walk.cjs`（浏览器走查）、`scripts/video-poster-scan.mjs`（海报静态扫描）
+- 脚本（新版分页课件）：`scripts/quiz-coverage-audit.cjs`（DB 结构与 Quiz 覆盖审计）、`scripts/deck-audit.cjs`（静态 + 浏览器逐页/四档宽度/主题/Scroll）、`scripts/deck-play.cjs`（Play 讲解/TTS/降级/放大/实验等待）、`scripts/quiz-end.cjs`（游客章末 Quiz 冒烟）
+- 脚本（旧版章节）：`scripts/chapter-walk.cjs`（浏览器走查）、`scripts/video-poster-scan.mjs`（海报静态扫描）
 - 写作规范（只读参考，本技能不负责改写）：`.agents/skills/igcse-tutorial-writing/SKILL.md`
 - 相关技能：`igclass-conversion-audit`（题库转换审计）
+- 审核发现题目有缺陷时，可把问题挂到题上供管理员在题卡右上角看到（仅管理员可见、修复后删除）：`node .agents/skills/igclass-conversion-audit/scripts/item_issue.mjs add <code|itemId> "问题描述"`；修复并复测后 `item_issue.mjs fix <issueId>` / `clear <code|itemId>` 删除记录，图标随之消失。
 

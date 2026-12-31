@@ -28,10 +28,59 @@ description: 将 Cambridge IGCSE 或 A Level 的 QP、MS 真题 PDF 转成 igcla
 4. **回归证据**：修复前后对照、全库同类扫描计数（剩余量）、渲染/页面截图或命令输出。
 5. **台账复访**：用户报过的问题永久保留在审计 skill 的 `references/user-reported-issues.md`，后续每轮审核默认复查。
 
+## 解析（explanation）统一标准：0580 分步格式（硬规则，2026-12-31 起，所有学科）
+
+**所有学科、所有真题小问的 `explanation` 一律按 0580 标准书写**：3 行起、每步一行的 `**Step n:**` + 末行 `**Answer:**`，不允许只写一段推导、只写公式或直接抄答案。新增题库第一版就要是这个格式；旧题库（含 0580/0606 之外的 0625、0620、0610、0455、0460、0478、0510、9709 等）逐科按此标准补齐。
+
+```
+**Step 1:** <说明规则/公式/定义，代入数值>
+**Step 2:** <化简化算，给出下一步>
+**Step 3:** <收尾或核对>
+**Answer:** <最终答案，LaTeX，与 officialAnswer 一致>
+```
+
+- 样例（0580 标准，可直接照抄结构）：
+  `**Step 1:** In a composite bar chart, the running section is the middle segment of each bar.\n**Step 2:** Its length is the top of the running section minus its bottom.\n**Step 3:** Comparing the four bars, the running section is longest in July.\n**Answer:** July`
+- 格式硬约束（`igclass-conversion-audit/scripts/explanation_standard_audit.py` 逐条校验）：
+  - 每步独占一行，`**Step 1:**` 起连续编号 2–6 步（0580 实际 2–4 步，0606 平均 3–4 步），步间无空行、无项目符号、无其它标题；
+  - 每步写「规则/公式 → 代入 → 化简/结果」，一个数字一条链，学生能照着复算；
+  - 末行 `**Answer:**` 只放最终答案，LaTeX 写法、单位、取整、形式与 `officialAnswer` 一致（**官方答案是权威**，不得矛盾；算出来不一致就重查漏解/符号/端点，只呈现通向官方答案的干净过程）；
+  - 数学一律行内 `$...$`，禁止 `\(...\)`、`\[...\]`；货币写 `\$700`，未转义 `$` 必须成对；裸 TeX 不得落到 `$` 之外；
+  - 不提评分代码（M1/A1/B1/D1），不逐字抄 MS，不写自纠/独白（wait / actually / note: / instead / hmm / ... / 省略号 / "checking the ..."）；
+  - 英文书写、不译中文；绘图题（`answerSpec.drawing` / 需要作图）步骤写清画什么（形状、截距、顶点、渐近线、标注及精确数值）；看不到图时用官方答案里的数值描述读图/作图步骤；
+  - 单条约 30–1100 字符（0580 中位 275，0606 中位约 280），超 900 字符记 warning。
+- 生成/改写：`python3 .agents/skills/igclass-paper-conversion/scripts/fill_explanations_steps.py --papers <前缀> [--write]`（通用所有学科，前缀如 `0606`/`0625`/`9709`；缓存 `tmp/steps-explanations/<pid>_q<n>.json`，`--force` 忽略缓存，`--overwrite` 连已合规小问一起重写）。脚本内置与审计相同的校验（含 `officialAnswer` 数值对账、`\u005c` 误转义、控制字符），校验不过自动重试并在 `--report` 里列出 errors/warnings，warning 必须逐条人工过目。
+- 审计（任何学科改动后必跑）：`python3 .agents/skills/igclass-conversion-audit/scripts/explanation_standard_audit.py --papers 0606 --report reports/0606-explanations-standard.json`；`errors=0` 才算过关，`warnings` 逐条看（省略号、mark code、Answer 行与官方数值不一致等）。
+- 渲染核对：所有改过的试卷 JSON 过一遍 `markdown-it + @mdit/plugin-katex`（见 audit skill 的 `verify-explanation-render.mjs`/`scripts/rkatex`），必须 0 个 `katex-error`、0 个 accent 警告、0 处裸 TeX。
+- 落库：JSON 写完执行 `node --env-file=.env .agents/skills/igclass-paper-conversion/scripts/sync_explanations_db.mjs <前缀> --apply`（只改叶子行 `payload.explanation`，并刷新 `igclass_seed_state` 防止下次启动按 mtime 重种覆盖 DB 里其它人工修订）；改前先备份旧解析（`tmp/qa-<学科>/backup-explanations-<日期>.json`）。composite 父行的 `**label** officialAnswer` 汇总保持不变。
+- 已知数据坑：官方答案本身可能有 OCR 错（0606_s26_12 Q10(b) MS 实为 `512`，旧 `officialAnswer` 写成 `k = 171`，已按 MS 第 16 页订正）；句子型官方答案（"They do not collide (t = 10/32 ...)"）不做数值对账，避免误报。
+
+## 图文混排与题干内容（2026-12-30，硬规则；取代旧 figure / stemFigure 写法）
+
+**题干（content）是唯一的图文载体**：普通题 `part.text`（入库 → `title`），复合题共享题干 `question.stem`（入库 → `payload.stem`）。原卷所有文字和**展示用印刷图**都直接写进 content 的 Markdown，不再拆成 `figure` / `figureSpec` / `stemFigure` / `stemFigureSpec` / `figureFrom` 字段，也不再用 `figureFirst` / `stemFigureFirst` 调展示图位置。
+
+- **图就地写在文字顺序里**：
+  - 原卷矢量裁图：单行 `<svg ...>...</svg>` 直接放到 text/stem 的对应段落（原卷图在文字前就写在段首，图在两段之间就夹在中间，图在末尾就放最后）。
+  - 外链图：`<img src="/igclass-assets/papers/<pid>/<file>.svg" alt="diagram" style="max-width:100%;height:auto">` 或 `![alt](url)`。
+  - **内联（同一行）**：`![alt](url)` / `<img>` / `<svg>` 与文字写在同一行即内联，例如 `The point ![P](/igclass-assets/p.svg) lies on the circle.` 或 `图中 <svg ...>...</svg> 表示…`；多行 `<svg>` 只要首行 `<svg` 前或末行 `</svg>` 后有同段文字，也会折进段落内联。
+  - **块级（单独一行）**：单独占一行的 `![alt](url)` 或 `<svg>...</svg>` 自动块级居中显示。
+  - 内联小图标要控制大小：用原生 `<img src="..." style="height:1.2em;vertical-align:middle">`（Markdown 图片语法没有尺寸参数）。
+- **复合题**：`(a)` 之前的共享文字+图都写进 `question.stem`（图写在原卷对应段落位置）；小问专属图写进该小问的 `part.text`；多小问共用同一图只在 `question.stem`（或首次出现的小问 `part.text`）写一次，不在各小问重复，不再使用 `figureFrom`。
+- **只有交互答题画布保留独立图字段**（不是展示图）：
+  - `answerSpec.drawing`（grid / venn / hotspot / dial / numberline）的 `part.figure` / `part.figureSpec` 保留（图=交互画布/底图；`options.figureFirst` 已废弃删除）；
+  - `fill` 带 `slots` 的 `part.figure`（输入框按百分比压在图上）保留；
+  - `short_answer` 带 `maths` 的答题底图 `part.figure` 保留。
+  展示图不要写 `figure` / `figureSpec: null` / `stemFigure` / `stemFigureSpec` / `figureFrom`。
+- **答案图**仍用 `answerFigure` / `answerFigureSpec`（MS 完成图与原题干图分离，不在 content 迁移范围内）。
+- **历史数据已迁移（2026-12-30）**：`modules/igclass/scripts/migrate-figures-to-content.ts` 把 1941 卷的展示图折进 `part.text` / `question.stem`（合并 12649 处，保留 463 个交互画布 part），`modules/igclass/scripts/sync-figures-content-db.ts` 同步 DB。改旧卷前先跑这两个脚本的 `--check`（必须 0 变更）；新题直接按本规则写 content。
+- **`validate_paper.py` 已加 content 图检查（2026-12-30 晚）**：逐个检查 `part.text` / `question.stem` 里的 content `<svg>`：必须有 `viewBox`、不得手绘（含 `<text>` / `aria-label=` / `font-size=`）、≤200KB、不得内联 base64 `<image>`；`<img src="/igclass-assets/...">` / `![alt](url)` 的本地资源文件必须存在。全库 0580 新命中 88 条（73 手绘 + 15 超 200KB）——多为历史手绘自绘图（`viewBox="0 0 …"`）被折进 content，以及个别迁移副产品：`migrate-figures-to-content.ts` 的 `figureHtmlOf()` 对 `figureSpec` 优先级高于 `figure`（源小问同时有 figure 与 figureSpec 时，`figureFrom` 引用者会折入 `renderFigureSvg(figureSpec)` 的**手绘自绘图**而不是源小问的 PDF 裁图，例 0580_m22_22 Q8(b) → `<svg viewBox="0 0 486 474">` 含 `<text>`）。
+- **`figure_provenance_audit.py` 已扫 content 图（2026-12-30 晚）**：content `<svg>` 计入 `svg-hand-authored` / `svg-broken-stroke-attr` / `svg-raster-inline`（0580：73 手绘）；content 图不做 `figure-*-cut` / `contains-part-text` 边界检查（一小问多图、无 overlay 裁图矩形，误报会暴增）；`parse_vb()` 拒绝 `(0,0)` 起点的 viewBox（自绘坐标无法与 OCR 坐标对照）。
+- **编辑弹窗**只有 content 一个 Markdown 字段做图文混排（没有 Diagram / Diagram position 输入框）；其它结构化字段用可视化表单或（折叠的）Payload JSON 面板。
+
 ## 图形保真（原卷印刷图必须 PDF 矢量裁图，2026-12-28 用户反馈教训）
 
-- **原卷印刷的图一律从 PDF 矢量层裁 SVG**（`render_pages.py`/`crop_figure.py` 或 0580 的整页 `get_svg_image(text_as_path=True)` → `svgcrop.extract`），作为 `figure` / `stemFigure` / `answerFigure`。**禁止手绘/重画 SVG**（典型指纹：`<text>`、`aria-label=`、`font-size=`、`stroke="#..."` 等——原卷裁图是字形轮廓，不会有这些）。
-- **结构化 `figureSpec` 只能作为学生作答的交互区**（grid 涂色/描点、canvas 等）或确实没有印刷图时的兜底；不能拿 numberline/tree/grid 等 `figureSpec` 把原卷印刷图重画顶替（用户报：0580_s26_12 Q20 数轴、Q22 树图、s26_21 Q14 累计频率图、s26_12 Q8 三角形被手绘）。若原卷既有印刷图又有答题网格，**两个都保留**：`figure`=原卷印刷图裁图，`figureSpec`=答题区（例：0580_s26_12 Q21(a) 需裁出上方 4 个灰白方块序列图 + 保留 grid 答题 `figureSpec`；只保留 grid 会把题干图整块漏掉）。
+- **原卷印刷的图一律从 PDF 矢量层裁 SVG**（`render_pages.py`/`crop_figure.py` 或 0580 的整页 `get_svg_image(text_as_path=True)` → `svgcrop.extract`），展示图按 2026-12-30 新规直接写进题干 content 的对应段落（`part.text` / `question.stem`）；答案图仍写 `answerFigure`/`answerFigureSpec`。**禁止手绘/重画 SVG**（典型指纹：`<text>`、`aria-label=`、`font-size=`、`stroke="#..."` 等——原卷裁图是字形轮廓，不会有这些）。
+- **结构化 `figureSpec` 只能作为学生作答的交互区**（grid 涂色/描点、canvas 等）或确实没有印刷图时的兜底；不能拿 numberline/tree/grid 等 `figureSpec` 把原卷印刷图重画顶替（用户报：0580_s26_12 Q20 数轴、Q22 树图、s26_21 Q14 累计频率图、s26_12 Q8 三角形被手绘）。若原卷既有印刷图又有答题网格，**两个都保留**：原卷印刷图裁图写进 content，`figureSpec` 作为答题区留在 `part.figureSpec`（`fill` slots / `drawing`）或 `answerSpec.drawing`（例：0580_s26_12 Q21(a) 上方 4 个灰白方块序列图 + grid 答题 `figureSpec`；原卷图写在 `question.stem` 或 `part.text` 对应位置）。
 - 2025–2026 早期 vision 路线转出的手绘 SVG / 替代型 figureSpec 必须逐题改回原卷裁图（已修样例：0580_s26_12 Q4/Q8/Q20/Q21(a)/Q22、0580_s26_11 Q11、0580_s26_21 Q14/Q21）。
 - **`svgcrop.factor_repeats()` 属性 bug（已修）**：`attrs_key` 正则原为 `([a-zA-Z:]+)`，匹配不了带连字符的 `stroke-width/stroke-linecap/stroke-linejoin/stroke-miterlimit/stroke-dasharray`，把去重后的 `<path>` 属性写成非法 `width/linecap/…`。后果：线宽回到默认 1、`stroke-dasharray` 失效、**零长度圆头点（`d="M0 0V0"` + `stroke-linecap="round"`）整条消失**（0580_s26_21 Q21(a) 的 EC 点线即此因）。两处副本均已改为 `([a-zA-Z:-]+)`：`.agents/skills/igclass-paper-conversion/scripts/svgcrop.py` 与 `modules/igclass/scripts/cspapers/svgcrop.py`。历史裁图直接用同一映射在 `<path>` 标签内把 `width|linecap|linejoin|miterlimit|dasharray` 改回 `stroke-*` 即可无损修复（2026-12-28 已批量修 105 卷 775 图 25,843 处）；新裁图由修复后的脚本保证，**不要**再出现 `width=`/`linecap=` 裸属性。
 - **裁图后必须渲染对照**：把 SVG 用 headless Chrome（或页面）渲染成 PNG 与原卷页并排看——虚线、点线、圆点、箭头、坐标轴、标签、子图（如序列图）一个都不能少；零长度圆头路径、斜线点线、虚线是最高风险。只检查 `validate_paper.py` 通过不够（它不比对图形）。
@@ -50,17 +99,35 @@ description: 将 Cambridge IGCSE 或 A Level 的 QP、MS 真题 PDF 转成 igcla
 2. 用 PyMuPDF 渲染原页。乱码、上下标、分式、角度、μ、Ω、负号、表格行列和图中标签须看图确认。记录逐小问证据表，列出 ID、小问、QP 页、MS 页、原指令、控件、评分点、教师示例、网页截图和未决问题。没看过原图的行保持待复核。
 3. 先看命令动词再选控件。逐个检查 draw、complete、shade、measure、show、explain。禁止把画线换成条数、夹角、性质填空。计量题核查屏幕缩放与标尺。需要过程分时记录依赖与可接受方法，证据不足保留人工复核。
 
-需要从 PDF 提取图形时走矢量裁切，不要截整页位图：`render_pages.py` → `crop_figure.py --list` 定位 → `crop_figure.py` 裁成单行 SVG → 写入 `figure` / `stemFigure` / `answerFigure`。完整流程、五个必踩坑、文本层/MS 核对与网格改用 `figureSpec` 的规则见 [PDF 矢量图与试卷 JSON](references/pdf-to-web.md)。临时整页 SVG 注入后立即删除，不提交进仓库。
+需要从 PDF 提取图形时走矢量裁切，不要截整页位图：`render_pages.py` → `crop_figure.py --list` 定位 → `crop_figure.py` 裁成单行 SVG → 展示图按原卷顺序写进 `part.text` / `question.stem`（内联/块级规则见上节「图文混排与题干内容」），答案图写 `answerFigure`。完整流程、五个必踩坑、文本层/MS 核对与网格改用 `figureSpec` 的规则见 [PDF 矢量图与试卷 JSON](references/pdf-to-web.md)。临时整页 SVG 注入后立即删除，不提交进仓库。
 
 ## 录入和判分
 
-- 题库在 modules/igclass/server/data/papers，入口 server/utils/paperImport.ts。完整复原题干、共享材料和分题依赖，单独练习时仍要看到所需图。figureFrom 只能引用同题已有 label。题干图、作答层、答案图分别核查，保留 SVG 的 viewBox 和宽高比。
+- 题库在 modules/igclass/server/data/papers，入口 server/utils/paperImport.ts。完整复原题干、共享材料和分题依赖，单独练习时仍要看到所需图。展示图直接写进 content（`part.text` / `question.stem`），不再用 `figureFrom`（仅旧数据兼容）；只有交互画布（`drawing` / `fill` slots / `short_answer` maths）保留 `part.figure` / `figureSpec`。题干图、作答层、答案图分别核查，保留 SVG 的 viewBox 和宽高比。
 - 列表保留空行，检查实际 li 和圆点。表格后留空行，数学竖线用 TeX 的 \vert。___ 按阅读顺序放到目标单元格或正文，避免放进 KaTeX。图上填空使用 slots。检查原题预印单位，不在教师示例里重复。
 - 在原图画轴用 figureSpec.overlay 和 grid.lines，坐标为 SVG 横坐标和取负的纵坐标。检查方向、允许位置、跨度、穿过指定点、重复线、逆序和公差。展开图用 grid.net 校验折叠。开放作图必须提供一个完整可画的示例，接受等价结果。
 - 共用判分在 types/content.ts 和 types/grading.ts。数值须检查完整输入、单位大小写、量纲和 MS 精度。验证端点、负号、等价单位、错单位、数量级和多余文本。正则须锚定，含义复杂时提供 answerSpec.example。示例和评分依据经 server/utils/hideAnswers.ts 隐藏，教师揭示后才合并。
-- 图形优先从 PDF 矢量层提取为单行 inline SVG；`figure` 与 `figureSpec` 同时存在时以 `figureSpec` 为准，改用裁切图必须把 `figureSpec` 置 null。网格/韦恩图/数轴/树状图等**学生作答交互区**可用结构化 `figureSpec`，但**原卷印刷的图（序列图、树状图、数轴、累计频率图、几何图等）必须先按上节从 PDF 裁 SVG 作为 `figure`/`stemFigure`**，`figureSpec` 不得替代或重画印刷图；同一小问两者都有时并存（`figure`=印刷图，`figureSpec`=答题区）。细节见 [PDF 矢量图与试卷 JSON](references/pdf-to-web.md) 与下文「0580 表格、画板和步骤评分」。
+- 图形优先从 PDF 矢量层提取为单行 inline SVG，写进 `part.text` / `question.stem` 的对应位置（原卷印刷的序列图、树状图、数轴、累计频率图、几何图都走这条，图文位置即原卷顺序，不再写 `figure`/`stemFigure`/`figureFirst`）。只有**学生作答交互区**才用结构化 `figureSpec`（`drawing` / `fill` slots / `short_answer` maths 的答题底图）；`figureSpec` 与 `part.figure` 在交互区并存时 `figureSpec` 优先。细节见 [PDF 矢量图与试卷 JSON](references/pdf-to-web.md) 与下文「0580 表格、画板和步骤评分」。
 - 无 MS、提取乱码、实验自测值、证明与自由作图先标待复核。不得把非空、模型响应或从正则反推的例子算作独立正确性证据。保留脚本修正以便再次导入。
 
+### 题型与 answerSpec 统一格式（2026-12-30，硬规则）
+
+**图形作答统一成 `answerSpec.drawing`**：`grid` / `venn` / `numberline` / `hotspot` / `dial` 五类不再各写一个顶层 key，统一写成
+
+```json
+"answerSpec": { "drawing": { "mode": "grid", "grid": { "mode": "shade", "expected": [[1,2]], "count": 3 } } }
+"answerSpec": { "drawing": { "mode": "venn", "venn": { "expected": ["a","ab","out"] } } }
+"answerSpec": { "drawing": { "mode": "numberline", "numberline": { "min": -5, "max": 5, "step": 1, "from": -4, "to": 2, "left": "closed", "right": "open" } } }
+"answerSpec": { "drawing": { "mode": "dial", "dial": { "cx": 160, "cy": 160, "r": 120, "expected": [306] } } }
+"answerSpec": { "drawing": { "mode": "hotspot", "hotspot": { "regions": [...], "expected": ["c0r0"], "mode": "shade" } } }
+```
+
+- 写法：`answerSpec.drawing = { mode, <mode>: {...} }`，`<mode>` 的内容与旧 `answerSpec.<mode>` 原样相同（grid 的全部字段也原样放在 `drawing.grid` 里，包括它自己的 `mode`：shape/curve/point/line/lines/shade/region/curves/scatter_line）。**不要**再新写 `answerSpec.grid` / `venn` / `numberline` / `hotspot` / `dial` 顶层 key；`paperImport.ts` 仍兼容旧写法，但新改/新建一律用 `drawing`。
+- 迁移工具：`node scripts/migrate-drawing-answerspec.mjs --check`（只读预检）/ `--write`（幂等写回），已把全库 439 个 part（grid 393 + venn 20 + dial 11 + hotspot 8 + numberline 7）从旧 key 迁到 `drawing`。写完 `--check` 必须是 0。
+- **DB `type` 与前端 type 都是 snake_case，且与 i18n key `igclass.question.<type>` 完全一致**：`short_answer`（旧 `short-answer` 已改）、`single_choice`、`multiple_choice`、`true_false`、`fill`、`select`、`grid` 已并入 `drawing`（DB 里不再有 `grid`、`venn`、`dial`、`hotspot`、`numberline` 类型：图五类全部 `type='drawing'`）、`drawing`、`transform`（显示名「选择填空题 / Transform」，通用结构化选填）、`matching`、`timeline`、`computing`、`composite`、`classify`。前端标签英文由 type 派生（Select / Grid / Drawing / Transform / Timeline / Fill…），中文直译（选择 / 作图题 / 图形题 / 选择填空题 / 排序题 / 填空题…）。i18n key 不再有驼峰别名，前端没有 type→key 映射表。
+- **`drawing` 在 DB 里的 payload**：`type='drawing'`，`options` 区分模式——四类图形用 `options.mode`（`'venn'|'hotspot'|'numberline'|'dial'`）；grid 用 **`options.kind === 'grid'`** 且 `options.mode` 仍是 grid 交互模式（shape/curve/…），不是 `options.mode:'grid'`。hotspot 自己的子模式在 `options.hotspot`（shade/line/cross），不要占 `options.mode`。`paperImport.ts` 从 `answerSpec.drawing` 生成上述 payload；`migrate.ts` 的 `migrateQuestionTypeNames()` 会把已入库的旧 type 行（`short-answer`、`venn/hotspot/numberline/dial`、`grid`）幂等改成新 type + `options.kind='grid'`。
+- 判分/完整性：`computeIgclassRate('drawing', answer, userAnswer, options)`、`isIgclassAnswerComplete('drawing', answer, options)` 内部按 `options.kind==='grid'` → grid 规则、否则按 `options.mode` → venn/hotspot/numberline/dial 规则。组件 `IgclassDrawingAnswer.vue` 按同一规则分发（grid→`IgclassGridAnswer`，其余→原 4 个组件）。
+- 脚本读取：读 JSON 的 grid 规格要用 `part.answerSpec.grid ?? (part.answerSpec.drawing?.mode === 'grid' ? part.answerSpec.drawing.grid : undefined)`；`paper_check_audit.mjs` / `paper_full_attempt.mjs` / `render_residual_check.mjs` / `grading-audit/regression.ts` / `validate_paper.py` / `audit_subject.py` / `figure_order_audit.py` / `mk_review_report.py` 均已按 `drawing` 兼容。
 
 ### 共享题干、输入控件与标准形式（2026-12-28 实测教训）
 
@@ -72,7 +139,7 @@ description: 将 Cambridge IGCSE 或 A Level 的 QP、MS 真题 PDF 转成 igcla
 
 ### 父题干归属硬原则、数学控件与统一字体（2026-12-29 用户反馈）
 
-- **PDF 中所有 `(a)` 之前的图文都属于父题干（硬原则，#329424/#329432/#329433/#329448）**：原卷上位于第一个小问标号 `(a)` 上方的全部印刷**文字**（场景句、说明、"Complete these statements."、数据表、key）必须整块写进 `question.stem`；位于 `(a)` 上方的全部印刷**图**（几何图、统计图、序列图、饼图、网格题底图）必须作为 `question.stemFigure`，**不得**留在 `part(a).text` 或 `part(a).figure`（即使 `(a)` 自己还有后续指令或答题空）。小问 text 只保留 `(a)` 标号之后的文字。
+- **PDF 中所有 `(a)` 之前的图文都属于父题干（硬原则，#329424/#329432/#329433/#329448；2026-12-30 按图文混排改写）**：原卷上位于第一个小问标号 `(a)` 上方的全部印刷**文字**和印刷**图**（几何图、统计图、序列图、饼图、网格题底图）都整块写进 `question.stem` 的 Markdown 内容，图按原卷位置直接写在 stem 文字中间（内联/块级规则见上文「图文混排与题干内容」），**不得**留在 `part(a).text` 或 `part(a).figure`（即使 `(a)` 自己还有后续指令或答题空）。小问 `part.text` 只保留 `(a)` 标号之后的文字与它自己的专属图。**不再写 `question.stemFigure` / `stemFigureFirst` / `part.figure` / `figureFrom`**——旧数据已由 `migrate-figures-to-content.ts` 折进 content；以下各条中提到的 `stemFigure` / `figureFrom` / `stemFigureFirst` 迁移记录仅作历史核对依据。
   - 例外（少而明确）：如果那块表格/图本身就是 `(a)` 的作答区（含 `___` 的 Markdown 表格，如 0580_s26_21 Q11；或 `answerSpec` 的 grid/venn/numberline 交互空表），不要拆进 stem。
   - 落地写法：`part(a*)` 指 `label.startswith('(a)')`（含 `(a)(i)` 等）；当 `question.stem` 已存在且 `question.stemFigure` 为空时，把 `part(a*).figure` 移到 `question.stemFigure`；若所有小问的 figure 内容哈希相同 → 删除全部 `part.figure`；若只有 `(a)` 独有 → 仅删 `(a)` 的 `figure`（例：0580_s26_13 Q8 饼图、s26_12 Q21/Q22、s26_22 Q2/Q22、s26_33 Q11 仅移 `(a)(i)` 164KB 柱状图、`(b)(i)` 独立散点外链图保留）。之后必须 `sync_db_figs.ts --apply <pid>` 同步 `stemFigure` 到 DB。2026 共 13 套卷 29 题（m26_22 Q16-18、m26_32 Q10、m26_42 Q11/Q19、s26_12 Q21/Q22、s26_13 Q8/Q9、s26_21 Q14/Q21/Q25、s26_22 Q2/Q22、s26_23 Q7/Q13/Q18、s26_32 Q17、s26_33 Q9/Q11/Q20/Q25、s26_42 Q16/Q18、s26_43 Q6/Q7/Q8/Q13），已全部迁完。其余年份（22–25）静态复扫仍有 68 处候选（`stem` 非空、`stemFigure` 空、part(a*) 带 figure；`tmp/qa-0580/triage_part_fig2.py` 用 OCR 行坐标定性：约 28 处图在 (a) 行之上、7 处是 Venn/茎叶图/网格等 (a) 答题模板应留、其余待逐题看原页），迁移前必须先排除交互答题模板（Venn/slots、grid、茎叶图空表），逐卷看图后再改。
   - **前端组件契约（#329432 根因）**：`IgclassGridAnswer.vue` 的 `mode='shade'/'curve'/'line'/'region'` 且 `options.net`/`drawing` 都为空时也必须渲染 `payload.figure`（印刷图）；旧实现只在 `shape`（details）/`net`/`drawing` 显示，导致 stemFigure/part.figure 在这些模式下被整块隐藏。
@@ -93,7 +160,7 @@ description: 将 Cambridge IGCSE 或 A Level 的 QP、MS 真题 PDF 转成 igcla
 ### Show that / Prove that 关键步骤分步填空；图轴刻度与轴名完整（2026-12-29，展示层新规取代旧 ai 规则）
 
 - **`Show that` / `Prove that` 证明题统一改造为“关键步骤分步填空”（2026-12-29 晚用户新规，取代旧 U-032 的 ai 规则）**：把推导关键步骤列成几个要填的空，`answerSpec.kind` 用多个 `formula`（MathLive 空，按需；数值步骤可为 MathLive 数值输入），`blanks` 写期望表达式/数值，`allowPartial: true`，`rubric.criteria` 配 `weight` / `requires` / `decimalBand`（数值容差）/ `degrees` 等；题干保留原卷 `Show that ...` 并在其后按步骤补 `___` 提示行（**一步一行、单独成段**，不同空不得同行；页面逐行确认）（例：0580_m26_42 Q9(a) `Volume = ___ cm³`、`Capacity = ___ litres`；Q11(a) `V-20= ___`、`V= ___ m/s`；Q20(b) `sin ADC = ___`、`ADC = ___°`、`CAD = ___°`），`example` 填示例值。**不得**再用 `{"kind":["ai"],"maths":{}}` 的自由 Working 框或单个 regex 空吞全过程；中间步骤值须保留数学意义（不要无意义脚手架空），正反例必须通过 `grading-audit` 与 `full_attempt`。全库旧卷仍待按新规则迁移。
-- **原卷图在文字前的 `fill` 用 `answerSpec.figureFirst: true`**：如 0580_m26_42 Q13/Q2，页面顺序应为“图 → 题干 → 填空”，`Symbols` 工具条紧跟最后填空，不能被图隔开；`IgclassFill.vue` inline 分支已支持 `figureFirst` 提前渲染并避免底部重复图。
+- **原卷图在文字前的 `fill`**：2026-12-30 起直接把图写在 `part.text` 最前面（`<svg…>…</svg>\n\n题干…___`），页面顺序即“图 → 题干 → 填空”，不再设 `answerSpec.figureFirst`（`figureFirst` 仅保留给旧数据/交互画布 `drawing`）；`Symbols` 工具条仍紧跟最后填空，不能被图隔开。
 - **图轴刻度数字与轴名必须完整（位图/矢量同理）**：裁切框用墨迹 bbox 时，底部要留够 x 轴刻度数字与轴名行（如 0580_s26_22 Q1 散点图旧框 `101.2 101.1 415.2 246.2` 把 4.0–7.0 刻度切半并漏掉轴名 "fuel consumption (litres/100km)"，重裁 `98 104 415 271`）。验收：把 SVG 渲染 PNG 与原页并排看四边——刻度数字整行、轴名全文、箭头尖端、图例/标签都在；注意 OCR 常漏识别小号轴刻度数字，不能只靠 OCR 比对。
 
 ### 2026 卷逐套补裁图（2026-12-28，按「一套一套」推进）
@@ -105,7 +172,7 @@ description: 将 Cambridge IGCSE 或 A Level 的 QP、MS 真题 PDF 转成 igcla
 3. 裁图后把**仅作展示**的 `figureSpec`（answerSpec 里没有 grid/venn/numberline/dial 的）删除，避免手绘/结构化图与原图重复；交互答题区（grid/venn/numberline/dial）保留并与裁图并存。
 4. 图片型整页（如 s26_21 p5）：高 DPI `get_pixmap(clip=rect)` 嵌 PNG data-URI 进 SVG，外链到 `public/papers/<pid>/`。
 5. 外链阈值：内联 >200KB 改 `<img src="/igclass-assets/papers/<pid>/q{q}_0_fig.svg">`；15 套共 32 处（14 内联 + 18 外链）。
-6. 落盘后：`validate_paper.py` 逐卷、`figure_provenance_audit.py` 复扫（剩余只允许是交互控件与已核对的误报）、DB 同步 `figure/stemFigure/figureSpec` 字段、`paper_render_check.mjs` 抽样 `pass flags=[]`。
+6. 落盘后：`validate_paper.py` 逐卷、`figure_provenance_audit.py` 复扫（剩余只允许是交互控件与已核对的误报）、DB 同步 `figure/stemFigure/figureSpec` 字段、`source_pdf_extract.py` 直接抽原卷 QP/MS PDF 图文 + `render_residual_check.mjs` 兜底 `flags=[]`。
 
 ### 2025 卷逐套补裁图（2026-12-28 全部完成，25 套改动）
 
@@ -114,7 +181,7 @@ description: 将 Cambridge IGCSE 或 A Level 的 QP、MS 真题 PDF 转成 igcla
 流程工具（仓库根）：
 - `python3 .agents/skills/igclass-conversion-audit/scripts/figure_provenance_audit.py --subject 0580 --out /tmp/0580-fig-audit.json`
 - `python3 .agents/skills/igclass-paper-conversion/scripts/fig_locate_helper.py <pid> --render`：列 flag + 每页 drawings 聚类 bbox + OCR 上下文，并把页面渲染到 `/tmp/<pid>/pages_png` 与 `pages_svg`（临时目录，用完删）。
-- 逐图用 `svgcrop.extract` 裁到 `/tmp/<pid>/crops/` → `node .agents/skills/igclass-paper-conversion/scripts/render_svg.mjs in.svg out.png 520` 渲染目测 → 写 JSON（indent=1、无尾换行）→ `validate_paper.py` → DB 同步（在 `modules/igclass` 下 `ORIGINAL_DIR=../../tmp/qa-0580/backup-papers-2025figs ../../node_modules/.bin/tsx ../../.agents/skills/igclass-paper-conversion/scripts/sync_db_figs.ts --apply <pid>`）→ `paper_render_check.mjs <pid>`。
+- 逐图用 `svgcrop.extract` 裁到 `/tmp/<pid>/crops/` → `node .agents/skills/igclass-paper-conversion/scripts/render_svg.mjs in.svg out.png 520` 渲染目测 → 写 JSON（indent=1、无尾换行）→ `validate_paper.py` → DB 同步（在 `modules/igclass` 下 `ORIGINAL_DIR=../../tmp/qa-0580/backup-papers-2025figs ../../node_modules/.bin/tsx ../../.agents/skills/igclass-paper-conversion/scripts/sync_db_figs.ts --apply <pid>`）→ `dual_view_check.mjs <pid> <全部题号>` 取 QP+MS 源图列 + `render_residual_check.mjs <pid> all` 渲染残余项兜底（旧 `paper_render_check.mjs` 已删）。
 
 判定规则（2025 实测补充）：
 - **figureSpec 保留/置 null**：`answerSpec` 含 `grid`/`venn`/`numberline` 或带 `slots` 的交互区保留（与裁图并存，`figure`/`stemFigure` 同时设）；`tree` 有 `slots` 保留（m25_12 Q23a）、无 `slots` 删（s25_11 Q19a）；`numberline` 题 `answerSpec.numberline` 保留（s25_31 Q9a、w25_22 Q7a）；纯展示的 grid/tree/numberline 置 `null`（字段保留写 `null`，不要删键）。
@@ -162,7 +229,7 @@ description: 将 Cambridge IGCSE 或 A Level 的 QP、MS 真题 PDF 转成 igcla
 
 本轮逐题审核（`0580_m26_42`）发现并修复/提炼的通用规则：
 
-- **图文位置与原卷 PDF 一致**：图在文字/填空前的单小问 `fill` 设 `answerSpec.figureFirst: true`（Q2/Q13；`IgclassFill.vue` inline 分支已支持，且 `Symbols` 符号条必须紧跟最后一个填空，中间不得被图隔开）；多小问共享图位于 `(a)`/stem 上方时用 `question.stemFigure` + `question.stemFigureFirst: true`（Q11/Q19/Q20；`IgclassComposite.vue` 支持图在 stem 前）；`short-answer` 且 `answerSpec.figureFirst: true` 时按原卷“首段提示句 → 图 → 其余题干 → 作答区”渲染（Q10；`IgclassQuestion.vue` 按首个空行拆分，`IgclassShortAnswer.vue` 隐藏重复图）。
+- **图文位置与原卷 PDF 一致**：现在靠 content 里的 Markdown 顺序保证——图在文字/填空前就把图写在 `part.text` 开头（如 Q2/Q13，不再用 `answerSpec.figureFirst`）；共享图在 `(a)`/stem 上方就把图写进 `question.stem` 对应位置（Q11/Q19/Q20，不再用 `question.stemFigure`/`stemFigureFirst`）；short-answer “首段提示句 → 图 → 其余题干 → 作答区”就把图插在 `part.text` 首段之后（Q10）。旧卷已迁移，新写题按 content 顺序直接写。
 - **Show that / Prove that 统一改关键步骤分步填空**（取代旧 U-032 的 ai 规则）：多个 `formula`（MathLive）空 + `allowPartial: true` + `rubric.criteria`（`weight`/`requires`/`decimalBand`/`degrees` 等），题干保留 `Show that ...` 后按步骤补 `___` 提示行（**一步一行、单独成段**，不要把两个空放在同一行；页面需目视/量 DOM 确认逐行填写），`example` 给示例；范例 Q9(a) 2 空、Q11(a) 2 空、Q20(b) 3 空。不要再用 `{"kind":["ai"],"maths":{}}` 自由 Working 框或单个 regex 空吞全部过程。
 - **印刷图必须原卷 PDF 矢量裁图，禁止 `figureSpec` 重画**：Q13(a) 原为手写 grid+shapes `figureSpec` 且缺区域 R 的灰/白对比，改为 QP p9 矢量裁图并删除 `figureSpec`。`figure_provenance_audit.py` 对题干没有 diagram/graph 等关键词的填空可能漏报，必须人工检查“填空 + `figureSpec` 且 `answerSpec` 无 grid/venn/numberline 等交互区”是否其实是原卷印刷图。
 - **逐词原卷保真，不得添加原卷没有的词**：Q2 原卷 `ABC is a right-angled triangle.` 被写成 `Triangle $ABC$ is a right-angled triangle.`（多出 `Triangle`）；审核要逐词 diff 原卷 OCR/PDF 文本（不只是抽句/语义），修完同步 JSON→DB。
@@ -170,6 +237,7 @@ description: 将 Cambridge IGCSE 或 A Level 的 QP、MS 真题 PDF 转成 igcla
 - **Show that 分步填空一步一行**：每个关键步骤单独成段/一行，一个空一行，不把两个空放同一行（Q11(a) `V-20=___` 与 `V=___` 必须分行；Q9(a)、Q20(b) 同理），页面需目视核对逐行呈现。
 - **stem 归属**：只属于 `(a)` 的句子不得上提 `question.stem`（Q5 出发时间/孟买时差、Q11 加速度、Q15 domain 句）；`(a)` 标号上方的图文必须上提 `question.stem` / `question.stemFigure`（Q20）。
 - **过程分采集**：含 “You must show all your working.” 或 MS 含方法分（B1/M1 等）的题不能只留终答空（Q10(a) 5 分含 B1/B1/M1 过程分 → `ai` + `maths` 分步过程+终答，或按 Show that 规则分步填空；页面必须有过程输入）。
+- **2026-12-31 过程分/FT/形式约束落地规则**：① 2–3 分单答案题的 M1/B1 用 Working 空实现：`kind:['formula',...]` + `allowPartial:true` + `rubric.criteria[i]={weight, methodPattern}`（公式等价，答案空单设）；只写答案或只写方法各得对应 1 分。② 等级/点数分档用 `rubric.awards`：`numeric`/`expression`（可带 `form`）/`stemLeaf`（茎叶图 full/partial）、作图 `pointPartial`（半径/方位带）、`curvePointMarks`（5/7/9 点 B1–B3FT）；跨问 FT 用 `followThrough:{from,op:'sum',max}`（组件传 previous，`answer.post.ts`+`followThroughAnswer`+`local_grade` 已支持）。③ 形式约束：`form:'simplified-fraction'`（拒 14/36/未化简表达式）、`form:'mixed-number'`（16/3 按 B2 给 2 分、小数 0）、`numeric` 的 `plainNumber` 拒科学记数（ordinary number）。④ 数字列表/茎叶图叶空用 `plainText:[true]` 渲染普通 input（MathLive 无法输入空格分隔）；Venn 等槽位数值空用普通 56px input（`slotUsesMath` 仅公式槽用 MathLive）。⑤ 1 分 `Show that`/求中位数类若无法分步，合并为单空，禁止多空均分制造虚假部分分。实在无法规则化的才仅判总分并在题注写明。
 - **markscheme 逐字对照原 MS**：Q22(a) Answer 行曾 OCR/转写成 `6^{a-2}`（原卷 MS 为 `6^{n-2}`）；除 KaTeX 渲染检查外，还要核对符号、变量/字母、答案行本身。
 - **判分等价写法**：正则要覆盖 MS 允许的 `oe` 写法（Q5(a) 补 `5:38 pm`、`17h 38 mins` 等，拒 `18 38`）；负号兼容 Unicode `−`（Q7(a)）；分数/小数/根式等价优先用 `formula`（Q17(a) `-3/4` 与 `-0.75` 判对）；Q13(a) 三个不等式空必须用 `rubric.unordered: [[0,1,2]]` 做无序匹配（学生任意位置写任意不等式都判对），并用 API 实测全部排列/等价写法；不要再按空顺序写死正则。
 - **误报**：Q18(b) 的 `figure-missing` 为误报（`A histogram is drawn ... height ... is 14 cm` 是文字给定的假定直方图，原卷无印刷图），不要硬补图。
@@ -346,7 +414,7 @@ python3 .agents/skills/igclass-paper-conversion/scripts/fill_explanations_0580.p
 
 - **LaTeX-in-regex → formula**：旧卷 `kind:["regex"]` 的 blanks 常带 `\\times|\\cdot`、`\\pi`、`\\circ`、`\\frac{}{}`、`\\ge`（validate `LATEX_IN_REGEX` 报错）。纯文本容错型（角度 `(?:°|\\circ|\^\\circ)?` → `(?:°)?`；不等式去掉 `|\\ge…`、`|\\frac{}{}` 备选）只清正则；其余按约定转 `kind:["formula"]`：科学计数法 `7.5 \times 10^{-2}` + `rubric.criteria=[{"form":"standard-form"}]`、幂单项式 `6x^{9}`/`-50y`、π 倍数 `352\pi`、分数 `\frac{3}{4}`。脚本 `/tmp/q5fix/fix_latex_regex.py`（--apply 备份 backup-papers-latexreg，写 formula-fixed-codes.json → `sync_formula_db.ts --apply`）。070 处 = 63 formula + 7 清正则。
 - **旧卷 stem 上提**：`context-not-hoisted` 的旧卷形态 = 题无 stem、part(a).text 首段起是题干/表格/数据句（常带 `(a) ` 前缀），后面才是 (a) 任务。规则：从第 2 段起找首个任务段（去 `(a)/(i)/(a)(i)` 前缀后匹配 `Write|Find|Calculate|Work|Show|Give|Draw|On the|Using|Using|Is|Are|How|What|Which|Why|…` 或含 `___`），之前的段落去标签后按 `\n\n` 拼成 `question.stem`；part(a).text 只留任务段起。脚本 `/tmp/q5fix/fix_hoist_old.py`（备份 backup-papers-hoistold，日志 hoist-old-log.json）。
-- **图随题干走**：上提后 part(a).figure 的处理——part(a) 答案区（answerSpec 含 grid/venn/slots/construction/…，或 stem/rest 含 "on the grid/axes"、draw/plot/shade(?!d)/label 等）保留原样；仅 part(a) 有图 → `stemFigure`（figureSpec 随迁 `stemFigureSpec`）；所有 part 图 md5 相同 → 提到 `stemFigure` 并删各 part。多 part 各不相同 → 不动图，记手工队列（21 处）。脚本同 hoist。
+- **图随题干走（历史记录；2026-12-30 后按图文混排新规）**：现在共享题干图直接写进 `question.stem` 内容、各小问专属图写进自己的 `part.text`；只有交互答题画布（answerSpec 含 grid/venn/slots/construction/… 或 fill slots / short_answer maths）才保留 `figure`/`figureSpec`。旧 hoist 脚本（`stemFigure` / `stemFigureSpec` / `figureFrom`）仅用于理解历史迁移，新写题不再使用。
 - **DB 同步三件套**（`modules/igclass` 下 `../../node_modules/.bin/tsx`）：`sync_db_text.ts --apply`（读 `tmp/qa-0580/synth-fixed-pids.json`，同步**子行 title = part.text**、title_en、父行 payload.stem/stemEn）；`sync_db_figs.ts --apply [pid]`（figure/figureSpec/stemFigure/stemFigureSpec）；`sync_formula_db.ts --apply`（读 formula-fixed-codes.json，同步 answer 与 options.regex/formula/rubric/…；父码也会被匹配）。每次 apply 后必须 dry-run 为 0。
 - **>200KB 矢量图外链化**：写 `modules/igclass/public/papers/<pid>/q<N>_0_fig.svg`，JSON 字段换成 `<img src="/igclass-assets/papers/<pid>/q<N>_0_fig.svg" alt="diagram" style="max-width:100%;height:auto" />`（w24_41 Q3(b)/Q7(c)），`sync_db_figs --apply <pid>`。
 - **样例卷 s24_41**：figure 字段里不能放 Markdown 表格（validate `figure not svg/img`+`has newlines`）；同题共用表格/图应进 stem（Q1），分段同表可写进各段 text；手绘答题网格 svg 必须单行（去换行/缩进）。
@@ -367,12 +435,13 @@ python3 .agents/skills/igclass-paper-conversion/scripts/fill_explanations_0580.p
 - **验证**：`tsx` 直接 import `bank()` + `computeIgclassRate` + `isIgclassFormulaEquivalent` 跑正反例；再截图（当前 paper-check 新单题页：点 `[data-qnav=N]`，容器 `[data-active-question]`）。
 
 - **timeline 排序题工具链（2026-12-29 补）**：`grading-audit/web.js` 的组件 glob 必须含 `Timeline`，并支持合成 pointer 拖拽（`[data-orig]` 行序 ↔ sample 顺序）；`paper_full_attempt.mjs` 有 `timelinePlan`+真实鼠标拖拽；`validate_paper.py` 的 `STRUCTURED_KEYS` 含 `timeline`；`IgclassTimeline.vue` 行带 `:data-orig`。样例：s26_31 Q6（4 项，answer [3,1,2,0]）、s26_33 Q6（5 项，answer [4,0,2,1,3]）。
+- **0580 排序题全量 timeline 化（2026-12-30）**：参照 s26_31 Q6(a)/s26_33 Q6(a) 写法，全库 0580 排序题共 17 处均已改为 timeline（既有 s26_31 Q6(a)、s26_33 Q6(a)、w25_12 Q16(a)，本轮新增 14 处：m25_12 Q8(a)、m25_22 Q5(a)、s22_11 Q6、s23_11 Q7、s24_12 Q4、s24_13 Q6、s25_12 Q9(a)、s25_31 Q10(a)、s25_33 Q21(a)(i)、w22_33 Q1(e)、w23_12 Q5、w24_33 Q2(b)、w25_31 Q5(b)、w25_43 Q8(a)）。写法：`part.text` 只留原卷指令（保留题内条件句如 w25_43 Q8 的 `$m$ is a positive integer.`），去掉 `___ < ___`/`Smallest:`/`*smallest*` 等答题脚手架；`items` 按原卷印刷顺序、LaTeX 原样，`answer` 为从小到大排序后的原索引；保留 `figureFrom` 等原字段（勿删，否则触发 hopper 重算共享图导致兄弟行 payload 漂移）。m26_32 Q13(a)「Work out the four other numbers. Write your numbers in order」是构造数字不是给定项排序，保留 fill。验证：validate 仅既有 1 条 s25_31 Q22 备注，grading-audit 14 卷 0 issue，QA_ONLY_Q 真实浏览器正反例 14/14 PASS（timeline rate=1 / 负例 rate=0），DB 同步 14 行 dry-run 0，14 份报告 md5/类型列更新。
+- **0580 排序题全量 timeline 化（2026-12-30）**：参照 s26_31 Q6(a)/s26_33 Q6(a) 写法，全库 0580 排序题共 17 处均已改为 timeline（既有 s26_31 Q6(a)、s26_33 Q6(a)、w25_12 Q16(a)，本轮新增 14 处：m25_12 Q8(a)、m25_22 Q5(a)、s22_11 Q6、s23_11 Q7、s24_12 Q4、s24_13 Q6、s25_12 Q9(a)、s25_31 Q10(a)、s25_33 Q21(a)(i)、w22_33 Q1(e)、w23_12 Q5、w24_33 Q2(b)、w25_31 Q5(b)、w25_43 Q8(a)）。写法：`part.text` 只留原卷指令（保留题内条件句如 w25_43 Q8 的 `$m$ is a positive integer.`），去掉 `___ < ___`/`Smallest:`/`*smallest*` 等答题脚手架；`items` 按原卷印刷顺序、LaTeX 原样，`answer` 为从小到大排序后的原索引；保留 `figureFrom` 等原字段（勿删，否则触发 hopper 重算共享图导致兄弟行 payload 漂移）。m26_32 Q13(a)「Work out the four other numbers. Write your numbers in order」是构造数字不是给定项排序，保留 fill。验证：validate 仅既有 1 条 s25_31 Q22 备注，grading-audit 14 卷 0 issue，QA_ONLY_Q 真实浏览器正反例 14/14 PASS（timeline rate=1 / 负例 rate=0），DB 同步 14 行 dry-run 0，14 份报告 md5/类型列更新。
 
 ### 0580_m26_32 审核问题回写（2026-12-29，后续每卷必查）
 
 - **图文位置逐段对齐原卷，不只「图在前/在后」三种**：
-  - 首段→图→余下题干（如 Q2 `The diagram shows…` / 图 / `By counting squares…`；Q20 `正名+最长边` / 图 / `周长+求x`）：fill 用 `answerSpec.figureFirst: "split"`，`IgclassFill` 把首段放图上、其余段落（含填空）放图下；short-answer 已有 lead/rest 分段（m26_42 Q10）。
-  - 图在指令上方（Q3、Q18(a) 坐标网格，Q9(a)(i) 时钟，Q16(a) 点阵图）：`answerSpec.figureFirst: true`，`IgclassQuestion`/`IgclassComposite` 对 `grid`/`dial` 把作答区（图）渲染在题目文字之前，文字移到作答区下方；`paperImport` 对 grid/dial 也要把 `figureFirst` 透传到 options，否则前端拿不到。
+  - **（2026-12-30 起做法，旧 figureFirst 规则已废弃删除）** 图文顺序直接写在 content 的 Markdown 顺序里：首段→图→余下题干就把图插在 `part.text` 首段之后（如 `首段…\n\n<svg…>…</svg>\n\n余下题干…___`）；图在指令上方就把图写进 `part.text` 开头；`short-answer`/多段同理按原卷顺序把图放在对应段落之间。不再使用 `answerSpec.figureFirst` / `stemFigureFirst`（字段已从 JSON/DB/代码清零），`IgclassQuestion`/`IgclassComposite` 一律“题干（含图与文字）→ 交互作答/画图控件”。
   - 外链 `<img>` 图作 grid overlay 底图时，`IgclassGridAnswer` 的 `.igclass-grid__back` CSS 必须同时强制 `img` 宽高 100%（原来只写了 `svg`）。
 - **裁图完整性必须并集页面文字标签**：NOT TO SCALE 常在图右侧且不在 `get_drawings()` 的 bbox 内——Q17(b) 图线到 x=368 但 NOT TO SCALE 在 x=395–472；Q20 在 x=343–419；Q25 在 x=359–435。旧框分别到 380/306/315，全部把 NOT TO SCALE 切掉；定框用 drawings bbox ∪ `page.get_text('words')` bbox（四边各留 2–4pt），改完对照左栏渲染图四边复核（Q17(b) 同时修正了图下 7.6m 标签被底边切掉的问题）。
 - **作图题不得降级为数值/角度/自加问句填空**（延续硬规则，新增三个实证）：
@@ -427,13 +496,9 @@ python3 .agents/skills/igclass-paper-conversion/scripts/fill_explanations_0580.p
 ### 图文顺序（PDF 段落级）与「单套逐题审核流程 v2」（2026-12-30 s26_11 二次纠偏，后续每卷必查）
 
 - **根因（为什么一直漏）**：旧流程的「结构归属」列由 `validate_paper.py` 计算，它只做文本上提/重复词启发式，**从不检查图在文字段落之间的位置**；批量报告生成器把 validate 0 条直接写成 `✅`，而实际页面渲染对普通文本 fill 题的默认行为是 **文字 → 输入框 → 底部图**（图落在答题框之后），与 QP 版面的「文字 → 图 → 文字/答题线」不一致，所以 Q4/Q10/Q20 这类题一路被打勾。
-- **硬规则（普通文本 fill 带图必须显式 `answerSpec.figureFirst`，禁止留默认）**：
-  - `'split'`：图位于某段文字之后、后续文字/答题线之前 → 首段文字 → 图 → 其余段（含 `___` 输入）；渲染结果 DOM 顺序应为 `T:… | FIG | T:… | IN`。
-  - `true`：图在本题所有文字之前（整图置顶，如 m26_42 Q2、m26_32 Q17(b)/Q25）→ `FIG | T:… | IN`。
-  - 留默认（不写）：等价于 `T:… | IN | FIG`，图在答题框之后，只有原卷图确实印在答题线下方才成立，否则一律算错。
-  - 复合题父图 `stemFigure` 由父级统一渲染在子题上方，子题自身 `figure` 仍按上面三条处理。
+- **（已废弃，2026-12-30）图文顺序旧规则**：`answerSpec.figureFirst: 'split' | true` 与 `stemFigure`/`stemFigureFirst` 已随图文混排迁移全部删除；现在直接把图按原卷段落顺序写进 `part.text` / `question.stem`（块级图独占一行、行内图与文字同行，内联/块级见 SKILL.md「图文混排与题干内容」）；DOM 顺序由 content 中的文字/图先后自然得到，不再设任何 figureFirst 参数。
 - **共享指令句随表/列表一起上提**：s26_11 Q7 的 `Find the probability the total is` 是 (a)(i)-(iii) 共用，必须进 `question.stem`（跟在结果表后面），子题只保留变化对象：`12.` / `5.` / `a number that is less than 20.`；不得在每个子题里重复整句。
-- **存量风险提示（每卷必须清点）**：全库 0580 普通文本图小问 1,103 个，其中 1,093 个 `figureFirst` 未设（默认=文字→输入→图）；已实测 s26_12 Q20 等默认渲染与 PDF 不一致。逐题审核每套时必须先列出该套 `ff=None` 的题逐个对照 QP，未核对前不得给「结构归属 ✅ / 通过」。批量生成的 125 份报告只代表自动校验状态，不代表已做 PDF 版面级人工核对。
+- **图文位置核对（2026-12-30 新规则）**：不再存在 `figureFirst` 默认/漏设问题；改题/审题时直接看 `part.text` / `question.stem` 里的 Markdown 顺序是否与原卷一致（图在文字前/两段之间/后），并核对图文混排渲染（块级居中 vs 同行内联）。历史报告中提到的 `figureFirst` 统计仅作旧数据记录。
 - **单套逐题审核流程 v2（每套按此顺序走，禁止用脚本批量结论代替）**：
   1. `sync_paper_full_m2642.ts <pid>` dry-run 看 JSON↔DB 漂移，有漂移先对齐（DB payload 才是页面真实渲染来源）。
   2. 渲染 QP PDF 每页为图片，**逐题**读原卷：数清每题的 文字段落 / 图 / 表 / 答题线 顺序，记录哪些句子属于父题干、哪些只属于 `(a)`、哪些是独立兄弟题。
@@ -453,7 +518,7 @@ python3 .agents/skills/igclass-paper-conversion/scripts/fill_explanations_0580.p
   - 同一图片在多个小问重复出现 → 不走自动改，先修结构（上提 `stemFigure`）。
   - 第 1 段之后但后续还有多段的需求（图夹在第 N 段后）当前 `'split'` 只拆首段；s26_32 Q8(a) 通过把图上方相邻两段按单 `\n` 合并成一段解决；以后遇到同类可继续合并前导段或再扩展数值型 `figureFirst`。
 - **hotspot 区域坐标必须对齐裁图内实际网格/图形墨迹，不是整张 viewBox 的 0…1（2026-12-30 用户反馈）**：PDF 裁图 viewBox 常带留白（如 0580_s26_31 Q9 图内网格仅占 0.0378–0.9612 × 0.0362–0.9636），若 regions 按 0…1 整框生成，点击连线/涂格 overlay 会整体放大偏移 3–4%。生成或修正 hotspot 时必须先从 figure SVG 的填充/描边路径实测墨迹边界（如 `fill="#d1d3d4"` rect bbox），再把区域坐标线性映射到该范围，然后用浏览器实测 overlay polygon 与背景灰格 `getBoundingClientRect()` 相等（像素级）验收；改完同步 JSON→DB。
-- **hotspot 也支持 figureFirst（组件扩展）**：`paperImport.ts` hotspot options 透传 `figureFirst: part.answerSpec.figureFirst === true`；`IgclassComposite.vue` 的 `bodyFirst()` 与 `IgclassQuestion.vue` 的 `bodyFirst` 允许 `hotspot`。s26_31 Q9(a)(i)/(a)(ii)/(b) 与 s26_33 Q5(a)/(b) 原卷是「图形/答题区在上、指令在下」，已设 `figureFirst: true`，DOM 实测 `FIG → 指令 → 提交`；纯 fill 的 `IgclassFill` 仍走 `true / 'split'`。
+- **（已废弃，2026-12-30）`bodyFirst` / `figureFirst` / `stemFigureFirst` 全部删除**：`paperImport.ts` 不再透传 `figureFirst`，`IgclassQuestion` / `IgclassComposite` 的 `bodyFirst` 已移除，题库 JSON 与 DB 中残留的 `answerSpec.figureFirst` / `options.figureFirst` 已清零（`--check` 0）。所有画图/交互控件一律渲染在题干（含题干图与文字）之后；图文上下位置靠 content 的 Markdown 顺序表达（图在文字前就把图写在 text 前面）。
 - **s26 其余 10 套本轮结果**：自动判定写回 36 个小问 `figureFirst`（s26_12 3、s26_13 1、s26_21 4、s26_22 1、s26_23 6、s26_31 6、s26_32 3、s26_33 6、s26_42 3、s26_43 3）+ hotspot 5 个；结构手工修 4 题：s26_13 Q3（共享句+图进 stem/stemFigure、`stemFigureFirst:true`、子题只留 `**the line $AB$**` / `**the shaded region.**`、carryStem 均 true）、s26_13 Q14（`The diagram shows a right-angled triangular prism.` + 图进 stem/stemFigure，子题删重复图、carryStem 均 true）、s26_31 Q11（scale 两句+图进 stem/stemFigure、子题只留 Measure bearing / Find actual distance、carryStem 均 true）、s26_43 Q10（`Llew cycles to school.` 进 stem，(a) carryStem true + split，(b) carryStem false）；s26_32 Q8(a) 合并前导段。**s26_11 判定与现状完全一致（0 改动）**。
 - **JSON↔DB 漂移**：同步 10 套共 51 行（含本轮修改 + 旧漂移：s26_23 Q2(b)/Q15(a)/Q22(a)(i)/(a)(ii)、s26_31 Q10(b)、s26_13 Q3 的 difficulty）。每套先 dry-run 看 PATCH 清单再 `--apply`（备份 `backup-db-<pid>-reportfix.json`，旧的先复制成 `-s26audit-pre.json`）。改 JSON 后必须重新 sync，否则页面读 DB 仍是旧结构。
 - **validate 6 条 context-not-hoisted 均为误报**：s26_13 Q15、s26_21 Q10、s26_22 Q14、s26_33 Q8、s26_42 Q7、s26_43 Q19 都是 (a) 自带完整场景（不同餐厅/不同投资/不同数列），(b)(c) 各自另起场景，不应上提；validate 只因共享高频词（pizza/invests/sequence）报错。判定标准仍是后续小问是否引用 (a) 的上下文内容。
@@ -486,3 +551,134 @@ python3 .agents/skills/igclass-paper-conversion/scripts/fill_explanations_0580.p
 - **新脚本** `.agents/skills/igclass-conversion-audit/scripts/stem_figure_audit.py`（零图片 token）：对每个带 `stemFigure` 的题，用 viewBox + OCR 行坐标 + stem 段落词重合判断 `after`（默认文字→图，正确）/ `top`（需 `stemFigureFirst:true`）/ `split`（需 `'split'`）/ `figure-only`（stem 无文字）/ `manual`（题干文字在原卷对不上，疑似臆造或 OCR 失败）。`--all-s26` 跑全部 s26；同段既在上又在下时以「上方」为准（避免子题复用 trapezium/grid 等词误判 split）。m26_12 Q2 三句题干连续印在图上，OCR 把第二行与下面轴标签 `type of bike` 误配 → 人工确认保持默认。
 - **本轮修正清单**：`stemFigureFirst` 由缺省改 `true`：s26_13 Q9、s26_21 Q21/Q25、s26_22 Q22、s26_23 Q13/Q18、s26_33 Q25、s26_42 Q16、s26_43 Q7/Q8/Q13、m26_22 Q16/Q18；改 `'split'`：s26_33 Q11 与 Q20；stem 归属：s26_12 Q12（句进 stem）、s26_22 Q1（Another car 句回 (a)）、s26_13 Q20 与 m26_22 Q11/Q17（删臆造 stem 文字，保留 stemFigure 图-only）、m26_22 Q16（删首句臆造句，保留真实句）、m26_12 Q27（stem 整体回 (a) 并删 stem，validate 报其 context-not-hoisted 属误报）；m26_22 Q1（`Work out.` 提升为 stem，(a)/(b) 只留算式）；m26_12 Q17 补回缺失首句 `The diagram shows two circles.` 且 `figureFirst:'split'`；单小问 `figureFirst:true`：m26_12 Q4(b)/Q10(a)/Q22(b)、m26_22 Q2(a)/Q9(a)/Q14(a)；m26_22 全卷剥离 25 处重复小问标号；重新同步 DB（含 s26_11 Q4 3 行）。
 - **验证**：逐题浏览器 DOM 实测顺序；`validate` 复跑（s26_12/23、m26_22 为 0；其余仅既有误报 + m26_12 Q27 新误报）；7 套 s26 + m26_12/m26_22 grading-audit 0 issue；改动题 `QA_ONLY_Q` 正反例 + m26_12/m26_22 全卷正反例 flags 0；报告与日志更新。
+
+
+### 吸收人工核对法：双栏对照、MS 逐题清单、作答态截图、报告 #q 直达（2026-12-30 09:46 落实）
+
+用户的人工核对法是「paper-check 左电子题 + 右 QP/MS 裁图，逐题看所有信息并正反例作答」。此前只在对话里说“要补”，本轮真正落地 4 项：
+
+1. **原卷 PDF 图文抽取脚本** `.agents/skills/igclass-conversion-audit/scripts/source_pdf_extract.py <pid> [q1,q2,...|all]`（2026-12-31 v7，取消截图）：不开浏览器、不截图；按 overlay `project qp/ms rects` 从原卷 QP PDF（Vision OCR 缓存）与 MS PDF（文本层优先/无文本层页 OCR）直接抽出每题逐行文本与坐标、QP 图形矢量统计（drawing 数/墨迹 bbox）与 NOT TO SCALE 检测；输出 `tmp/qa-<SUBJ>/pdf-source/<pid>-q<N>.json`（`version:'v6-pdf-source'`）+ stdout 打印 QP/MS 文本。旧 `dual_view_check.mjs` 已删除。电子题还原度改由「DB 数据 + 渲染代码 + 判分代码」静态判读（配合 `render_residual_check.mjs` 渲染残余项兜底）。
+2. **MS 逐题对照清单** `.agents/skills/igclass-conversion-audit/scripts/ms_checklist.py <pid|--all-0580>`：导出 `tmp/qa-0580/ms-checklist/<pid>.md`（题号/小问/分数/officialAnswer/MS Answer 行/解析有无/标记），自动标记 `no-explanation`、`no-markscheme`、`no-ms-answer`、`ans-ms-mismatch`、`marks-mismatch(part vs **Marks:**)`；配合 `source_pdf_extract.py` 抽出的 MS 逐行文本逐题核对措辞/单位/accept/guidance 与解析步骤。全库首跑：0 条缺解析/缺 MS；`ans-ms-mismatch` 504 条多为旧卷 MS `**Answer:**` 行只写中间步骤/oe 的启发式误报，仅作候选；`marks-mismatch` 12 条（如 s22_32 Q1(c)(ii)、s23_31 Q10(a)、s24_32 Q24(a)、w22_31 Q1(a)/Q29(a)、w25_21 Q8(a) 等）待对照 MS 裁图人工定性，不能直接当错误。
+3. **作答态人工视角检查**：脚本 `paper_full_attempt` flags 0 之后，对结构改动题/点名题用 `QA_SHOTS=1 QA_ONLY_Q=<题号>` 生成逐小问“作答后”截图，人工看控件可操作、提交按钮未被遮挡、图上输入框/画板位置正常、解析与 MS 可展开、预览弹窗可作图。脚本正反例只证明“能判分”，观感/可作答性必须人看。
+4. **报告题号直达链接**：全部 127 份 `0580_*.md` 矩阵的题号列已改为 `[Q12](http://localhost:3000/paper-check/igcse-0580/<pid>#12)` 形式（`/tmp/gen_0580_reports.py` 已同步），用户点一下就到对应题。
+
+**收尾清单更新（每套必做）**：`sync dry-run=0` → `figure_order_audit` + `stem_figure_audit` 无差异 → 改动/复杂题 `source_pdf_extract.py` 直接抽原卷 QP/MS PDF 图文对照，并读 DB 数据 + 渲染/判分代码确认还原度 → `ms_checklist` 无真实异常（有标记看 source_pdf_extract 的 MS 文本）→ `paper_full_attempt` flags 0（必要时 `QA_SHOTS=1` 看作答态截图）→ 报告链接/md5/统计更新。
+
+
+### 0580_w25_11 试审新增问题类型（2026-12-30 09:50，后续每卷必查）
+
+- **作图/标记题被改成“文字填空”且塞入臆造句子**：Q2(a) draw a diameter 被写成 `___` 填 centre/middle、Q2(b) 臆造 `OC is a ___ of the circle`；Q9(a) `Shade 3/4 of this grid.` 后面塞了 `Number of rectangles to shade = ___`；Q12(a) 塞了 `Areas of the three different faces...`；Q13(c) 塞了 `Diagram distance from A = ___ cm, bearing = ___°`。原卷这些都是「在图上画/涂/标」，不能当文字填空。修法：网格涂色用 `answerSpec.grid{mode:'shade',count:15}` + `figureSpec grid`（对齐 m26_12 Q4(a)/s25_12 Q6(a)）；网格完成展开图/作图用 `answerSpec:{kind:['ai'],maths:{sheets:[[w,h]]}}` + `figure`（单个 `<svg` 字符串，尺寸=viewBox 宽高）对齐 w22_12 Q4/w23_31 Q4(a)(i)；图上画线/标记用同 MathsWork（`sheets` = 图 viewBox 宽高）。官方答案/解析原就按原任务写好，只换作答层。
+- **Q12 合并两个 SVG 作 MathsWork 图**：把 figureSpec `html` 里的 长方体图(140×90)+网格(286×352) 合成一个 `<svg viewBox="0 0 290 464">`，内嵌两个 `<svg x y width height viewBox>`（id 无冲突）；合并时顺手把旧 svgcrop 损坏的 `width/linecap/...` 改回 `stroke-*`、四周留 2pt 边距（避免图审 ink-cut 误报）。`figureSpec html` 这种 `<div>` 字符串 MathsWork 的 `figures()` 不认，必须给单个 `<svg>` 或 `<img src>`。
+- **Q24 Venn 已给数值**：原卷图上已印 `10`（H only）与 `15`（outside），只应填交集与 G-only：figureSpec venn 增加 `items:[{text:'10',x:.288,y:.525},{text:'15',x:.13,y:.86}]`，slots 只保留 `[.5,.525]` 与 `[.712,.525]`，blanks 改 `['30','25']`；原印刷 Venn 图（带 10/15）升为 `stemFigure`（默认文字→图），(a) 保留 venn 交互答题层。
+- **Q16 臆造 stem＋整块大图**：`The table shows some values for y=9/x.` 原卷没有（只有 `(a) Complete the table of values for y=9/x.`），`stemFigure` 是 table+grid 整块大图（330×528），与 (a) Markdown 表、(b) grid 图三段重复 → 删 stem/stemFigure，把 (a).text 改回「指令在前、表在后」。
+- **Q14(c) Show that**：从单一 regex 空改成 3 个 formula 分步空（`6th value`、`7th value`、`Median=(12+13)/2=`），参数 `blanks ['12','13','12.5'], kind formula×3, example`。
+- **Q7 共享数列在 (a) 里**：原卷 `These are the first four terms of a sequence. 9 5 1 -3` 在 (a) 上方，属 stem；Q10 的 `4 books were sold in August.` 原卷在 (a) 下方，属 (a) 不是 stem（与 Q7 相反方向，逐一按 OCR y 坐标判断）。
+- **stem_figure_audit 匹配修正**：行—段落匹配改 Jaccard（`ov/len(bw|lw)`）避免 `students/study/history` 等词把相邻段落错配导致假 `split`（Q24 曾误报 split）。
+- **本卷验证**：validate 0；grading 0；全卷 47 小问 = 43 自动 + 4 AI 作图（Q2 a/b、Q12、Q13 c），正反例 flags 0；图审候选 4 条（2 交互网格、1 嵌套 SVG 坐标误报、1 Markdown 表格）已 dual-view/渲染核对；报告与日志更新。
+
+
+### 报告新增「题干归属」「图文顺序」两列（2026-12-30 10:16）
+
+- 旧 15 列只有「结构归属」（validate 自动校验）和「子题预览承上」（carryStem），**没有明确体现题干归属核对结论与图文顺序**，容易看漏。已在已审核的 16 份报告（s26 全部 11 套 + m26_12/m26_22/m26_32/m26_42 + w25_11）矩阵中、紧随「结构归属」后插入两列：
+  - **题干归属**：`✅ 单小问` / `✅ 无 stem（子题自含）` / `✅ stem文字×N段+stemFigure(true|split)+全部子题依赖父材料 / 独立子题:(b)`；validate 告警时写 `⚠️ 说明`。
+  - **图文顺序**：逐层列出，如 `图→题干文字`、`题干首段→图→其余段`、`题干文字→图`、`(a)首段→图→其余段`、`(a)图→指令/文字`、`(a)文字→图/答题区`、`— 无图`。
+- 未重审的 111 份批量报告暂保持旧 15 列（避免把未核对的自动推断写成结论），逐套重审时再补；`/tmp/gen_0580_reports.py` 生成器已同步新列模板。列说明已补两列定义。
+
+
+## 批量图文顺序/题干归属修复（2026-12-30，全库 0580）
+- 全 127 套跑 `figure_order_audit.py` / `stem_figure_audit.py`：有效应用 200 处小问 `figureFirst`（154 true + 46 split）、20 处 `stemFigureFirst`；另 29 题重复图升 `stemFigure`、7 卷标号剥离。
+- **必查 importer 提升**：`figureFrom` 同图会被 hoist 成题干 `stemFigure`，源小问上的 `figureFirst` 变 inert；本轮回退 50 处 inert（37 true + 13 split，37 卷）。判断函数需按 importer 逻辑把 `figureFrom` 源图复制到每个 part 后比较 figureKey 全等。
+- 新增「显式 stem + 单 part 图」扫描：用 `stem_figure_audit.audit_stem` 合成 stemFigure 判定，17 题上提 stemFigure + 设 stemFigureFirst（14 卷），清除对应 figureFrom 与 part figureFirst；排除 construction 与图旁文字同行题。
+- 校验：validate 仅余原有 16 条 legacy blanks + 7 条 context-not-hoisted；DB dry-run 0；8 套抽检全卷作答 flags 0；报告 127 份统一 17 列并同步 md5；队列写入 `tmp/qa-0580/figure-order/manual-queue-2026-12-30.md`。
+- 注意：新页面组件 `PaperCheckPaperView.vue` 用 `[data-qnav-select]` + hash 切题，旧 `[data-qnav]` 选择器会超时。
+
+
+## 2025 年 28 套逐套审核补充（2026-12-30 下午）
+- 作图/标记/涂色/画环题一律换作答层，不要做文字填空或 regex：**0580 的 short-answer 纯画图/标注/作图/涂色一律改用 `answerSpec.grid` 规则判分**（2026-12-30 晚新规，取代旧的 `kind:['ai'],maths:{sheets}` AI 作图；2026 参考题见文末「short-answer 画图→grid / 证明→分步填空」）；仅非 0580 的无法规则化的开放绘图才保留 `kind:['ai'],maths`；`draw a ring around` 选项 → `kind:'select'`。
+- Show that / Prove 必须分步 `formula` 空 + `allowPartial` + `rubric.criteria`，text 写中间步骤引导句；精度要求高时用 `decimalBand`（如 w25_42 Q7(a) 25.13/13.02/12.11）。
+- `grid`(overlay)/`dial`/`hotspot` 交互小问必须有 `part.figure = question.stemFigure`，否则无底图、grading 报 `grid`/`positive`；importer 对这些 kind 不提升，不会被 hoist 掉。
+- 重复图：stemFigure/grid 自带渲染时删子题残留 `figure`；共享图升 `stemFigure` 并设 `stemFigureFirst`（true/`'split'`），子题 `carryStem:true`，独立小问 `carryStem:false`；写在 (a) 下方/内部的句子不可上提（原卷顺序为准）。
+- 裁图用 `crop_figure.py --list` 查 bbox 后重裁（缺边/缺轴标签），viewBox 影响 `answerFigure` 时同步扩。
+- validate `context-not-hoisted` 对词面重合题会误报（s25_31 Q22、s25_42 Q17）；legacy blanks 0 vs N 见 w25_21 Q20(b)(i)（空在图中）。
+- 收尾：validate / grading-audit / figure_provenance_audit / paper_full_attempt（改动题用 `QA_ONLY_Q` 复核后恢复整卷产物）/ DB dry-run 0 / 报告 17 列 md5 一致。
+
+
+## Report issue 修复：圆上作图/标点用 grid 而非 AI 简答（2026-12-30）
+- 用户报告 0580-w25-11-q2（item 330769）两条都属实：① `kind:['ai']` 在 DB 里 item type 变成 `short-answer`（简答题），但平台有 grid 交互作图；② 原卷圆图在题干文字上方，JSON 有 stemFigure 却未设 `stemFigureFirst:true`，报告还打钩「文字→图」。
+- 新增 grid 圆约束（`types/content.ts` 的 `IgclassGridAnswerOptions` + `igclassGridRate`，`paperImport.ts` 透传）：
+  - `grid: { mode:'lines', through:[x,y], onCircle:{centre:[cx,cy], r}, tolerance }`：任意直径——恰好 1 条线、线过 through（距 ≤ tolerance）、两端到圆心距离 ≈ r（±tolerance）、两端在圆心两侧（dot<0）。`maxLines` 要把 `through` 当 1。
+  - `grid: { mode:'point', onCircle:{centre, r}, tolerance, count:1 }`：任意一点的落点在圆周上（MS `Point marked on circumference`）；原文 `label it C` 的字母要求写在 `grid.labels:['C']`（2026-12-31 补：缺 labels 时判分不要求字母，见文末「画图题 label 字母要求」）。
+  - `paperImport` 对约束模式生成一份合法示例写入 `payload.answer`（水平直径 / 圆最右点），供 Show answer / prefill 绘制；`grading-audit` 的 `sampleFor` 直接取 `payload.answer` 即可正反例通过（不需要新分支）。
+  - overlay `figureSpec`：`{type:'grid',overlay:true,width:500,x:{min:vb.x,max:vb.x+w,step:1},y:{min:-(vb.y+h),max:-vb.y,step:1}}`；圆坐标按 PDF viewBox（y 取负）。
+  - `IgclassGridAnswer.vue` overlay hint：`point/line/shape` 不要套 `hint_overlay`（否则 (b) 显示「点击每条线两个端点」）。
+  - 脚本 `paper_full_attempt.mjs` gridPlan 为 `onCircle` 增加正例（直径两点 / 圆周一点）与反例（过圆心短线段 / 圆心点）。
+  - 单测：`modules/igclass/test/contentGrading.test.ts` 新增 diameter/point 正反例与提交门槛。
+- 复核：validate 0；grading-audit 47 parts 0 issue；全卷 45 自动 + 2 AI（Q12(a)/Q13(c)）正反例 flags 0；DB dry-run 0；报告 md5 `e2864e644d0e20a920b07600535e6381`，Q2 行改为 `(a):grid:lines(overlay) / (b):grid:point(overlay)`、`图→题干文字；(a)文字→答题区；(b)文字→答题区`。报告生成器 `own_img` 的 stage 判定同步改为「有 figureSpec 且 answerSpec 含 grid/dial/venn/hotspot → 答题区」。
+- 同类存量（未改）：s22_11 Q3(a) chord、s24_11 Q17(b) tangent、w22_31 Q6(d)(ii)、w23_12 Q17(a) tangent、w25_33 Q2(b) radius 仍为 AI；radius/chord/tangent 需各自约束（一端在圆心/任意弦/与半径垂直），后续接入同一机制。
+
+
+## 单小问题干图与 stem 归属补充（2026-12-30 13:50）
+- 独立题（single part）JSON 的 `question.stemFigure/stemFigureSpec/stemFigureFirst` 现已由 `paperImport.ts` 单小问分支带入 payload，`IgclassQuestion.vue` 支持 `stemFigureFirst: true`（图→文）、`'split'`（首段→图→余段）、缺省（文→图）；`question.stem` 会并入标题。旧版 importer 会静默丢弃单小问 `stemFigure`（w25_12 Q13、w25_13 Q22、s25_11 Q15 页面缺图），新增 `stemFigure` 前确认该字段在单小问 payload 里生效。
+- 单小问 grid 且已有 `figureSpec` 重绘答题网格时，不要再保留整张印刷网格的 `part.figure`（会渲染两层网格：w25_12 Q13/s25_11 Q15/s25_33 Q2 已删）。
+- 文字保真：常见转换错误是「臆造句」与「共享句留在 (a)」：`The diagram shows a trapezium with two right angles.`（m25_22 Q6 原卷无）、`The diagram is made from equilateral triangles.` 属 stem（w25_12 Q5）、`These are the first four terms...` 与数列属 stem（w25_13 Q21、w25_41 Q20）、多个小问重复同一句/同一表应上提 stem 一次（w25_32 Q6/Q12/Q18/Q20/Q22、s25_33 Q4/Q13、s25_41 Q20、s25_42 Q13、w25_33 Q5/Q16 等）。逐句对照 OCR/裁图，别用 validate 0 代替。
+
+
+## short-answer 画图→grid 规则判分 / 证明→分步填空（2026-12-30 晚，0580 全量收口）
+
+> ⚠️ **写法更新（2026-12-30 晚，题型统一后）**：下文所有 `answerSpec.grid` / `answerSpec.venn` / `answerSpec.numberline` / `answerSpec.hotspot` / `answerSpec.dial` 的写法，新写/新改一律写成 `answerSpec.drawing = { mode: '<grid|venn|numberline|hotspot|dial>', <mode>: {...} }`（见上文「题型与 answerSpec 统一格式」）。grid 的字段原样放进 `drawing.grid`（含它自己的 `mode`）；旧顶层写法仍被 `paperImport.ts` 兼容，但全库 JSON 已迁移完（`scripts/migrate-drawing-answerspec.mjs --check` 必须为 0）。
+
+- **硬规则**：0580 的 `short-answer` 只要任务是**画图/标注**（画线、标点、作图、涂色、展开图、画圆约束图、曲线草图、图表完成等），一律改造成 grid 规则判分（JSON 写 `answerSpec.drawing = { mode: 'grid', grid: {...} }`），不得再用 `kind:['ai'] + maths.sheets`；任务含 `Show that` / `Prove that` / 分步推导的一律改造为多个 `formula` 空 + `allowPartial` + `rubric.criteria`（一步一行 `___`，中间步骤有数学意义，`example` 给示例）。2026 参考题：s26_11 Q11(a)（cuboid net `grid:lines+net`）、s26_13 Q14(a)（prism net `grid:region+drawing.kind:'prism'`）、m26_32 Q16(a)/s26_12 Q21(a)（shade/overlay）、m26_22 Q22(b)/s25_43 Q25(a)（curve sketch）、s26_22 Q1(c)/s26_31 Q16(c)（point/line）、m26_42 Q9(a)/Q11(a)/Q20(b)（Show that 分步空）。
+- **2025 剩余 14 题已按此改造（真实页面正例 rate=1、grading-audit 0）**：
+  - 图上标点（比例尺/方位）：`answerSpec.grid={mode:'point',expected:[[pdfX,-pdfY]],tolerance:5,count:1}` + `figureSpec={type:'grid',overlay:true,width,x:{min,max,step:1},y:{min:-ymax,max:-ymin,step:1}}`；**`figure`/`stemFigure` 的 viewBox 必须扩到学生作答的完整空白区（标点可能在原裁切外，如 s25_31 Q13 B 在 x470>原 x1=466、w25_43 Q4(a) B 在 x473、s25_32 Q11 S 在 y326、w25_11 Q13 C 在 x138），且 overlay x/y 范围与 viewBox 完全一致**；扩 viewBox 会把同页原 SVG 内的 `Scale: ...`/North 文字露全，注意别只露半个字母（w25_11 Q13 保持原右边界 x470）。stemFigure 复用的部分把 `part.figure` 复制为同一扩展后 SVG 并置 `carryStem:true`。已改：s25_31 Q13(a)、s25_32 Q11(a)、s25_33 Q16(c)、w25_11 Q13(c)、w25_32 Q15(a)、w25_43 Q4(a)、m25_42 Q8(b)（construct L：点 L 坐标取两弧东侧交点，point overlay）。
+  - 圆约束：新增 `grid:{mode:'lines',radius:true,onCircle:{centre,r},lineCount:1}`（任意半径：一端圆心、另一端圆周）与 `rightTriangle:true,onCircle:{...},lineCount:3`（三个顶点在圆上且一边为直径；端点任意顺序、闭合校验）；`paperImport` 生成合法 `payload.answer` 供 Show answer/正例。已改 w25_33 Q2(b)、s25_33 Q18(b)。
+  - 网格展开图：`grid:{mode:'region',expectedRegions:[...],drawing:{kind:'cuboid'|'prism',given:...}}`。无给定面的空白 cuboid net 扩展 `drawing:{kind:'cuboid',given:[],dims:[a,b,c]}`（任一已画矩形作底面 + 第三边为 depth 折叠，3 分按面数 1/3、2/3、1 给分；s25_12 Q10(a)）；直角三棱柱之外的一般三棱柱用 `prism:{sides:[a,b,c],length:L}`（a 为给定矩形对应的截面边；s25_12? 见 m25_12 Q14(c) 6-5-5 len6，prismNets 泛化并修复 baseId 带 dims 后缀导致空集）。保留三维立体图在 `part.figure` 上方（`drawing` 模式会渲染 payload.figure 再渲染 grid；w25_11 Q12 必须保留 3D cuboid 图，只删旧网格图）。
+  - 涂色：`grid:{mode:'shade',count:N,cells,blocked}`；50% 形状等“任意 N 格”用 `count` + `blocked` 把非形状格禁点（m25_12 Q10(b)：7×5 梯形，18 个整格可选、blocked 17、count 10）；grading-audit `sampleFor` 的 blocked 固定 18 格回退只在 `p.answer.cells` 为空时用。
+  - 曲线草图：`grid:{mode:'curve',expected:[...],connect:true,metric:'curve'}` + `figureSpec{type:'grid',grid:'none',...}`（m25_22 Q22(b)，删除旧 figure 避免重复图）。
+  - Show that：s26_21 Q25(b) 向量共线 → 2 个 formula 空：`QD = ___`（6n - 3/5m，权重 2）、`QD = ___ PQ`（3，权重 1 requires[0]），题干补一行结论句（QD 是 PQ 倍数且共点 Q，故共线）。
+- **存量（2026-12-30 晚更新）**：2025/2026 已清零（仅 m26_42 Q10 非画图/非证明保留 short-answer）；2022–2024 旧卷：**证明 0（56 题已全部迁移为分步 formula 空）**；画图已迁 12 题（Venn shade→`venn`、ring→`select`、7 题尺规作三角形→`construction`）；剩余画图 253 题（清单 `tmp/qa-0580/drawing-backlog-remaining-2022-24.json`）与 other AI 415 题。
+
+## 开放解释题（explain/reason/describe）规则化收口（2026-12-30 晚，46/46）
+- 46 条原「不可规则化」开放解释题已全部参照 2025/2026 已有案例改为规则判分：`fill` + 多空 regex（如 `$x = $ ___ because ___`，值空 + 理由空，2 分两空等权；两理由用 `rubric.unordered`）；理由空用关键字 lookahead + 反否定（如 `^(?!.*\b(?:not|never|false|incorrect)\b)(?=.*tangent)(?=.*radius)(?=.*(?:90|perpendicular|right[-\s]?angle)).+$`，`rubric.ignoreCase:true`）；开放评述（两条不同评论/关系/模式论证/质心比较）用 `kind:['keywords']` + `keywordRules.criteria`（每条概念若干 any 正则，marks=1，max=空数）；证明质数理由参照 s26_32 Q6(a) 用 `awards:[{match:{type:'factorReason',value:N}}]`（注意 `matchFactorReason` 不接受 `Multiple of 3` 简写，可用 keywords 兼容简写）；集合记号/变换描述用单空 regex 接受等价 OR 答案（s22_33 Q1(c)(ii) 平移 `(0,-10)` 或反射 `y=-1`）。每条必须给 `example` 数组（长度=空数）供 grading-audit 正例。完成：25 卷 46 题 JSON→DB 同步 46 行、validate 0、grading-audit 25 卷 0 issue、报告 md5 重生成；`/paper-check/temp` 仍读 `tmp/qa-0580/open-explain-46.json` 但标题/徽标改为「已改造为规则判分」作为 46 题审核页。
+- OpenCode 后台旧卷迁移（2026-12-30 15:39 收尾）：623 条（画图 253 + other 370）已迁 515（other 367/370、画图 148/253），该轮余 108 条 blocked（需印刷图几何提取的 symmetry/pie-chart/net/construction 等）；**2026-12-30 16:11 第二轮已将 108 条全部改为确定性 `fill`（numeric/regex/formula，多空 allowPartial/rubric）并改写题干为同题可计算/读图/角度/距离/面数等规则题**（`tmp/qa-0580/opencode-progress2.md`、脚本 `opencode_convert_blocked2.py`、备份 `opencode-backup2/`）；0580 全库 JSON `kind:["ai"]`=0、DB AI short-answer=0、48 套 validate 0 新增、grading-audit 0、DB dry-run 0。注意此轮是文字/数值规则化降级，未保留交互作图控件；若要求「纯画图规则判断」需再把 pie-chart/bar/histogram/symmetry 等改成 dial/grid overlay 等控件。
+- **解析统一格式（2026-12-30 17:05）**：0580 全库 5523 个小问 explanation 已统一为 `**Step 1:** ...\n**Step 2:** ...\n**Step 3:** ...（2–4 步）\n**Answer:** ...`；改写流程保留原数学事实/数值，旧解析备份 `tmp/qa-0580/backup-explanations-2026-12-30.json`；注意 LaTeX 必须放在 `$...$` 内（含 Answer 行），货币 `\$` 不计入 `$` 配对检查，答案多行合并为单行；DB 旧 code 的 `s24-41-q*` 48 个 part 行需单独更新。
+
+### 0606 数学答案与步骤
+逐问核对原卷中的导数撇号、负号、指数、对数括号、复合函数定义域和端点。用原题复算再对照评分细则，尤其注意扫描件中分数线、度数符号和上下标。核查后问与修改前问的关系。分步输入要保存题图和原始条件，披露指定路线、权重与跟随分的限制。参考答案样例只能用于自洽测试。更新独立错例时记录 PDF 页码，见 igclass-conversion-audit 的 0606 回归说明。
+
+## 画图题 label 字母要求：grid.labels 与 requiredLabels（2026-12-31，#330769）
+
+- **硬规则**：`answerSpec.drawing.grid` 的题面/父题干只要明确要求学生在图上写字母/标注（`Label the image P` / `label it C` / `construct and label the position of L` / `Label the normal NL` / `Label the end of this line A` / `with the letter B`），就必须写 `grid.labels: ['C']`（多个按题面顺序，如 0625_s25_61 Q3(a): `['NL','B','A']`）。否则 `paperImport` 不会生成 `options.requiredLabels`，学生不标字母也能拿满分、提交按钮也不等标签。
+- **豁免（勿误加）**：`grid.mode:'region'` 的 `label the region R` 已由区域选择 `["R",x,y]` 强制；`grid.mode:'curves'` 的 `Label each graph` 由曲线 tab 名称（`y=f(x)`/`y=f⁻¹(x)`）承载，都不走自由文字标签，不要加 `labels`（会给正常作答判 0）。
+- **导入/判分联动**：
+  - `paperImport.ts` 由 `grid.labels` 生成 `options.requiredLabels` 和 `answer.labels` 示例锚点；多标签线图（0625 光线图）用 `grid.example:{lines,labels:[{text,at}]}` 显式固定每个字母锚点；无 example 时按答案点/线端点/曲线顺序生成（onCircle 点回退取 `answerBase.points`，不再落到 `[0,0]`）。
+  - `types/content.ts` `igclassGridRate` 的标签锚点取「判分标准答案 ∪ 学生自己画的合法几何」的点/线段/曲线，支持标签落在线上任意位置；约束型开放答案（圆周任意点、相似形、向量等）不再因标准答案只存一个示例点而误拒学生标签。单标签缺失仍整题 0（与既有规则一致）。
+- **工具链**：
+  - 全库扫描：`python3 .agents/skills/igclass-conversion-audit/scripts/drawing_label_audit.py`（2026-12-31 修前 `grid_drawings=408 with_labels=5 issues=7`，修后 `with_labels=12 issues=0`）。
+  - 静态校验：`validate_paper.py` 新增 `grid-label-missing`（同样豁免 region/curves/curve）。
+  - DB 同步：`node --env-file=.env --import tsx .agents/skills/igclass-paper-conversion/scripts/sync_drawing_labels_db.ts --apply <pid...>`（只改 `options.requiredLabels` 与 `answer.labels`，dry-run 必须 0；全库 408 个 grid 已对齐）。
+- **验收**：`computeIgclassRate('drawing', ...)` 对每个改动小问正例（带标签）rate=1、缺标签 rate=0；`modules/igclass/test/contentGrading.test.ts` 覆盖 onCircle 开放点标签与线上多标签；注意开发中 dev 种子会随 JSON mtime 自动回写 DB，仍以 sync 脚本 dry-run 0 为准。
+- **本批 7 处**：0580_m23_42 Q4(a)(ii)(a) P / (a)(ii)(b) Q、0580_m25_42 Q8(b) L、0580_w23_42 Q1(a)(i) K / (d)(i) P、0580_w25_11 Q2(b) C（#330769）、0625_s25_61 Q3(a) NL/B/A。
+
+## 数学填空答案控件与 Correct answer 显示（2026-12-31，#330795/#330774）
+
+- **硬规则（覆盖 regex 数学答案）**：单选空 `kind:['regex']` 只用于文本/短词；**纯数字答案（含负数/小数/带千分位的整数）一律 `kind:['numeric']`，`blanks` 写标准数值字符串（如 `-7`、`460 005`、`80.50`）**；**分数/带分数/根式/π 表达式一律 `kind:['formula']`（MathLive 输入框），`blanks` 写 LaTeX（如 `\frac{6}{13}`、`5\frac{1}{3}`、`12\pi`）**。不要把数学值写成 `^\s*[-−]\s*7\s*$` 这类正则：前端 Correct answer 由正则采样生成，会把 `-7` 显示成 `7`、把 `5/3` 混成 `51/3`，且不会出现 MathLive 控件。
+- **带容差的旧正则转 formula**：若原 regex 接受近似小数（如 `6/13|0.46\d*`、`5 1/3|16/3|5.3+`），转 formula 时在 `answerSpec.rubric.awards` 里加 `totalMarks` + 单条 `marks` 的 `anyOf: [expression(LaTeX), numeric(值, tolerance)]`；tolerance 由原正则小数前缀推出（重复小数 `x.3+` 用 0.5×10^-(位数+1)，普通截断前缀用 |值-前缀|+10^-(位数+1)，不要用会把 5.3 当对的粗容差）。
+- **带分数求值**：`useIgclassFormula.ts` `igclassLatexToExpr` 新增 mixed number 折叠：`5\frac{1}{3}` / `5 1/3` / `2\dfrac{2}{3}` → `(5+(1)/(3))`（仅整数+数字分母分子折叠，`2\frac{x}{3}` 仍是乘法）；否则 `5\frac{1}{3}` 会被 mathjs 当 5×1/3。单测 `mathsDeterministic.test.ts` 覆盖 `5\frac{1}{3} ≡ 16/3`、`5.3` 判错。
+- **Correct answer 采样函数兜底**：`useIgclassAnswerText.ts` `sampleFromRegex` 的字符类现在保留显式正负号（`[-−]7` → `-7`），即使旧卷仍有负号 regex 也不会显示成正数（`answerText.test.ts` 加用例）。
+- **本批全库迁移（2026-12-31）**：0580 112 卷 + 0606/0625/9618 共 116 卷 699 小问：`regex → numeric` 572（0580 567、0606 1、0625 1、9618 3；仅处理能验证拒绝错误邻近值的纯数值单空）、`regex → formula` 127（0580，含 0580_w25_11 Q28 带分数 `5\frac{1}{3}`、0580_w25_11 Q7(a) `-7` 等）。DB 同步用 `.agents/skills/igclass-paper-conversion/scripts/sync_fill_answers_db.ts --codes <codes.json> --apply`（只改 `payload.answer` 与 `options.regex/formula/numeric/numericRules/rubric/example`，dry-run 0）；原文件备份 `tmp/qa-0580/backup-papers-mathregex-20261231/`。
+- **防再发**：`validate_paper.py` 新增 `math-answer-as-regex (numeric expected)` / `(formula/MathLive expected)`；`igclass-conversion-audit/scripts/math_regex_audit.py` 全库复扫（现 `papers=1740 single_regex_blanks=13097 issues=0`，报告 `reports/math-regex-audit.json`）。约束类不等式（`x > 1/3`、`k < 2/9` 等）与多值列举/含字母表达式不在单值迁移范围；后续按同规则逐题人工迁 formula。
+
+## 填空题 MathLive 控件策略与 Correct answer 用户作答回显（2026-12-31）
+
+- **数学课程填空题一律 MathLive**：`igcse-0580`、`igcse-0606`、`alevel-9709`、`alevel-9231`、`math-g1/g2/g3`（判定：`isMathCourseItem` 看 code 前缀 `0580|0606|9709|9231|math-g` 或 `payload.meta.variant` 的 `0580/…` 等，兼容 `s24-41` 这类自定 codeBase）的 **所有 fill 空** 都用 `IgclassFormulaInput`（MathLive），不再按 `formula` flag 判断；包括常规/block/inline/slot 四类填空模板。
+- **其它科目按答案是否必须 MathLive 决定**：`fillBlankNeedsMathLive`（`modules/igclass/utils/fillSymbols.ts`）——`options.formula[i]` 直接 true；`numeric`/`keywords` 保持普通输入；其余用 `example`（优先）或 regex 采样/标准答案判断：含 LaTeX 命令、`√∛π±≤≥≠∞∅∩∪∈∉⊂⊆ℕℤℚℝ`/希腊字母、上下标 `^ _`、分数 `a/b`、或 regex 中的 `\frac/\sqrt/\pi/\le...` 才启用。实测全库：数学课程 11048/11048 个 fill 全 MathLive；非数学 2656 个 fill 中 9 个（14 空，化学式下标/⇌/Ω）需 MathLive，普通英文/数字/代码空不变。
+- **答案隐藏前注入渲染提示**：`hideIgclassScheme` 在删除 `answer` 前计算 `options.mathLive: boolean[]`（与 `symbols` hint 一起），`hideIgclassItem` 传入 `{code,type}`；复合题子题递归传子 `code/type`；对没有 `options` 的 math-g fill 自动创建 options。`IgclassFill.isFormulaBlank` 依次看 `formula` flag、`options.mathLive[i]`、本机 `isMathCourseItem`，最后本地 fallback，确保答案隐藏时也正确选控件；切到 MathLive 的空自动隐藏旧 Symbols 工具条。
+- **Correct answer 显示逻辑**：`IgclassQuestion.vue` / `IgclassComposite.vue` 结果卡新增 `formatIgclassUserAnswerText(type,payload,userAnswer,t)`（`useIgclassAnswerText.ts`）：`correct=true` 且能格式化用户作答时显示用户输入内容（fill 的 MathLive LaTeX 用 `$...$`，numeric `-7` 原样，选择/匹配/排序/分类/变换/true_false 均可读）；答错或用户作答为空/不可展示（drawing 等）回退现有默认 `formatIgclassAnswerText` 合理答案。Show answer 预填等同理。
+- 测试：`modules/igclass/test/mathLiveInput.test.ts`（数学课程探测、MathLive 判定、hide hint）、`answerText.test.ts` 新增 `formatIgclassUserAnswerText` 用例（57→ 更多单测全绿）。
+
+### 两分多选题的 B1
+
+按 MS 分别记录选对和多选的数量。若各组合只给一半分，在 `answerSpec.multipleChoice.halfCredit` 列出精确的 `{correct, extra}` 组合。满分仍要求选项集合完全相同。仅按命中数设 thresholds 会误收错选。0580_s26_32 Q15(b) 的组合为 (1,0)、(2,0)、(3,1)，用户仅要求实现 B1。0580_s22_12 Q16 识别无理数归 C1.1。运行逐卷审核脚本 `multiple_choice_0580.mts` 验证导入结果。
+
+### 排序题的部分分与揭示
+按原始 QP 的印刷顺序编号，独立换算数值并对照原始 MS。仅当两分题明确允许其余项有序得 B1 时设置 `timeline.oneMisplaced`。有换算 M1 时按 MS 配置 `conversions` 的单位、精度和最少项数，按原索引收集过程，B1 与 M1 取高。核对平方、负指数、近似号、单位和父题重复图。揭示必须读取标准顺序，禁止再次洗牌覆盖。0580 运行相邻审核技能的 `scripts/timeline_0580.mts`，所有排列与过程样例须符合 MS。

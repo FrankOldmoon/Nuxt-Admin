@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test'
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 2 })
+await page.goto('http://localhost:3000/paper/0580_s26_33?mode=test', { waitUntil: 'domcontentloaded', timeout: 60000 })
+await page.waitForTimeout(5000)
+const el = page.locator('#q-17').first(); await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(800)
+const rect = await page.evaluate(() => { const i=document.querySelector('#q-17 img'); const r=i.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height} })
+console.log(JSON.stringify(rect))
+await page.screenshot({ path: '/tmp/q17_dot5.png', clip: { x: rect.x + rect.w - 60, y: rect.y + rect.h - 22, width: 70, height: 30 } })
+await browser.close()

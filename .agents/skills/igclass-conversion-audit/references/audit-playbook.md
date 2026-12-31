@@ -30,8 +30,8 @@ EOF
 - 源卷目录约定：`modules/igclass/papers/igcse_<code>|alevel_<code>/<年份>/<MonthYear>/*_qp.pdf` 与同名 `_ms.pdf`。JSON 在 `modules/igclass/server/data/papers/<code>_<session><yy>_<paper>.json`（`m`=March，`s`=June，`w`=November）。
 - 先核对源 `_qp.pdf` 数 = JSON 数；再按年/场次/卷别核对。已见合法缺口：`0620` 2023–2025 11 月场各 17 卷（源目录没有 51 卷 PDF）；`0478` 2026 年 3 月只有 12/22、6 月为 11–13/21–23；`0625` 2026 年 3 月仅 62。不要按“完整考试日历”补卷。
 - 每卷核对：`questions[].number` 不重复；同一题 `parts[].label` 不重复；卷总分与 QP 封面/MS 一致。`0620` 参考值：选择题 40；理论 80（`0620_m26_32` 为 79，因 3(d)(iv) 撤题）；实验 40。其他学科以原卷为准。
-- 小问级结构：0 个空 `answerSpec`；选择/多选选项数与 `choice.answer` 范围合法；非选择题 `officialAnswer` 不空；`needsDiagram=true` 必有 `figure`，以 `Option A–D` 占位的选择题必须有图（图可能承载选项文字）。
-- 配图格式：inline `<svg>`、`<div>…<svg>`、Markdown 图片、`<img>`；检查外部 `/igclass-assets/...` 路径在 `public/` 下存在。静态存在不代表视觉正确，需按需截图/抽检。
+- 小问级结构：0 个空 `answerSpec`；选择/多选选项数与 `choice.answer` 范围合法；非选择题 `officialAnswer` 不空；`needsDiagram=true` 必有图——**2026-12-30 图文混排后“有图”= content（`part.text` / `question.stem`）里的 `<svg>` / `<img>` / `![alt](url)`，或交互答题画布 `figureSpec` / `part.figure`**（旧 `figure/stemFigure` 只作历史数据核对）；以 `Option A–D` 占位的选择题必须有图（图可能承载选项文字）。
+- 配图格式：content 内嵌 inline `<svg>`、外链 `<img src="/igclass-assets/...">`、Markdown `![alt](url)`（块级独占一行 / 内联与文字同行）；`<div>…<svg>` 旧式；检查外部 `/igclass-assets/...` 路径在 `public/` 下存在。静态存在不代表视觉正确，需按需截图/抽检。
 
 ## 2. 组件级审计口径
 
@@ -98,7 +98,7 @@ for pg in doc:
 
 ## 4. 判分类型与 AI 分诊
 
-- 读 `paperImport.ts` 的映射：`answerSpec.choice` → `single_choice`；`kind:['ai']` → `short-answer` + `aiRubric`；`blanks` + `kind:['regex']` → `fill`；`exact` → 真值表 `fill`；`computing`/`matching`/`select`/`construction`/`hotspot`/`numeric` 等按各自代码路径；化学 `rubric.chemistry.kind` 见 `types/chemistry.ts`。
+- 读 `paperImport.ts` 的映射：`answerSpec.choice` → `single_choice`；`kind:['ai']` → `short_answer` + `aiRubric`；`blanks` + `kind:['regex']` → `fill`；`exact` → 真值表 `fill`；**`answerSpec.drawing`（mode=grid/venn/numberline/hotspot/dial）→ `type='drawing'`**（grid 的 payload 带 `options.kind='grid'` 与 grid 交互 mode；旧顶层 `answerSpec.grid/venn/...` 也已迁移）；`computing`/`matching`/`select`/`construction`/`numeric` 等按各自代码路径；化学 `rubric.chemistry.kind` 见 `types/chemistry.ts`。
 - 覆盖率用两个口径：**小问数**与**分值**；不要只报小问占比（化学中 AI 题多为 2–6 分，分值占比如实更高）。
 - AI 分诊优先复用学科脚本/分类器：`modules/igclass/scripts/cspapers/triage_9618.py`（13 类 CS 阻塞）、`modules/igclass/scripts/igcse0620/review2026.py`（列表/方程式/点叉/结构/图线/计算/表格/解释等）、`igcse0610`、`igcse0625` 等；新学科可先用 `audit_subject.py` 的通用类别，再按指令关键词定制。
 - 报告表格至少列：类别、小问数、分值、建议控件、备注。区分“已配置规则”和“仅有候选”。
@@ -193,7 +193,7 @@ QA_COOKIE=/tmp/qa<SUBJECT>.cookie node .agents/skills/igclass-conversion-audit/s
 - **批量页面审计的 `ECONNREFUSED` / `ERR_ABORTED` 不是论文缺陷**：同时有其他会话/进程在重启同一端口 3000 的 dev 时，批量 `paper_check_audit.mjs` 会出现连接被拒或 `page.goto: net::ERR_ABORTED`；这是服务端断连，不是答案或页面问题。先 `curl -s -o /dev/null -w '%{http_code}' -b <cookie> http://127.0.0.1:3000/paper-check/...` 确认 200 再重跑失败卷；审计结果 JSON 若缺 `chipOverlaps`/`chipClipped` 字段说明是旧脚本产物，需重跑。另外 `pgrep -fl "关键字"` 可能输出整条 sandbox 包装命令（把日志撑爆），看监听用 `lsof -nP -iTCP:3000 -sTCP:LISTEN` 即可。
 - **改 overlay 生成器后必须跨学科回归混淆卷**：0478 的修复（`pno<1`、marks 去非 ASCII、槽位匹配顺序）会波及 0580/0606/0610/0625 的混淆卷。2026-12-27 实测：0580_s26_11 的 Q3 被错绑到 Q4 锚点（不是 pno 问题，而是 marks 锚点让某 slot 变 active 打乱标签学习 + Q1/Q3/多位数题号无邻行文本漏检 + `\x1c` 被 `strip()` 吞掉导致 raw 撞名被过滤）；0606_s25_11 3→19、0610_m22_12 Q1–Q3 从 p3 回到 p2、0625_m24_22 Q1–Q4 回到 p2，这三者是修复。改完必须拿备份 answers.json 逐卷核对 diff，确认变化全是「fallback → 正确锚点/correct page」而不是错位。
 
-- `needsDiagram-without-figure`：脚本曾只检查本 part 的 `figure`，对 `figureFrom` 引用同题前一小问图、`figureSpec`、`stemFigure` 全部误报（0580 新批 1433 条）。已在 `scripts/audit_subject.py` 解析 `figureFrom`/`figureSpec`/`stemFigure` 后清零；报告里如再出现先看这些字段。
+- `needsDiagram-without-figure`：脚本曾只检查本 part 的 `figure`，对 `figureFrom` 引用同题前一小问图、`figureSpec`、`stemFigure` 全部误报（0580 新批 1433 条）。**2026-12-30 图文混排后**再改为：有 content 内嵌图（`<svg>`/`<img>`/`![alt](url)`，含整题共享图只写在 stem/首个小问）或有 content 图 / `figureSpec` 的都算“有图”，0580 由 1883 → **8**（剩余 8 条为 4 道纯文字/表格题 `needsDiagram` 误标，实际无图）。报告里如再出现先看该题整题 content 是否含图。
 - `ligature-dropped`：数学题里的点/线/三角形名 `$RST$`/`$PQRS$` 大小写不敏感命中 `rst`（假 `first` 丢字）。已在脚本中先剥离 `$...$`/`$$...$$` 再扫 ligature（0580 8 条全为误报，可改 `w23_32 Q8` 三角形 RST 核对）。
 - `paper_check_audit` 并发注意：仅保留一个 dev server（本机 3000 用了 `--host 127.0.0.1` + 8GB heap）；并行跑多个审计时如果 `curl http://127.0.0.1:3000/` 拒连/挂起是服务进程问题，不是页面缺陷（会出现成批 `ERR_CONNECTION_REFUSED` 假失败），先停 worker、重启单实例再复跑。
 
@@ -278,3 +278,29 @@ QA_COOKIE=/tmp/qa<SUBJECT>.cookie node .agents/skills/igclass-conversion-audit/s
 - 批量注意：并发 2 跑 127 套 full-attempt 约 1–1.5 小时；每 12 套一批更新进度；`qa_db_snapshot restore+verify` 必须在所有负例/LLM 测试后执行；本轮实际 restore 清理 4,803 mistakes 行并 verify 通过。
 
 - 0478 分诊时核对 multipleChoice 的实际导入类型，通用 other 不能直接当作非规则题。搜索 MS 的 removed from the question paper，库内仍列分的撤题要单列。
+
+## 15. 图文混排 content 口径（2026-12-30 迁移 + 脚本补齐）
+
+原卷展示图现在直接写在题干 content（`part.text` / `question.stem`）的 Markdown 里；`figure` / `stemFigure` / `figureFirst` / `stemFigureFirst` / `figureFrom` 已从 JSON/DB 清零（历史段落里仍可能提到，按“历史核对依据”读）。**审核「有图」判定 = content 含 `<svg>` / `<img>` / `![alt](url)`**，或交互答题画布 `figureSpec` / `part.figure`（drawing grid/venn/hotspot/dial/numberline、fill slots、short_answer maths）。
+
+- 图的形式：内联 `<svg …>…</svg>`、外链 `<img src="/igclass-assets/papers/<pid>/<file>.svg">`、Markdown `![alt](url)`；单独成段=块级居中，与文字同段=内联。
+- 共享图只在 `question.stem`（或首次出现的小问 `part.text`）写一次；小问专属图写在该小问的 `part.text`。
+- 脚本如何判（2026-12-30 已补齐）：
+  - `audit_subject.py`：`needsDiagram-without-figure` 按“整题 content 有图”豁免（含兄弟小问共享图），0580 1883 → 8。
+  - `figure_provenance_audit.py`：`figure-missing` / `figure-spec-replacement` 计入 content 图；0580 figure-missing 1577 → 37、spec-replacement 147 → 31。
+  - `stem_figure_audit.py`：改写为 content 版只读对比（content stem 图块位置 vs OCR）：`ok` / `figure-only` / `content-order-mismatch` / `manual`；不再写 `stemFigureFirst`，无 `--apply`。
+  - `figure_order_audit.py`：改写为 content 版（part.text 图块位置 vs OCR）：`ok` / `content-order-mismatch` / `manual`；不再写 `figureFirst`，无 `--apply`。
+  - `mk_review_report.py`：`own_img()` 按 content Markdown 块顺序推「图文顺序」列；「图片」列区分 无图 / 原卷矢量裁图 / 交互答题区（content 内嵌图）。
+- 手工核对：对照 `/paper-check` 的 DOM 顺序（文字→图→文字）与原卷 QP；图在上/段间/下必须与 content 中块位置一致（`content-order-mismatch` 才需改）。
+- 遗留项：`grading-audit` 的 `diagram-review` 仍只认旧 figure 字段（内嵌 SVG 误报，需人工定性）；`validate_paper.py` 的 figure 字段循环只查旧字段（content 内嵌 SVG 的 XML/体积校验在 `migrate-figures-to-content.ts` 里做）。
+
+### 16. 手绘 SVG（content 篇）批量修复记录（2026-12-30 晚）
+
+- 72 条 content 手绘（+1 stem 手绘 s24_41 Q6，共 73 命中）修完：
+  - **A 类 29 条**：同题已有 PDF 裁图（`figure` 字段 / stem `<svg>` / 外链 `<img>`），按 bbox IoU≥0.5 复用其 markup，替换 `part.text` 里的手绘 svg（不新建文件）。
+  - **B 类 44 条**：无同题裁图 → 用「drawings 聚簇 + 短标签」bbox 从 QP 整页 SVG 重裁（`svgcrop.extract`，>200KB 走外链 `public/papers/<pid>/q<qn>_<lab>_fig.svg`）。
+    - 算法：`clusters_of`（drawings 过滤 页面大块/细碎噪点，按 y 近邻 18pt 聚簇）→ 按 `[data-active-question]` 无 anchor 时取与 overlay `anchor.y` 最近的大簇（过滤 40×25 以下的角标 cluster）→ `grow_bbox`：外扩 pad 5；只收「整行 short label」：宽 14–130、长≤30、非 4 词以上句子、非 `(a)/[1]` 号；**y 与簇重叠±8pt 的轴标签收；簇上下方的行只收 `^[−-]?\d+(\.\d+)?$` 单数字刻度**；grow≤16。
+    - 跨页：part 自己的 page 找不到簇 → 本题其它 page 找，按 viewBox 宽高比与手绘 svg 的宽高比最接近的簇（s25_32 Q12(a)(i)・s26_42 Q8(c)・s26_43 Q11(c)）。
+  - 校验：全量 `validate_paper.py` 的 `content <svg>` 命中 88→0；`figure_provenance_audit` 的 `svg-hand-authored` 73→0；`audit_subject` 不变（8 条 needsDiagram 是文字/表格题）。DB 同步：`seedPapers()`（`tsx --tsconfig .nuxt/tsconfig.server.json`，靠 mtime 增量重 seed；DB 现在是 `content` 列，旧的 `sync-figures-content-db.ts` 用 `title` 列已失效）。DB 查 `tags->>0 like '0580_%' and content ~ '<text'` = 0。
+  - 备份：`/tmp/backup-hand-recrop/<pid>.json`（A 前）/ `.json.B_class`（B 前）。
+- 教训：`find_figure_bbox` 对「整页多个图形/图文混排」会过宽；`clusters_of` 聚簇有时会把整页的大块（W-60）滤掉造成空；anchor.y 是答案线不是图位置（取最近大簇 + 宽高比匹配最稳）；garbled 字体（Symbol）会让一个句子的每个字符成一个 span，`_line_is_short_label` 要按整行文本判断并拒单字符碎片，否则会把题干行圈进图。

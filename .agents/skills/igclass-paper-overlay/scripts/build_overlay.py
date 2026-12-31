@@ -71,6 +71,9 @@ def collect_papers(subjects=None):
                 if not f.lower().endswith('.pdf'):
                     continue
                 parsed = parse_paper_pdf_name(f)
+                if slug == 'alevel-9709':
+                    from alevel_sources import verified_source
+                    parsed = verified_source(os.path.join(dp, f), parsed)
                 if not parsed:
                     # Cambridge listening/speaking MS files etc. are simply ignored
                     continue
@@ -565,6 +568,8 @@ def build_one(pid, paths, json_data, ms_rows, explanations, render_svg=True):
         events = filter_readable_questions(events, exp)
     decode = learn_decode(events, exp) if style == 'obfuscated' else None
     qs = build_questions(events, decode=decode)
+    if pid.startswith('9') and style == 'obfuscated':
+        qs = [q for q in qs if q['qev'] is not None]
     if style == 'obfuscated':
         # Assign question numbers by aligning detected q-glyph events to the expected
         # question numbers from JSON, requiring a consistent glyph->digit mapping.
@@ -760,6 +765,10 @@ def build_one(pid, paths, json_data, ms_rows, explanations, render_svg=True):
         d = fitz.open(qp_path)
         for i, pg in enumerate(d, start=1):
             svg = pg.get_svg_image(text_as_path=True)
+            if pid.startswith('9868_'):
+                # The path glyphs are sufficient. Control CIDs in data-text
+                # produce invalid XML character references in some editions.
+                svg = re.sub(r' data-text="[^"]*"', '', svg)
             # minify inter-tag whitespace safely
             svg = re.sub(r'>\s+<', '><', svg)
             with open(os.path.join(svg_dir, f'p{i:02d}.svg.gz'), 'wb') as fh:
@@ -809,6 +818,8 @@ def main():
         ms_rows = []
         if jd is None and 'MS' in paths:
             ms_rows = parse_ms(paths['MS'])
+            if pid.startswith('9'):
+                ms_rows = [r for r in ms_rows if clean_ms(r['answer'])]
         d = build_one(pid, paths, jd, ms_rows, expl.get(pid, {}), render_svg=not args.no_svg)
         s = d['stats']
         print(f"{pid} {d['style']:10s} parts={s['total']} anchored={s['anchored']} fallback={s['fallback']} expl={s['withExplanation']}")

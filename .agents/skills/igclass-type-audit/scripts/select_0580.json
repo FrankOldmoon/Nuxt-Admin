@@ -1,0 +1,1527 @@
+{
+ "0580-m23-42-q11@(e)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2023/March/0580_m23_42_QP.pdf",
+   {
+    "page": 18,
+    "x0": 41,
+    "y0": 59.9,
+    "x1": 557,
+    "y1": 791.1,
+    "w": 595.3,
+    "h": 841.9
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2023/March/0580_m23_42_MS.pdf",
+   {
+    "page": 15,
+    "x0": 59.5,
+    "y0": 232.4,
+    "x1": 782.4,
+    "y1": 256.8,
+    "w": 841.9,
+    "h": 595.3
+   }
+  ],
+  "options": [
+   "f(x)=2x-1",
+   "g(x)=3x+2",
+   "h(x)=1/x,x≠0",
+   "j(x)=x^2"
+  ],
+  "slots": [
+   "(e)"
+  ],
+  "correct": [
+   2
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "E2.13"
+ },
+ "0580-m25-32-q4@(a)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/March/0580_m25_32_QP.pdf",
+   {
+    "page": 4,
+    "x0": 61,
+    "y0": 56,
+    "x1": 551,
+    "y1": 403.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/March/0580_m25_32_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 201.9,
+    "x1": 539.2,
+    "y1": 225.2,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "30",
+   "31",
+   "32",
+   "33",
+   "34",
+   "35",
+   "36",
+   "37",
+   "38",
+   "39"
+  ],
+  "slots": [
+   "(a)"
+  ],
+  "correct": [
+   9
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-m25-32-q4@(b)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/March/0580_m25_32_QP.pdf",
+   {
+    "page": 4,
+    "x0": 61,
+    "y0": 56,
+    "x1": 551,
+    "y1": 403.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/March/0580_m25_32_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 225.2,
+    "x1": 539.2,
+    "y1": 247.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "30",
+   "31",
+   "32",
+   "33",
+   "34",
+   "35",
+   "36",
+   "37",
+   "38",
+   "39"
+  ],
+  "slots": [
+   "(b)"
+  ],
+  "correct": [
+   5
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-m25-32-q4@(c)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/March/0580_m25_32_QP.pdf",
+   {
+    "page": 4,
+    "x0": 61,
+    "y0": 56,
+    "x1": 551,
+    "y1": 403.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/March/0580_m25_32_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 247.8,
+    "x1": 539.2,
+    "y1": 271.2,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "30",
+   "31",
+   "32",
+   "33",
+   "34",
+   "35",
+   "36",
+   "37",
+   "38",
+   "39"
+  ],
+  "slots": [
+   "(c)"
+  ],
+  "correct": [
+   7
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-m25-32-q4@(d)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/March/0580_m25_32_QP.pdf",
+   {
+    "page": 4,
+    "x0": 61,
+    "y0": 56,
+    "x1": 551,
+    "y1": 403.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/March/0580_m25_32_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 271.2,
+    "x1": 539.2,
+    "y1": 294.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "30",
+   "31",
+   "32",
+   "33",
+   "34",
+   "35",
+   "36",
+   "37",
+   "38",
+   "39"
+  ],
+  "slots": [
+   "(d)"
+  ],
+  "correct": [
+   2
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-m25-32-q4@(e)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/March/0580_m25_32_QP.pdf",
+   {
+    "page": 4,
+    "x0": 61,
+    "y0": 56,
+    "x1": 551,
+    "y1": 403.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/March/0580_m25_32_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 294.5,
+    "x1": 539.2,
+    "y1": 317.1,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "30",
+   "31",
+   "32",
+   "33",
+   "34",
+   "35",
+   "36",
+   "37",
+   "38",
+   "39"
+  ],
+  "slots": [
+   "(e)"
+  ],
+  "correct": [
+   8
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.13"
+ },
+ "0580-m26-22-q3@(a)(i)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2026/March/0580_m26_22_QP.pdf",
+   {
+    "page": 4,
+    "x0": 64,
+    "y0": 58.1,
+    "x1": 550,
+    "y1": 639.2,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2026/March/0580_m26_22_MS.pdf",
+   {
+    "page": 6,
+    "x0": 72.6,
+    "y0": 162.9,
+    "x1": 539.3,
+    "y1": 185.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "-50",
+   "-11",
+   "9",
+   "15",
+   "27",
+   "50",
+   "83"
+  ],
+  "slots": [
+   "(a)(i)"
+  ],
+  "correct": [
+   6
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-m26-22-q3@(a)(ii)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2026/March/0580_m26_22_QP.pdf",
+   {
+    "page": 4,
+    "x0": 64,
+    "y0": 58.1,
+    "x1": 550,
+    "y1": 639.2,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2026/March/0580_m26_22_MS.pdf",
+   {
+    "page": 6,
+    "x0": 72.6,
+    "y0": 185.8,
+    "x1": 539.3,
+    "y1": 208.9,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "-50",
+   "-11",
+   "9",
+   "15",
+   "27",
+   "50",
+   "83"
+  ],
+  "slots": [
+   "(a)(ii)"
+  ],
+  "correct": [
+   4
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s23-31-q1@(g)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2023/June/0580_s23_31_QP.pdf",
+   {
+    "page": 3,
+    "x0": 37,
+    "y0": 59.8,
+    "x1": 554,
+    "y1": 413.9,
+    "w": 595.3,
+    "h": 841.9
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2023/June/0580_s23_31_MS.pdf",
+   {
+    "page": 4,
+    "x0": 49.6,
+    "y0": 403.1,
+    "x1": 545.7,
+    "y1": 427.6,
+    "w": 595.2,
+    "h": 842.0
+   }
+  ],
+  "options": [
+   "-0.67",
+   "√123",
+   "√49",
+   "5/9",
+   "3.142"
+  ],
+  "slots": [
+   "(g)"
+  ],
+  "correct": [
+   1
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s24-43-q5@(a)(iv)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2024/June/0580_s24_43_QP.pdf",
+   {
+    "page": 11,
+    "x0": 29,
+    "y0": 62.0,
+    "x1": 557,
+    "y1": 754.9,
+    "w": 595.3,
+    "h": 841.9
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2024/June/0580_s24_43_MS.pdf",
+   {
+    "page": 6,
+    "x0": 49.9,
+    "y0": 447.3,
+    "x1": 546.0,
+    "y1": 471.7,
+    "w": 595.2,
+    "h": 842.0
+   }
+  ],
+  "options": [
+   "tangent",
+   "asymptote",
+   "root",
+   "perpendicular"
+  ],
+  "slots": [
+   "(a)(iv)"
+  ],
+  "correct": [
+   1
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C2.11"
+ },
+ "0580-s25-11-q4@(a)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_11_QP.pdf",
+   {
+    "page": 4,
+    "x0": 64,
+    "y0": 58.1,
+    "x1": 550,
+    "y1": 332.0,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_11_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 221.5,
+    "x1": 539.2,
+    "y1": 244.1,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "7",
+   "27",
+   "39",
+   "49",
+   "99",
+   "112"
+  ],
+  "slots": [
+   "(a)"
+  ],
+  "correct": [
+   5
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s25-11-q4@(b)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_11_QP.pdf",
+   {
+    "page": 4,
+    "x0": 64,
+    "y0": 58.1,
+    "x1": 550,
+    "y1": 332.0,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_11_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 244.1,
+    "x1": 539.2,
+    "y1": 267.4,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "7",
+   "27",
+   "39",
+   "49",
+   "99",
+   "112"
+  ],
+  "slots": [
+   "(b)"
+  ],
+  "correct": [
+   3
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s25-11-q4@(c)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_11_QP.pdf",
+   {
+    "page": 4,
+    "x0": 64,
+    "y0": 58.1,
+    "x1": 550,
+    "y1": 332.0,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_11_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 267.4,
+    "x1": 539.2,
+    "y1": 290.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "7",
+   "27",
+   "39",
+   "49",
+   "99",
+   "112"
+  ],
+  "slots": [
+   "(c)"
+  ],
+  "correct": [
+   0
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s25-11-q4@(d)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_11_QP.pdf",
+   {
+    "page": 4,
+    "x0": 64,
+    "y0": 58.1,
+    "x1": 550,
+    "y1": 332.0,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_11_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 290.8,
+    "x1": 539.2,
+    "y1": 313.4,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "7",
+   "27",
+   "39",
+   "49",
+   "99",
+   "112"
+  ],
+  "slots": [
+   "(d)"
+  ],
+  "correct": [
+   0
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s25-13-q10@(a)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_13_QP.pdf",
+   {
+    "page": 9,
+    "x0": 64,
+    "y0": 59.1,
+    "x1": 550,
+    "y1": 726.6,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_13_MS.pdf",
+   {
+    "page": 8,
+    "x0": 71.5,
+    "y0": 253.5,
+    "x1": 540.5,
+    "y1": 289.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "Line A intersects line B",
+   "Line A has a steeper gradient than line B",
+   "Line A is perpendicular to line B",
+   "Line A is parallel to line B",
+   "Line A and Line B intersect the y-axis at the same point"
+  ],
+  "slots": [
+   "(a)"
+  ],
+  "correct": [
+   3
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C3.6"
+ },
+ "0580-s25-33-q1@(a)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_33_QP.pdf",
+   {
+    "page": 3,
+    "x0": 61,
+    "y0": 56,
+    "x1": 551,
+    "y1": 354.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_33_MS.pdf",
+   {
+    "page": 7,
+    "x0": 27.0,
+    "y0": 81.0,
+    "x1": 585.0,
+    "y1": 105.0,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "2",
+   "6",
+   "16",
+   "18",
+   "24",
+   "26",
+   "27",
+   "33"
+  ],
+  "slots": [
+   "(a)"
+  ],
+  "correct": [
+   4
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s25-33-q1@(b)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_33_QP.pdf",
+   {
+    "page": 3,
+    "x0": 61,
+    "y0": 56,
+    "x1": 551,
+    "y1": 354.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_33_MS.pdf",
+   {
+    "page": 7,
+    "x0": 71.5,
+    "y0": 104.5,
+    "x1": 540.5,
+    "y1": 128.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "2",
+   "6",
+   "16",
+   "18",
+   "24",
+   "26",
+   "27",
+   "33"
+  ],
+  "slots": [
+   "(b)"
+  ],
+  "correct": [
+   2
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s25-33-q1@(c)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_33_QP.pdf",
+   {
+    "page": 3,
+    "x0": 61,
+    "y0": 56,
+    "x1": 551,
+    "y1": 354.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_33_MS.pdf",
+   {
+    "page": 7,
+    "x0": 71.5,
+    "y0": 128.0,
+    "x1": 540.5,
+    "y1": 151.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "2",
+   "6",
+   "16",
+   "18",
+   "24",
+   "26",
+   "27",
+   "33"
+  ],
+  "slots": [
+   "(c)"
+  ],
+  "correct": [
+   6
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s25-43-q3@(a)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_43_QP.pdf",
+   {
+    "page": 3,
+    "x0": 64,
+    "y0": 508.5,
+    "x1": 550,
+    "y1": 659.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_43_MS.pdf",
+   {
+    "page": 6,
+    "x0": 72.0,
+    "y0": 211.5,
+    "x1": 538.5,
+    "y1": 237.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "2/5",
+   "√15",
+   "23",
+   "√144",
+   "-2",
+   "0.8"
+  ],
+  "slots": [
+   "(a)"
+  ],
+  "correct": [
+   2,
+   3
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s25-43-q3@(b)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_43_QP.pdf",
+   {
+    "page": 3,
+    "x0": 64,
+    "y0": 508.5,
+    "x1": 550,
+    "y1": 659.5,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/June/0580_s25_43_MS.pdf",
+   {
+    "page": 6,
+    "x0": 72.0,
+    "y0": 237.8,
+    "x1": 538.5,
+    "y1": 264.9,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "2/5",
+   "√15",
+   "23",
+   "√144",
+   "-2",
+   "0.8"
+  ],
+  "slots": [
+   "(b)"
+  ],
+  "correct": [
+   1
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s26-11-q1@(a)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_11_QP.pdf",
+   {
+    "page": 3,
+    "x0": 64,
+    "y0": 82.7,
+    "x1": 548,
+    "y1": 444.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_11_MS.pdf",
+   {
+    "page": 8,
+    "x0": 58.9,
+    "y0": 96.1,
+    "x1": 732.0,
+    "y1": 131.1,
+    "w": 792.0,
+    "h": 612.0
+   }
+  ],
+  "options": [
+   "1.694",
+   "√18",
+   "6",
+   "6.666",
+   "7",
+   "√225",
+   "25",
+   "27",
+   "39",
+   "56",
+   "1000"
+  ],
+  "slots": [
+   "(a)"
+  ],
+  "correct": [
+   2,
+   9,
+   10
+  ],
+  "marks": 1,
+  "rule": "anySubset",
+  "syllabus": "C1.1"
+ },
+ "0580-s26-11-q1@(b)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_11_QP.pdf",
+   {
+    "page": 3,
+    "x0": 64,
+    "y0": 82.7,
+    "x1": 548,
+    "y1": 444.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_11_MS.pdf",
+   {
+    "page": 8,
+    "x0": 58.9,
+    "y0": 131.1,
+    "x1": 732.0,
+    "y1": 154.1,
+    "w": 792.0,
+    "h": 612.0
+   }
+  ],
+  "options": [
+   "1.694",
+   "√18",
+   "6",
+   "6.666",
+   "7",
+   "√225",
+   "25",
+   "27",
+   "39",
+   "56",
+   "1000"
+  ],
+  "slots": [
+   "(b)"
+  ],
+  "correct": [
+   4
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s26-11-q1@(c)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_11_QP.pdf",
+   {
+    "page": 3,
+    "x0": 64,
+    "y0": 82.7,
+    "x1": 548,
+    "y1": 444.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_11_MS.pdf",
+   {
+    "page": 8,
+    "x0": 58.9,
+    "y0": 154.1,
+    "x1": 732.0,
+    "y1": 177.2,
+    "w": 792.0,
+    "h": 612.0
+   }
+  ],
+  "options": [
+   "1.694",
+   "√18",
+   "6",
+   "6.666",
+   "7",
+   "√225",
+   "25",
+   "27",
+   "39",
+   "56",
+   "1000"
+  ],
+  "slots": [
+   "(c)"
+  ],
+  "correct": [
+   6
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s26-11-q1@(d)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_11_QP.pdf",
+   {
+    "page": 3,
+    "x0": 64,
+    "y0": 82.7,
+    "x1": 548,
+    "y1": 444.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_11_MS.pdf",
+   {
+    "page": 8,
+    "x0": 58.9,
+    "y0": 177.2,
+    "x1": 732.0,
+    "y1": 200.1,
+    "w": 792.0,
+    "h": 612.0
+   }
+  ],
+  "options": [
+   "1.694",
+   "√18",
+   "6",
+   "6.666",
+   "7",
+   "√225",
+   "25",
+   "27",
+   "39",
+   "56",
+   "1000"
+  ],
+  "slots": [
+   "(d)"
+  ],
+  "correct": [
+   4
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s26-11-q1@(e)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_11_QP.pdf",
+   {
+    "page": 3,
+    "x0": 64,
+    "y0": 82.7,
+    "x1": 548,
+    "y1": 444.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_11_MS.pdf",
+   {
+    "page": 8,
+    "x0": 58.9,
+    "y0": 200.1,
+    "x1": 732.0,
+    "y1": 227.1,
+    "w": 792.0,
+    "h": 612.0
+   }
+  ],
+  "options": [
+   "1.694",
+   "√18",
+   "6",
+   "6.666",
+   "7",
+   "√225",
+   "25",
+   "27",
+   "39",
+   "56",
+   "1000"
+  ],
+  "slots": [
+   "(e)"
+  ],
+  "correct": [
+   1
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s26-22-q8": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_22_QP.pdf",
+   {
+    "page": 6,
+    "x0": 64,
+    "y0": 535.0,
+    "x1": 548,
+    "y1": 693.9,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_22_MS.pdf",
+   {
+    "page": 10,
+    "x0": 58.9,
+    "y0": 395.0,
+    "x1": 733.6,
+    "y1": 470.6,
+    "w": 792.0,
+    "h": 612.0
+   }
+  ],
+  "options": [
+   "1/√3",
+   "1/2",
+   "1/√2",
+   "√3",
+   "√3/2"
+  ],
+  "slots": [
+   "cos45",
+   "tan60"
+  ],
+  "correct": [
+   2,
+   3
+  ],
+  "marks": 2,
+  "rule": "perSlot",
+  "syllabus": "E6.3"
+ },
+ "0580-s26-32-q25": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_32_QP.pdf",
+   {
+    "page": 14,
+    "x0": 64,
+    "y0": 58.3,
+    "x1": 560,
+    "y1": 126.3,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_32_MS.pdf",
+   {
+    "page": 14,
+    "x0": 58.9,
+    "y0": 507.6,
+    "x1": 733.5,
+    "y1": 534.6,
+    "w": 792.0,
+    "h": 612.0
+   }
+  ],
+  "options": [
+   "331776^0.25",
+   "√0.4",
+   "7/13",
+   "6432.89^17"
+  ],
+  "slots": [
+   "25"
+  ],
+  "correct": [
+   1
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-s26-33-q20@(a)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_33_QP.pdf",
+   {
+    "page": 14,
+    "x0": 59,
+    "y0": 58.3,
+    "x1": 548,
+    "y1": 630.7,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2026/June/0580_s26_33_MS.pdf",
+   {
+    "page": 12,
+    "x0": 58.9,
+    "y0": 296.3,
+    "x1": 733.5,
+    "y1": 374.3,
+    "w": 792.0,
+    "h": 612.0
+   }
+  ],
+  "options": [
+   "1/6",
+   "5/6"
+  ],
+  "slots": [
+   "not5",
+   "5→5",
+   "5→not5",
+   "not5→5",
+   "not5→not5"
+  ],
+  "correct": [
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  "marks": 2,
+  "rule": "tree",
+  "syllabus": "C8.3"
+ },
+ "0580-w23-33-q3@(f)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2023/November/0580_w23_33_QP.pdf",
+   {
+    "page": 7,
+    "x0": 41,
+    "y0": 61.1,
+    "x1": 557,
+    "y1": 663.9,
+    "w": 595.3,
+    "h": 841.9
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2023/November/0580_w23_33_MS.pdf",
+   {
+    "page": 5,
+    "x0": 49.8,
+    "y0": 406.1,
+    "x1": 546.0,
+    "y1": 430.6,
+    "w": 595.3,
+    "h": 841.9
+   }
+  ],
+  "options": [
+   "2/9",
+   "√7",
+   "5/4",
+   "√16",
+   "2^3"
+  ],
+  "slots": [
+   "(f)"
+  ],
+  "correct": [
+   1
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-w25-32-q6@(a)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/November/0580_w25_32_QP.pdf",
+   {
+    "page": 5,
+    "x0": 64,
+    "y0": 58.1,
+    "x1": 548,
+    "y1": 272.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/November/0580_w25_32_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 105.5,
+    "x1": 539.2,
+    "y1": 128.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "0",
+   "1",
+   "8",
+   "27",
+   "39",
+   "51",
+   "59",
+   "81"
+  ],
+  "slots": [
+   "(a)"
+  ],
+  "correct": [
+   0,
+   1,
+   7
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-w25-32-q6@(b)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/November/0580_w25_32_QP.pdf",
+   {
+    "page": 5,
+    "x0": 64,
+    "y0": 58.1,
+    "x1": 548,
+    "y1": 272.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/November/0580_w25_32_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 128.8,
+    "x1": 539.2,
+    "y1": 151.4,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "0",
+   "1",
+   "8",
+   "27",
+   "39",
+   "51",
+   "59",
+   "81"
+  ],
+  "slots": [
+   "(b)"
+  ],
+  "correct": [
+   1
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.7"
+ },
+ "0580-w25-32-q6@(c)": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/November/0580_w25_32_QP.pdf",
+   {
+    "page": 5,
+    "x0": 64,
+    "y0": 58.1,
+    "x1": 548,
+    "y1": 272.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/November/0580_w25_32_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 151.4,
+    "x1": 539.2,
+    "y1": 174.7,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "0",
+   "1",
+   "8",
+   "27",
+   "39",
+   "51",
+   "59",
+   "81"
+  ],
+  "slots": [
+   "(c)"
+  ],
+  "correct": [
+   6
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.1"
+ },
+ "0580-w25-43-q11": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/November/0580_w25_43_QP.pdf",
+   {
+    "page": 8,
+    "x0": 64,
+    "y0": 58.1,
+    "x1": 548,
+    "y1": 231.4,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/November/0580_w25_43_MS.pdf",
+   {
+    "page": 7,
+    "x0": 72.1,
+    "y0": 81.9,
+    "x1": 539.2,
+    "y1": 129.6,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "2.89×10^-1",
+   "1.3×10^12",
+   "8.3×10^1",
+   "9×10^11",
+   "2.03×10^-5",
+   "0.3×10^-2"
+  ],
+  "slots": [
+   "not standard",
+   "largest",
+   "smallest"
+  ],
+  "correct": [
+   5,
+   1,
+   4
+  ],
+  "marks": 2,
+  "rule": "twoOfThree",
+  "syllabus": "C1.8"
+ },
+ "0580-w25-43-q9": {
+  "qp": [
+   "modules/igclass/papers/igcse_0580/2025/November/0580_w25_43_QP.pdf",
+   {
+    "page": 7,
+    "x0": 64,
+    "y0": 248.2,
+    "x1": 548,
+    "y1": 370.8,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "ms": [
+   "modules/igclass/papers/igcse_0580/2025/November/0580_w25_43_MS.pdf",
+   {
+    "page": 6,
+    "x0": 72.1,
+    "y0": 622.9,
+    "x1": 539.2,
+    "y1": 661.3,
+    "w": 612.0,
+    "h": 792.0
+   }
+  ],
+  "options": [
+   "n×25/3",
+   "n×5/13",
+   "n×13/5",
+   "1/n×13/5",
+   "1/n×5/13"
+  ],
+  "slots": [
+   "9"
+  ],
+  "correct": [
+   1
+  ],
+  "marks": 1,
+  "rule": "one",
+  "syllabus": "C1.4"
+ }
+}

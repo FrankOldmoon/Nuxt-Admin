@@ -57,7 +57,10 @@ EXPLANATION_MIN_LEN = 8
 EXPLANATION_MAX_LEN = 1100
 EXPLANATION_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\ufffd]")
 SELF_CORRECTION = re.compile(
-    r"\bwait\b|\brecheck(?:ing)?\b|\bsorry\b|\boops\b|\bhmm\b|\blet me\b|No —|"
+    # "No —" in an answer line (\u2018**Answer:** No — ...\u2019) is a legitimate verdict, not a
+    # self-correction; only flag the dash form when it is NOT preceded by "Answer:".
+    r"(?<!Answer: )\bNo \u2014|"
+    r"\bwait\b|\brecheck(?:ing)?\b|\bsorry\b|\boops\b|\bhmm\b|\blet me\b|"
     r"\bcorrecting\b|\bcorrectly,|\bcorrect result\b|\binstead use\b|\binstead,\s|"
     r"\binstead the\b|\binstead keep\b|\bis not the answer\b|\bbut the mark scheme\b|"
     r"\bas stated in the mark scheme\b|\bis impossible;\s|\?\s*This equals\b|"
@@ -65,6 +68,37 @@ SELF_CORRECTION = re.compile(
     re.I)
 UNESCAPED_DOLLAR = re.compile(r"(?<!\\)\$")
 
+
+
+# --- content 图文混排（2026-12-30 迁移）----------------------------------------
+# 展示用印刷图现在直接写在 content Markdown 里（part.text / question.stem）：
+#   块级:   \n\n<svg ...>...</svg>\n\n       单独一行 <img src="...svg">
+#   内联:   文字 <svg ...>...</svg> 文字     文字 ![alt](url) 文字     文字 ![alt](url)
+#   外链:   <img src="/igclass-assets/...svg">   ![alt](/igclass-assets/....svg)
+# 交互答题画布仍保留 figure / figureSpec（drawing / fill slots / maths）。
+CONTENT_IMG_RE = re.compile(
+    r'<svg\b|<img\b|!\[[^\]\n]*\]\([^)\s]+', re.S)
+
+def content_has_image(*texts):
+    """True when any content string carries a display image (svg/img/markdown)."""
+    for t in texts:
+        if t and CONTENT_IMG_RE.search(t):
+            return True
+    return False
+
+def content_image_kinds(*texts):
+    """Count-ish classification for stats: inline-svg / img / md-img."""
+    kinds = Counter()
+    for t in texts or ():
+        if not t:
+            continue
+        if '<svg' in t:
+            kinds['inline-svg'] += 1
+        if '<img' in t:
+            kinds['img'] += 1
+        if re.search(r'!\[[^\]\n]*\]\(', t):
+            kinds['md-img'] += 1
+    return kinds
 
 def spec_type(sp):
     if not sp:
@@ -91,6 +125,9 @@ def spec_type(sp):
         if kinds and all(k == "regex" for k in kinds):
             return "fill-regex"
         return "fill-" + ("/".join(kinds) if kinds else "blank")
+    drawing = sp.get("drawing")
+    if isinstance(drawing, dict):
+        return "drawing-" + str(drawing.get("mode") or "venn")
     for key in (
         "computing", "construction", "hotspot", "numeric", "formula",
         "diagram", "self", "category", "items", "order", "slots",
@@ -176,6 +213,41 @@ def main():
                 oa = (p.get("officialAnswer") or "").strip()
                 sp = p.get("answerSpec") or {}
                 kind = spec_type(sp)
+                if subject == "0606":
+                    grid = (sp.get("drawing") or {}).get("grid") or {}
+                    annotation = grid.get("annotations") or {}
+                    problem = None
+                    criteria = (sp.get("rubric") or {}).get("criteria", [])
+                    if marks > 1 and len(sp.get("blanks", [])) == 1 and re.search(
+                            r"\b(show that|prove that|justify|explain why)\b", text, re.I):
+                        problem = "single-input-proof"
+                    elif any(any(j < 0 or j >= i for j in rule.get("requires", []) +
+                                 (rule.get("followThrough") or {}).get("inputs", []))
+                             for i, rule in enumerate(criteria)):
+                        problem = "invalid-step-dependency"
+                    elif any(len(grid[field]) != len(grid.get("lines", []))
+                             for field in ("rayDegrees", "rayThroughX") if field in grid):
+                        problem = "invalid-ray-count"
+                    elif re.search(r"\b(sketch (?:the|a)|by drawing a suitable|draw (?:the|a) (?:straight[- ]line )?graph)\b", text, re.I) and not grid:
+                        problem = "drawing-as-fill"
+                    elif grid.get("mode") == "curves" and not grid.get("matchCurveLabels"):
+                        problem = "unmatched-curve-labels"
+                    elif grid and re.search(r"intercepts?|meets? the (?:coordinate )?axes|any asymptotes", text, re.I) and not (annotation or (grid.get("example") or {}).get("sketchFeature")):
+                        problem = "missing-graph-readings"
+                    elif annotation:
+                        rubric = annotation.get("marks") or {}
+                        groups = rubric.get("groups", []) + rubric.get("independent", [])
+                        n = len(annotation.get("values", []))
+                        if (not n or n != len(annotation.get("labels", [])) or
+                                rubric.get("shape", 0) + len(groups) != marks or
+                                {i for group in groups for i in group} != set(range(n))):
+                            problem = "invalid-graph-marks"
+                    if problem:
+                        issues[problem] += 1
+                        issue_papers[problem].add(pid)
+                        issue_parts[problem].add((pid, qnum, label))
+                        issue_rows.append({"paper": pid, "question": qnum, "label": label, "marks": marks,
+                                           "issue": problem, "detail": text[:120]})
                 stats["parts"] += 1
                 stats["marks"] += marks
                 by_year[y]["parts"] += 1
@@ -187,7 +259,7 @@ def main():
                 if kind == "choice":
                     by_year[y]["deterministic_parts"] += 1
                     by_year[y]["deterministic_marks"] += marks
-                elif kind.startswith(("fill", "matching", "select", "computing", "construction", "hotspot", "numeric", "formula")):
+                elif kind.startswith(("fill", "matching", "select", "computing", "construction", "hotspot", "numeric", "formula", "drawing")):
                     by_year[y]["deterministic_parts"] += 1
                     by_year[y]["deterministic_marks"] += marks
 
@@ -214,7 +286,22 @@ def main():
                     p.get("figureSpec") or p.get("answerFigure") or p.get("answerFigureSpec")
                     or q.get("stemFigure") or q.get("stemFigureSpec")
                 )
-                if p.get("needsDiagram") and not fig and not has_inherited_fig and not has_structured_fig:
+                # content 图文混排（2026-12-30 迁移）：展示图写在 part.text / question.stem
+                # 的 Markdown 里（<svg> / <img> / ![alt](url)）。此类显示图也算“有图”。
+                has_content_img = content_has_image(
+                    p.get("text"), q.get("stem"), p.get("previewStem"),
+                    (p.get("figure") if isinstance(p.get("figure"), str) else ""),
+                )
+                if has_content_img and not fig:
+                    for _k, _c in content_image_kinds(p.get("text"), q.get("stem"), p.get("previewStem")).items():
+                        fig_fmt["content:" + _k] += _c
+                # 共享图只在整题（stem 或某个兄弟小问）写一次：基于整题已有 content 图判定，
+                # 其余小问（含 figureFrom 引用）视为有图，不再误报 needsDiagram-without-figure。
+                question_has_content_img = has_content_img or content_has_image(
+                    *[pp.get("text") for pp in q.get("parts") or []],
+                    q.get("stem"),
+                )
+                if p.get("needsDiagram") and not fig and not has_inherited_fig and not has_structured_fig and not question_has_content_img:
                     issues["needsDiagram-without-figure"] += 1
                     issue_papers["needsDiagram-without-figure"].add(pid)
                     issue_parts["needsDiagram-without-figure"].add((pid, qnum, label))
@@ -229,7 +316,7 @@ def main():
                         issue_parts["choice-answer-out-of-range"].add((pid, qnum, label))
                         issue_rows.append({"paper": pid, "question": qnum, "label": label, "marks": marks,
                                            "issue": "choice-answer-out-of-range", "detail": f"answer={ans} options={len(opts)}"})
-                    if opts and opts[0] == "Option A" and not fig:
+                    if opts and opts[0] == "Option A" and not fig and not has_content_img:
                         issues["placeholder-choice-without-figure"] += 1
                         issue_papers["placeholder-choice-without-figure"].add(pid)
                         issue_parts["placeholder-choice-without-figure"].add((pid, qnum, label))

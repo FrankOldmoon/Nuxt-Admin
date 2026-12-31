@@ -95,10 +95,32 @@ report.checks.status = resp?.status() ?? 0
 if (report.checks.status !== 200) flags.push(`http-${report.checks.status}`)
 await waitHydrated(page)
 
+// 2026-12-31：paper-check 单题视图（[data-active-question] + #N hash）。旧滚动视图有 section#q-N。
+const HAS_SINGLE = (await page.locator('[data-active-question]').count()) > 0
+const HAS_SECTIONS = (await page.locator('section[id^="q-"]').count()) > 0
+async function switchQ(qn) {
+  if (!HAS_SINGLE || HAS_SECTIONS) return
+  const cur = await page.evaluate(() => document.querySelector('[data-active-question]')?.getAttribute('data-active-question') ?? '')
+  if (String(cur) === String(qn)) return
+  await page.evaluate(n => { if (location.hash !== '#' + n) location.hash = '#' + n }, qn).catch(() => {})
+  await page.waitForFunction(n => document.querySelector('[data-active-question]')?.getAttribute('data-active-question') === String(n), qn, { timeout: 8000 }).catch(async () => {
+    await page.goto(`${report.url}#${qn}`, { waitUntil: 'domcontentloaded', timeout: 120000 }).catch(() => {})
+    await page.waitForFunction(n => document.querySelector('[data-active-question]')?.getAttribute('data-active-question') === String(n), qn, { timeout: 30000 }).catch(() => {})
+  })
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[data-active-question]')
+    if (!el || (el.innerText || '').trim().length < 5) return false
+    if ([...el.querySelectorAll('img')].some(i => !i.complete || i.naturalWidth === 0)) return false
+    return true
+  }, null, { timeout: 20000 }).catch(() => {})
+  await page.waitForTimeout(250)
+}
+const qRoot = qn => (HAS_SINGLE && !HAS_SECTIONS) ? page.locator('[data-active-question]') : page.locator(`section#q-${qn}`)
+
 const expSections = paper.questions.length
-const secCount = await page.locator('section[id^="q-"]').count()
-report.checks.sections = { got: secCount, expected: expSections }
-if (secCount !== expSections) flags.push(`sections ${secCount} != ${expSections}`)
+const secCount = HAS_SECTIONS ? await page.locator('section[id^="q-"]').count() : (await page.locator('[data-qtotal]').first().innerText().catch(() => '')).replace(/\D/g, '') || '0'
+report.checks.sections = { got: HAS_SECTIONS ? secCount : Number(secCount) || 0, expected: expSections }
+if (HAS_SECTIONS ? secCount !== expSections : Number(secCount) !== expSections) flags.push(`sections ${secCount} != ${expSections}`)
 
 // 2) raw title above cards
 const rawTitles = await page.evaluate(() => [...document.querySelectorAll('section[id^="q-"]')].map(sec => {
@@ -207,7 +229,8 @@ const schemeWait = code => page.waitForResponse(r => {
   try { return new URL(r.url()).searchParams.get('code') === code } catch { return false }
 }, { timeout: 25000 }).catch(() => null)
 for (const [qi, q] of paper.questions.entries()) {
-  const sec = page.locator(`section#q-${qi + 1}`)
+  await switchQ(q.number)
+  const sec = qRoot(q.number)
   if (!(await sec.count())) continue
   const parts = q.parts.filter(p => String(p.explanation || '').trim())
   if (!parts.length) continue
@@ -223,7 +246,7 @@ for (const [qi, q] of paper.questions.entries()) {
   const secBeforeCompact = compact(await sec.innerText().catch(() => ''))
   // DOM click: no scroll/stability wait, so revealing 40+ parts stays fast.
   await btn.evaluate(el => el.click()).catch(() => {})
-  revealedSecs.push(qi)
+  revealedSecs.push(HAS_SINGLE && !HAS_SECTIONS ? q.number : qi)
   const resps = await Promise.all(waits)
   expl.questions += 1
   // Wait until Vue has rendered one Explanation block per part: the scheme
@@ -277,8 +300,9 @@ if (!expl.parts) flags.push('explanation-not-tested')
 // Restore pristine local state via each question's Reset button (the
 // composite footer Reset resets every sub-part). A page reload would re-run
 // the SSR page and, under concurrent audits, can exceed the hydration timeout.
-for (const qi of revealedSecs) {
-  const sec = page.locator(`section#q-${qi + 1}`)
+for (const rq of revealedSecs) {
+  if (HAS_SINGLE && !HAS_SECTIONS) await switchQ(rq)
+  const sec = qRoot(HAS_SINGLE && !HAS_SECTIONS ? rq : rq + 1)
   const rbs = sec.getByRole('button', { name: /^(reset|重做|重置)$/i })
   if (await rbs.count()) await rbs.last().evaluate(el => el.click()).catch(() => {})
 }
@@ -288,16 +312,21 @@ if (revealedSecs.length) await page.waitForTimeout(200)
 async function trySubmit(composite) {
   const info = paper.questions.map((q, i) => ({ i, parts: q.parts.length })).filter(x => composite ? x.parts > 1 : x.parts === 1)
   for (const item of info) {
-    const sec = page.locator(`section#q-${item.i + 1}`)
+    const qnum = paper.questions[item.i]?.number ?? item.i + 1
+    if (HAS_SINGLE && !HAS_SECTIONS) await switchQ(qnum)
+    const sec = qRoot(HAS_SINGLE && !HAS_SECTIONS ? qnum : item.i + 1)
     if (!(await sec.count())) continue
     await sec.scrollIntoViewIfNeeded().catch(() => {})
-    const input = sec.locator('input:not([type=hidden]), textarea').first()
+    const input = sec.locator('math-field:visible, input[type=text]:visible, input:not([type]):visible, textarea:visible').first()
     if (!(await input.count())) continue
-    const card = composite ? input.locator('xpath=ancestor::div[contains(@class,"rounded-xl")][1]') : sec
+    const card = composite ? input.locator('xpath=ancestor::div[contains(@class,"rounded-xl") and .//button[normalize-space(.)="Submit"]][1]') : sec
     const btn = card.getByRole('button', { name: /^Submit$/ }).first()
     if (!(await btn.count())) continue
     try {
-      await input.fill('0')
+      if (await input.evaluate(el => el.localName === 'math-field')) {
+        await input.click()
+        await page.keyboard.type('0')
+      } else await input.fill('0')
       const before = posted.length
       await btn.click({ timeout: 5000 })
       await page.waitForTimeout(900)
@@ -324,10 +353,21 @@ try {
     viewer.pageCount = ad.pageCount || (ad.pages || []).length
     viewer.parts = (ad.parts || []).length
   }
+  // 单题视图（!HAS_SECTIONS）里右栏是 QP/MS 裁图布局（useCropLayout），不是 .pcv-page SVG viewer。
+  if (!HAS_SECTIONS) {
+    viewer.layout = 'crop'
+    await page.locator('[data-qp-crop], [data-ms-crop]').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
+    viewer.pages = await page.locator('[data-qp-crop]').count()
+    viewer.chips = 0 // crop 布局无 chip，用 [data-qp-crop]/[data-ms-crop] 存在性验证
+    viewer.chipOverlaps = 0
+    viewer.chipClipped = 0
+    const crops = await page.locator('[data-qp-crop], [data-ms-crop]').count()
+    if (!crops) flags.push('viewer-no-crop')
+  } else {
   await page.locator('.pcv-page').first().waitFor({ state: 'visible', timeout: 30000 })
   viewer.pages = await page.locator('.pcv-page').count()
   viewer.chips = await page.locator('.pcv-chip').count()
-  // Scroll every page into view so lazy images load. Under concurrent audits
+  // Scroll every page into view so lazy images load (only legacy section view has .pcv-page). Under concurrent audits
   // the SVG pages can take >1s each, so retry until every image completes.
   for (let attempt = 0; attempt < 4; attempt++) {
     for (let i = 0; i < viewer.pages; i++) {
@@ -370,14 +410,18 @@ try {
     return n
   })
   if (viewer.answersHttp !== 200) flags.push(`viewer-answers-${viewer.answersHttp}`)
-  if (!viewer.pages) flags.push('viewer-no-pages')
-  if (viewer.pageCount && viewer.pages !== viewer.pageCount) flags.push(`viewer-pages ${viewer.pages} != ${viewer.pageCount}`)
-  if (viewer.parts && viewer.chips !== viewer.parts) flags.push(`viewer-chips ${viewer.chips} != ${viewer.parts}`)
-  if (viewer.brokenImgs) flags.push(`viewer-broken-img x${viewer.brokenImgs}`)
-  if (viewer.chipOverlaps) flags.push(`viewer-chip-overlap x${viewer.chipOverlaps}`)
-  if (viewer.chipClipped) flags.push(`viewer-chip-clipped x${viewer.chipClipped}`)
+  if (viewer.layout !== 'crop') {
+    if (!viewer.pages) flags.push('viewer-no-pages')
+    if (viewer.pageCount && viewer.pages !== viewer.pageCount) flags.push(`viewer-pages ${viewer.pages} != ${viewer.pageCount}`)
+    if (viewer.parts && viewer.chips !== viewer.parts) flags.push(`viewer-chips ${viewer.chips} != ${viewer.parts}`)
+    if (viewer.brokenImgs) flags.push(`viewer-broken-img x${viewer.brokenImgs}`)
+    if (viewer.chipOverlaps) flags.push(`viewer-chip-overlap x${viewer.chipOverlaps}`)
+    if (viewer.chipClipped) flags.push(`viewer-chip-clipped x${viewer.chipClipped}`)
+  }
   const chipBtn = page.locator('.pcv-chip .pcv-explain-btn').first()
-  if (await chipBtn.count()) {
+  if (viewer.layout === 'crop') {
+    // crop 布局无 chip 解释弹窗，跳过
+  } else if (await chipBtn.count()) {
     // Center the chip first: Playwright's scrollIntoView puts it under the sticky header.
     await chipBtn.evaluate(el => el.scrollIntoView({ block: 'center' }))
     await page.waitForTimeout(250)
@@ -390,20 +434,21 @@ try {
   } else {
     flags.push('viewer-no-chips')
   }
+  } // end else (legacy .pcv-page view)
 } catch (e) {
   flags.push(`viewer-error:${String(e?.message || e).slice(0, 80)}`)
 }
-
 // 8) grid curve click drill
 report.checks.curves = []
 for (const [qi, q] of paper.questions.entries()) {
-  const gridParts = q.parts.filter(p => p.answerSpec?.grid?.mode === 'curve' && Array.isArray(p.answerSpec.grid.expected))
+  const gridParts = q.parts.filter(p => (p.answerSpec?.grid ?? (p.answerSpec?.drawing?.mode === 'grid' ? p.answerSpec.drawing.grid : undefined))?.mode === 'curve' && Array.isArray((p.answerSpec?.grid ?? p.answerSpec?.drawing?.grid)?.expected))
   if (!gridParts.length) continue
-  const sec = page.locator(`section#q-${qi + 1}`)
+  if (HAS_SINGLE && !HAS_SECTIONS) await switchQ(q.number)
+  const sec = qRoot(HAS_SINGLE && !HAS_SECTIONS ? q.number : qi + 1)
   const grids = sec.locator('.igclass-grid')
   // DOM grids follow the order of ALL grid parts in the question, not just the
   // curve ones — indexing by the curve-only list clicks an earlier grid.
-  const allGridParts = q.parts.filter(p => p.answerSpec?.grid)
+  const allGridParts = q.parts.filter(p => p.answerSpec?.grid || p.answerSpec?.drawing?.mode === 'grid')
   for (const part of gridParts) {
     const gi = allGridParts.indexOf(part)
     const grid = grids.nth(gi)
@@ -413,7 +458,7 @@ for (const [qi, q] of paper.questions.entries()) {
     const svg = grid.locator('svg.igclass-grid__layer')
     const box = await svg.boundingBox()
     if (!box) { flags.push(`curve-no-bbox q${q.number}${part.label}`); continue }
-    const g = part.answerSpec.grid
+    const g = part.answerSpec.grid ?? part.answerSpec.drawing?.grid
     const spec = { x: part.figureSpec.x, y: part.figureSpec.y, width: part.figureSpec.width, height: part.figureSpec.height, overlay: part.figureSpec.overlay }
     const frame = gridFrame(spec)
     const pts = g.expected.slice(0, 40)

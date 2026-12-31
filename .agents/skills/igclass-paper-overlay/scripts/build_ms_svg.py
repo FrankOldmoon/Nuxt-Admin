@@ -103,6 +103,9 @@ def parse_paper_pdf_file_name(file_name):
 def find_ms_pdf(directory, paper_id):
     for f in sorted(glob.glob(os.path.join(directory, '*.pdf'))):
         parsed = parse_paper_pdf_file_name(f)
+        if paper_id.startswith('9709_s24_'):
+            from alevel_sources import verified_source
+            parsed = verified_source(f, parsed)
         if parsed and parsed[0].lower() == paper_id.lower() and parsed[1] == 'ms':
             return f
     return None
@@ -116,7 +119,8 @@ def subject_slug(json_path):
 
 def backup_json(json_path):
     subj = subject_slug(json_path)
-    bdir = os.path.join(ROOT, 'tmp', f'qa-{subj.replace(chr(95), chr(45))}', BACKUP_TAG.replace('1229','1230') if subj.startswith('alevel_') else BACKUP_TAG)
+    tag = 'backup-answers-ms-batch-20261230' if subj.startswith('alevel_') else BACKUP_TAG
+    bdir = os.path.join(ROOT, 'tmp', 'qa-' + subj.replace('_', '-'), tag)
     os.makedirs(bdir, exist_ok=True)
     dst = os.path.join(bdir, os.path.basename(json_path))
     if not os.path.exists(dst):

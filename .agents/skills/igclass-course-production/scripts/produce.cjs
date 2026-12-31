@@ -42,7 +42,7 @@ function report(s){
   for(const [key,n] of Object.entries(b.candidates))out.push('- '+key+'　'+n)
   for(const l of s.lessons){
     out.push('','## '+l.unit+' · '+l.pages+' 页','',
-      l.direct+' 道随堂题，章末 '+l.quiz+' 道，目标 '+size+' 道。'+(l.excess?'需筛出 '+l.excess+' 道移至选做或候选池。':'')+
+      l.direct+' 道随堂题，章末 '+l.quiz+' 道，目标 '+size+' 道。'+(l.excess?'需筛出 '+l.excess+' 道移至候选记录。':'')+
       '实验 '+l.labs.length+' 个，有显式演示动作 '+l.labs.filter(x=>x.actionConfigured).length+' 个。','',
       '|目标|教学页|实验页|随堂题|Quiz|','|---|---|---|---|---|')
     for(const m of l.matrix)out.push('|'+[m.goalId+' '+m.goal,m.taught.join(', '),m.labs.join(', '),m.practice.length,m.quiz.length].join('|')+'|')

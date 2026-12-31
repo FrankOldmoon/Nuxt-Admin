@@ -1,10 +1,16 @@
 <template>
-  <div
+  <!-- Inline images use span wrappers so they can sit inside a paragraph next to
+       text without invalid div-in-p nesting. -->
+  <component
+    :is="attrs.inline ? 'span' : 'div'"
     :class="['umo-node-view', { 'is-inline-image': attrs.inline, 'umo-floating-node': attrs.draggable }]"
     :style="wrapperStyle"
     data-node-view-wrapper=""
   >
-    <div class="umo-node-container umo-node-image umo-select-outline">
+    <component
+      :is="attrs.inline ? 'span' : 'div'"
+      class="umo-node-container umo-node-image umo-select-outline"
+    >
       <img
         v-if="attrs.src"
         :src="attrs.src"
@@ -14,8 +20,8 @@
         :data-preview="attrs.previewType || undefined"
         loading="lazy"
       />
-    </div>
-  </div>
+    </component>
+  </component>
 </template>
 
 <script setup>

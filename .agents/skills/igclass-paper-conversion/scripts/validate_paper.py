@@ -20,10 +20,12 @@ import sys
 KINDS = {'regex', 'formula', 'set', 'exact', 'numeric', 'keywords', 'ai'}
 STRUCTURED_KEYS = {
     'timeline',
-    'select', 'choice', 'multipleChoice', 'matching', 'transform', 'grid', 'venn',
-    'hotspot', 'numberline', 'dial', 'slots', 'computing', 'codeTask', 'binarySum',
+    'select', 'choice', 'multipleChoice', 'matching', 'transform', 'drawing',
+    'slots', 'computing', 'codeTask', 'binarySum',
     'transmission', 'sketch', 'chemistry', 'construction', 'diagram', 'editor',
     'response', 'rubric',
+    # legacy spelling (pre-drawing) kept so old backups still validate
+    'grid', 'venn', 'hotspot', 'numberline', 'dial',
 }
 TOPICS = {'Number', 'Algebra', 'Graphs', 'Geometry', 'Mensuration', 'Trigonometry',
           'Vectors and Transformations', 'Statistics', 'Probability', 'Functions'}
@@ -60,6 +62,43 @@ def strip_math(text: str) -> str:
 def latex_outside_math(text: str):
     return LATEX_OUTSIDE.findall(strip_math(text))
 
+CONTENT_SVG_RE = re.compile(r'<svg\b.*?</svg>', re.S)
+CONTENT_IMG_RE = re.compile(r'<img\b[^>]*>|!\[[^\]\n]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)')
+HAND_AUTHORED = ('<text', 'aria-label=', 'font-size=')
+
+
+def _check_content_images(tag, label, text, problems):
+    """content 图文混排（2026-12-30）：part.text / question.stem 里的展示图。
+    检查每个 <svg> 有 viewBox、非手绘（<text>/aria-label/font-size）、尺寸不过大；
+    每个 <img>/![alt](url) 的 /igclass-assets/ 文件存在。"""
+    if not isinstance(text, str) or not text:
+        return 0
+    n = 0
+    for m in CONTENT_SVG_RE.finditer(text):
+        svg = m.group(0)
+        n += 1
+        if 'viewBox' not in svg[:400]:
+            problems.append(f'{tag} {label} content <svg> missing viewBox')
+        if any(tok in svg for tok in HAND_AUTHORED):
+            problems.append(f'{tag} {label} content <svg> looks hand-authored (text/aria-label/font-size)')
+        if len(svg.encode('utf-8')) > FIGURE_LIMIT:
+            problems.append(f'{tag} {label} content <svg> {len(svg) // 1024} KB (>200KB, use external <img>)')
+        if '<image' in svg and 'data:image' in svg:
+            problems.append(f'{tag} {label} content <svg> has inline base64 image (use external .svg)')
+    for mm in CONTENT_IMG_RE.finditer(text or ''):
+        src = (mm.group(1) or '')
+        if not src and '<img' in mm.group(0):
+            ms = re.search(r'src="([^"]+)"', mm.group(0))
+            src = ms.group(1) if ms else ''
+        if src and src.startswith('/igclass-assets/'):
+            n += 1
+            if not os.path.isfile(asset_path(src)):
+                problems.append(f'{tag} {label} content image missing asset: {src}')
+        elif '<img' in mm.group(0) or mm.group(0).startswith('!['):
+            n += 1
+    return n
+
+
 def figure_srcs(html: str):
     return re.findall(r'src="(/igclass-assets/papers/[^"]+)"', html or '')
 
@@ -95,6 +134,29 @@ def load_codes():
 
 
 STD_FORM_PAT = re.compile(r'10\s*(?:\^|\\\^|⁻|⁰|¹|²|³|⁴|⁵|⁶|⁷|⁸|⁹)')
+
+# A grid-drawing task that tells the learner to write a letter on the diagram
+# must carry `answerSpec.drawing.grid.labels`, otherwise grading never requires
+# the label (and the submit button never waits for it). Region mode already
+# requires the R region selection, and curves mode labels its curve tabs, so
+# those two modes are exempt.
+GRID_LABEL_ASK_RE = re.compile(
+    r"\blabel(?:\s+(?:it|this|that|each|both|all|your"
+    r"|the\s+(?:image|position|point|normal|end|region|graph|curves?|line|arrow)"
+    r"|vector|line)\b|\s+\$?[A-Z]\b)"
+    r"|with the letter\s+[A-Z]\b|\bdraw and label\b",
+    re.I,
+)
+GRID_LABEL_EXEMPT_MODES = {'region', 'curves', 'curve'}
+
+# 数学单值答案不得留在 regex：负纯数应 numeric（避免正则取样把 -7 显示成 7），
+# 分数/带分数/根式/π 应 formula（MathLive 输入框，避免 Correct answer 显示 51/3）。
+MATH_REGEX_NEG_NUM = re.compile(r'^[-−–]\s?\d+(?:\.\d+)?\s*(?:°C|%|cm|m|kg|s)?$')
+MATH_REGEX_PURE_FRAC = re.compile(
+    r'^-?\s*(?:\\?frac\{[^{}]+\}\{[^{}]+\}(?:\\(?:pi|π))?|\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+\s*\\?pi|\d+\s*π)$'
+)
+MATH_REGEX_ONLY = re.compile(r'^[\^\\s()\[\]0-9.\-−–|+*?{}$]+$')
+MATH_REGEX_FRAC_PAT = re.compile(r'/|\\.\d|\\?frac|π|pi')
 
 def _std_form_regex_blanks(blanks, kinds):
     """Regex blanks that expect a power-of-10 answer -> should be kind=formula."""
@@ -140,7 +202,7 @@ def check(path, codes):
                 _data_block = any(('|' in x and x.count('|') >= 4) or re.match(r'^key\s*[:：]', x, re.I) for x in _paras0[:-1])
                 _ctx_head = not _task_start.match(_paras0[0]) and len(_paras0[0]) >= 20
                 _later_bare = all(not re.match(r'^(?:The|This|These|Here|A|An)\b[^\n]{0,90}(?:shows|is drawn|are drawn|displays|gives|represents)\b', t.strip(), re.I) for t in texts[1:])
-                _later_blanks = any('___' in t for t in texts[1:]) or any(bool((pp.get('answerSpec') or {}).get(k)) for pp in parts_q[1:] for k in ('grid', 'venn', 'numberline', 'hotspot', 'transform', 'construction', 'slots', 'dial'))
+                _later_blanks = any('___' in t for t in texts[1:]) or any(bool((pp.get('answerSpec') or {}).get(k)) for pp in parts_q[1:] for k in ('drawing', 'grid', 'venn', 'numberline', 'hotspot', 'transform', 'construction', 'slots', 'dial'))
                 _own_table_task = bool(re.match(r'^Complete the table of values', _paras0[0], re.I)) or any(('|' in x and x.count('|') >= 4 and '___' in x) for x in _paras0[:-1])
                 # A context sentence that only serves part (a) (e.g. "Bella is b years old..."
                 # or "Points A and B lie on a circle...") is NOT a shared stem: if no later
@@ -190,7 +252,48 @@ def check(path, codes):
             tag = f"Q{q['number']}{p['label']}"
             total += p.get('marks') or 0
             spec = p.get('answerSpec') or {}
+            # Unified `drawing` block (grid / venn / numberline / hotspot / dial):
+            # `mode` must name an existing child object; legacy top-level keys are banned.
+            _DRAW_MODES = ('grid', 'venn', 'numberline', 'hotspot', 'dial')
+            _legacy = [k for k in _DRAW_MODES if k in spec]
+            if 'drawing' in spec:
+                if _legacy:
+                    problems.append(f"{tag} answerSpec.drawing and legacy {','.join(_legacy)} both present")
+                _dr = spec.get('drawing')
+                if not isinstance(_dr, dict):
+                    problems.append(f'{tag} answerSpec.drawing is not an object')
+                else:
+                    _mode = _dr.get('mode')
+                    if _mode not in _DRAW_MODES:
+                        problems.append(f'{tag} answerSpec.drawing.mode {_mode!r} invalid')
+                    elif not isinstance(_dr.get(_mode), dict):
+                        problems.append(f'{tag} answerSpec.drawing.mode {_mode!r} but drawing.{_mode} missing')
+                    else:
+                        _extra = [k for k in _DRAW_MODES if k in _dr and k != _mode]
+                        if _extra:
+                            problems.append(f"{tag} answerSpec.drawing has unrelated key(s): {','.join(_extra)}")
+                        if _mode == 'grid':
+                            _gm = _dr['grid'].get('mode')
+                            if _gm is not None and _gm not in ('shape', 'point', 'curve', 'line', 'shade', 'region', 'lines', 'curves', 'scatter_line'):
+                                problems.append(f'{tag} answerSpec.drawing.grid.mode {_gm!r} invalid')
+                            _grid_text = re.sub(r'<svg[\s\S]*?</svg>', ' ', f"{q.get('stem') or ''} {p.get('text') or ''}")
+                            if (_gm not in GRID_LABEL_EXEMPT_MODES
+                                    and GRID_LABEL_ASK_RE.search(_grid_text)
+                                    and not (_dr['grid'].get('labels') or [])):
+                                problems.append(f"{tag} grid-label-missing: task asks to label but answerSpec.drawing.grid.labels is empty")
+            elif _legacy:
+                problems.append(f"{tag} legacy answerSpec.{_legacy[0]} (use answerSpec.drawing)")
             blanks, kinds = spec.get('blanks') or [], spec.get('kind') or []
+            if len(blanks) == 1 and (kinds[0] if kinds else 'regex') == 'regex':
+                _pat = str(blanks[0] or '')
+                _ans = str(p.get('officialAnswer') or '').strip().strip('$').strip()
+                _clean = re.sub(r'\\[dt]?dfrac', 'frac', _ans)
+                _clean = re.sub(r'\s+', ' ', _clean).strip()
+                if MATH_REGEX_NEG_NUM.match(_clean) and MATH_REGEX_ONLY.match(_pat):
+                    problems.append(f'{tag} math-answer-as-regex (numeric expected): {_clean!r}')
+                elif (not re.search(r'[=<>≤≥]|\bor\b|,|\be\.g\b|—|\(|\)', _clean)
+                      and MATH_REGEX_PURE_FRAC.match(_clean) and MATH_REGEX_FRAC_PAT.search(_pat)):
+                    problems.append(f'{tag} math-answer-as-regex (formula/MathLive expected): {_clean!r}')
             structured = any(key in spec for key in STRUCTURED_KEYS)
             _ai_part = 'ai' in kinds  # ai 判分题（MathsWork 作答）没有 blanks
             if not structured and not _ai_part:
@@ -278,6 +381,13 @@ def check(path, codes):
                             problems.append(f'{tag} {field} is text-only SVG (duplicates stem)')
                             break
 
+            # 2026-12-30 图文混排：展示图写在 content（part.text / question.stem）
+            for _kind, _t in (('part', p.get('text')), ('stem', q.get('stem'))):
+                if _kind == 'stem' and p is not q.get('parts', [None])[0]:
+                    continue  # stem 只查一次（首个 part）
+                _n = _check_content_images(tag, _kind, _t, problems)
+                if _kind == 'part':
+                    crops += _n
             if p.get('figureSpec'):
                 specs += 1
             if p.get('answerFigureSpec'):

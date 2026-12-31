@@ -24,8 +24,21 @@ interface InlinePattern {
  */
 export function markdownToTiptap(markdown: string): TiptapNode {
   // Preprocess: normalize line endings
-  const text = markdown.replace(/\r\n/g, '\n').trim();
+  let text = markdown.replace(/\r\n/g, '\n').trim();
   if (!text) return { type: 'doc', content: [] };
+
+  // Inline multi-line <svg>…</svg> (a line with text before/after the tag):
+  // fold its internal line breaks into spaces so it stays part of the
+  // surrounding paragraph and renders inline instead of becoming an HTML block.
+  text = text.replace(/<svg\b[\s\S]*?<\/svg>/gi, (match, offset: number, full: string) => {
+    const lineStart = full.lastIndexOf('\n', offset) + 1;
+    const before = full.slice(lineStart, offset);
+    const end = offset + match.length;
+    const lineEnd = full.indexOf('\n', end);
+    const after = full.slice(end, lineEnd === -1 ? full.length : lineEnd);
+    const inline = before.trim() !== '' || after.trim() !== '';
+    return inline ? match.replace(/\s*\n\s*/g, ' ') : match;
+  });
 
   // Whether a line starts a block element
   function isBlockStart(line: string): boolean {
@@ -36,6 +49,7 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       || /^\d+\.\s+/.test(line)
       || /^---+$/.test(line.trim())
       || /^\$\$/.test(line.trim())
+      || /^\|.*\|\s*$/.test(line.trim())
       || /^<[a-zA-Z]/.test(line.trim());
   }
 
@@ -46,9 +60,10 @@ export function markdownToTiptap(markdown: string): TiptapNode {
 
     // Inline syntax patterns (priority from high to low)
     const inlinePatterns: InlinePattern[] = [
-      // Inline math $...$
+      // Inline math $...$ — escaped chars inside are allowed (`\$`, `\%`, `\,`,
+      // and array line breaks `\\`), so a currency `$` written `\$1` stays math.
       {
-        regex: /^\$([^$\n]+)\$/,
+        regex: /^\$((?:\\[\s\S]|[^$\\\n])+)\$/,
         handler: (match) => ({ type: 'mathInline', attrs: { latex: match[1] } })
       },
       // Inline HTML element <tag ...>...</tag>
@@ -61,7 +76,8 @@ export function markdownToTiptap(markdown: string): TiptapNode {
         regex: /^<[a-zA-Z][^>]*\/?>/,
         handler: (match) => ({ type: 'htmlInline', attrs: { html: match[0] } })
       },
-      // Image ![alt](url "title")
+      // Image ![alt](url "title") — inline by default; a paragraph that is
+      // only a single image line is switched back to the block layout below.
       {
         regex: /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/,
         handler: (match) => ({
@@ -69,7 +85,8 @@ export function markdownToTiptap(markdown: string): TiptapNode {
           attrs: {
             src: match[2],
             alt: match[1] || '',
-            title: match[3] || null
+            title: match[3] || null,
+            inline: true
           }
         })
       },
@@ -210,16 +227,25 @@ export function markdownToTiptap(markdown: string): TiptapNode {
 
       // Plain text
       if (!matched) {
-        const specialIndex = remaining.search(/[!`*_~\[|$<]/);
-        if (specialIndex === -1) {
-          nodes.push({ type: 'text', text: remaining });
-          remaining = '';
-        } else if (specialIndex === 0) {
-          nodes.push({ type: 'text', text: remaining[0] });
-          remaining = remaining.slice(1);
+        // A backslash before a Markdown special (`\$2.18`, `\%`) is a literal
+        // escape. Handle it before chunking on specials: the `$` in `\$` would
+        // otherwise start a new chunk and leave the backslash visible in tables.
+        const escapeMatch = /^(\\)([!`*_~\[\]|$<>\\%])/.exec(remaining);
+        if (escapeMatch) {
+          nodes.push({ type: 'text', text: escapeMatch[2]! });
+          remaining = remaining.slice(2);
         } else {
-          nodes.push({ type: 'text', text: remaining.slice(0, specialIndex) });
-          remaining = remaining.slice(specialIndex);
+          const specialIndex = remaining.search(/[!`*_~\[|$<]/);
+          if (specialIndex === -1) {
+            nodes.push({ type: 'text', text: remaining });
+            remaining = '';
+          } else if (specialIndex === 0) {
+            nodes.push({ type: 'text', text: remaining[0] });
+            remaining = remaining.slice(1);
+          } else {
+            nodes.push({ type: 'text', text: remaining.slice(0, specialIndex) });
+            remaining = remaining.slice(specialIndex);
+          }
         }
       }
     }
@@ -242,7 +268,14 @@ export function markdownToTiptap(markdown: string): TiptapNode {
       const content: TiptapNode[] = [];
       lines.forEach((ln, idx) => {
         if (idx > 0) content.push({ type: 'hardBreak' });
-        content.push(...parseInline(ln));
+        const nodes = parseInline(ln);
+        // A line holding exactly one image (and nothing else) keeps the
+        // block-level centred image; images mixed with text stay inline.
+        const images = nodes.filter(n => n.type === 'image');
+        if (images.length === 1 && nodes.length === 1) {
+          images[0]!.attrs = { ...(images[0]!.attrs ?? {}), inline: false };
+        }
+        content.push(...nodes);
       });
       return content;
     }
@@ -338,9 +371,69 @@ export function markdownToTiptap(markdown: string): TiptapNode {
         continue;
       }
 
+      // Standalone <img ...> (possibly with inline style/width attributes): emit a
+      // native `image` node so it renders in the document flow, not in the
+      // sandboxed htmlBlock iframe (which blocks same-origin image fetches).
+      if (/^<img\b[^>]*>\s*$/i.test(line.trim())) {
+        const tag = line.trim();
+        const src = tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1] ?? '';
+        const alt = tag.match(/\balt\s*=\s*["']([^"']*)["']/i)?.[1] ?? '';
+        if (src) {
+          blocks.push({ type: 'image', attrs: { src, alt, title: null } });
+          i++;
+          continue;
+        }
+      }
+
       // Block HTML: a line starting with an HTML tag
       if (/^<[a-zA-Z]/.test(line.trim())) {
         blocks.push({ type: 'htmlBlock', attrs: { html: collectHtmlBlock() } });
+        continue;
+      }
+
+      // GFM table: header row `| a | b |`, separator row `| --- | :-: |`, body rows
+      if (/^\|.*\|\s*$/.test(line.trim()) && /^\|?\s*:?-{2,}/.test((lines[i + 1] ?? '').trim())) {
+        const splitCells = (row: string): string[] => {
+          const t = row.trim().replace(/^\|/, '').replace(/\|$/, '');
+          const cells: string[] = [];
+          let cur = '';
+          let inMath = false;
+          for (let k = 0; k < t.length; k++) {
+            const ch = t[k]!;
+            if (ch === '$' && t[k - 1] !== '\\') inMath = !inMath;
+            if (ch === '\\' && t[k + 1] === '|') { cur += '|'; k++; continue; }
+            if (ch === '|' && !inMath) { cells.push(cur.trim()); cur = ''; continue; }
+            cur += ch;
+          }
+          cells.push(cur.trim());
+          return cells;
+        };
+        const parseAligns = (sep: string): Array<'left' | 'center' | 'right' | null> =>
+          splitCells(sep).map(c => {
+            const l = c.startsWith(':'), r = c.endsWith(':');
+            if (l && r) return 'center';
+            if (r) return 'right';
+            if (l) return 'left';
+            return null;
+          });
+        const mkCell = (type: 'tableHeader' | 'tableCell', text: string, align: string | null): TiptapNode => ({
+          type,
+          attrs: { colspan: 1, rowspan: 1, colwidth: null, ...(align ? { align } : {}) },
+          content: [{ type: 'paragraph', content: parseInline(text) }]
+        });
+        const aligns = parseAligns(lines[i + 1] ?? '');
+        const headerCells = splitCells(line).map((c, k) => mkCell('tableHeader', c, aligns[k] ?? null));
+        const rows: Array<{ type: string, content: TiptapNode[] }> = [{ type: 'tableRow', content: headerCells }];
+        i += 2;
+        while (i < lines.length && /^\|.*\|\s*$/.test((lines[i] ?? '').trim())) {
+          const cells = splitCells(lines[i] ?? '');
+          rows.push({
+            type: 'tableRow',
+            content: cells.map((c, k) => mkCell('tableCell', c, aligns[k] ?? null))
+          });
+          i++;
+        }
+        blocks.push({ type: 'table', content: rows });
         continue;
       }
 
@@ -407,24 +500,44 @@ export function markdownToTiptap(markdown: string): TiptapNode {
         continue;
       }
 
-      // Plain paragraphs (collect consecutive non-block, non-empty lines)
+      // Plain paragraphs (collect consecutive non-block, non-empty lines).
+      // A standalone `![alt](src)` line is a block-level `<div>`, and a `<div>`
+      // inside a `<p>` is invalid nesting: SSR emits `<p>…<div>…</div></p>`, the
+      // browser closes the `<p>` early and hydration re-renders an extra image.
+      // Emit such lines as their own top-level `image` blocks instead.
       const paraLines: string[] = [];
       while (
         i < lines.length
         && (lines[i] ?? '').trim() !== ''
         && !isBlockStart(lines[i] ?? '')
       ) {
+        const standalone = /^\s*!\[[^\]]*\]\([^)\s]+(?:\s+"[^"]*")?\)\s*$/.test(lines[i] ?? '');
+        if (standalone) break;
         paraLines.push(lines[i] ?? '');
         i++;
       }
-      if (paraLines.length === 0 && i < lines.length) {
-        paraLines.push(lines[i] ?? '');
+      if (paraLines.length > 0) {
+        blocks.push({
+          type: 'paragraph',
+          content: parseParaLines(paraLines)
+        });
+        continue;
+      }
+      // Standing alone image line: top-level block node.
+      const imageLine = (lines[i] ?? '').trim();
+      const imageMatch = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/.exec(imageLine);
+      if (imageMatch) {
+        blocks.push({
+          type: 'image',
+          attrs: { src: imageMatch[2], alt: imageMatch[1] || '', title: imageMatch[3] || null, inline: false }
+        });
+        i++;
+        continue;
+      }
+      if (i < lines.length) {
+        blocks.push({ type: 'paragraph', content: parseParaLines([lines[i] ?? '']) });
         i++;
       }
-      blocks.push({
-        type: 'paragraph',
-        content: parseParaLines(paraLines)
-      });
     }
 
     // An unclosed code block may occur during streaming: also emit the accumulated content to avoid losing it

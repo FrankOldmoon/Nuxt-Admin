@@ -71,7 +71,28 @@ def svg_strings(p):
         sv = _load_svg(v)
         if sv:
             out.append((k, sv))
+    # 2026-12-30 图文混排：展示图写在 part.text（content）里
+    txt = p.get('text') or ''
+    for m in re.finditer(r'<svg\b.*?</svg>', txt, re.S):
+        out.append(('text', m.group(0)))
+    for m in re.finditer(r'<img\b[^>]*src="([^"]+)"', txt):
+        sv = _load_svg('<img src="%s">' % m.group(1))
+        if sv:
+            out.append(('text', sv))
+    for m in re.finditer(r'!\[[^\]\n]*\]\(([^)\s]+)', txt):
+        sv = _load_svg('<img src="%s">' % m.group(1))
+        if sv:
+            out.append(('text', sv))
     return out
+
+CONTENT_IMG_RE = re.compile(r'<svg\b|<img\b|!\[[^\]\n]*\]\([^)\s]+', re.S)
+
+def content_has_image(*texts):
+    """content（part.text / question.stem）里的展示图：<svg> / <img> / ![alt](url)。"""
+    for t in texts:
+        if isinstance(t, str) and CONTENT_IMG_RE.search(t):
+            return True
+    return False
 
 def parse_vb(sv):
     m = re.search(r'viewBox="([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)"', sv)
@@ -79,6 +100,9 @@ def parse_vb(sv):
         return None
     x, y, w, h = map(float, m.groups())
     if not (0 <= x <= 700 and 0 <= y <= 950 and 4 < w < 900 and 4 < h < 1000):
+        return None
+    # (0,0,w,h) 起点不是原页 pt 坐标（自绘/组件图）→ 无法与 OCR/页面对照
+    if x == 0 and y == 0:
         return None
     return (x, y, x + w, y + h)
 
@@ -322,16 +346,28 @@ def main():
             labels = [p.get('label') or '' for p in q.get('parts', [])]
             q_has_fig = bool(q.get('stemFigure')) or any(
                 p.get(k) for p in q.get('parts', []) for k in ('figure', 'stemFigure', 'figureSpec', 'figureFrom'))
+            # content 图文混排（2026-12-30）：展示图直接写在 part.text / question.stem 的 Markdown 里
+            q_has_content_img = content_has_image(q.get('stem'), *[p.get('text') for p in q.get('parts', [])],
+                                                  *[p.get('previewStem') for p in q.get('parts', [])])
+            q_has_fig = q_has_fig or q_has_content_img
             # A question-level stemFigure / any original PDF crop inherited through figureFrom means
             # a structured figureSpec on one part is only the interactive answer area, not a redraw.
             q_has_crop = bool(q.get('stemFigure')) or any(
-                p.get('figure') or p.get('stemFigure') for p in q.get('parts', []))
+                p.get('figure') or p.get('stemFigure') for p in q.get('parts', [])) or q_has_content_img
             _figs = []
             if isinstance(q.get('stemFigure'), str) and q.get('stemFigure').strip():
                 _figs.append(('', 'stemFigure', _load_svg(q.get('stemFigure'))))
             for p in q.get('parts', []):
                 label = p.get('label') or ''
                 _figs.append((label, None, None))
+            for _sm in re.finditer(r'<svg\b.*?</svg>', stem, re.S):
+                _ss = _sm.group(0)
+                if BAD_ATTR.search(_ss):
+                    add('svg-broken-stroke-attr', pid, qn, 'stem', 'stem content')
+                if ('<text' in _ss) or ('aria-label' in _ss) or ('font-size' in _ss):
+                    add('svg-hand-authored', pid, qn, 'stem', 'stem content')
+                if '<image' in _ss and 'data:image' in _ss:
+                    add('svg-raster-inline', pid, qn, 'stem', 'stem content inline base64')
             for p in q.get('parts', []):
                 label = p.get('label') or ''
                 for k, s in svg_strings(p):
@@ -339,6 +375,7 @@ def main():
                         add('svg-broken-stroke-attr', pid, qn, label, k)
                     if ('<text' in s) or ('aria-label' in s) or ('font-size' in s):
                         add('svg-hand-authored', pid, qn, label, k)
+                        issues[-1]['field'] = k
                     if '<image' in s and 'data:image' in s:
                         add('svg-raster-figure', pid, qn, label, k + ' ' + str(parse_vb(s)))
                         issues[-1]['field'] = k
@@ -367,6 +404,10 @@ def main():
                     if is_inline_raster(p.get(k)):
                         add('svg-raster-inline', pid, qn, label, k + ' inline base64')
                         issues[-1]['field'] = k
+                    # content 内嵌图（k == 'text'）不做裁切边界检查：内容图常一小问多张、
+                    # 没有逐图 overlay 裁图矩形，边界检查会大量误报；边界检查只对旧 figure 字段做。
+                    if k == 'text':
+                        continue
                     for it in check_crop_boundary(pid, qn, label, k, sv, ocr_pages, _anchors, _doc, _front):
                         issues.append(it)
             for p in q.get('parts', []):

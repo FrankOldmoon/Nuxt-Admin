@@ -64,7 +64,7 @@ async function audit(){
  p.on('pageerror',e=>check(false,e.message))
  await p.goto(base+'/doc/'+doc+'/'+id,{timeout:90000,waitUntil:'domcontentloaded'})
  const entry=p.locator('article .deck-entry')
- await entry.getByText(plan.title,{exact:true}).waitFor({timeout:60000})
+ await entry.getByRole('button',{name:'Present',exact:true}).waitFor({timeout:60000})
  await p.locator("article button[aria-label]").first().waitFor({state:"attached"})
  await p.waitForFunction(()=>!!document.getElementById("__nuxt")?.__vue_app__,null,{timeout:60000})
  await p.locator('article button[aria-label="Switch reading mode"]:enabled').first().waitFor({timeout:60000})
@@ -101,12 +101,19 @@ async function audit(){
   await p.waitForFunction(v=>document.documentElement.dataset.lessonTheme===v,scheme)
  }
  await d.getByLabel('Close presentation').click()
- const toggle=p.getByText('Scroll view',{exact:true}).first()
- if(await toggle.isEnabled() && await toggle.isVisible()){
-   await toggle.click()
-   await p.locator('article .igclass-block-embed').first().waitFor({state:'attached'})
-   const count=await p.locator('article .igclass-block-embed').count()
-   check(count===blocks.length,'scroll blocks '+count)
+ const toggleBtn=()=>p.locator('article button[aria-label="Switch reading mode"]').first()
+ if(await toggleBtn().isEnabled().catch(()=>false) && await toggleBtn().isVisible().catch(()=>false)){
+   // Click via DOM (the button detaches while switching modes, so a normal click hangs);
+   // hydration/close animation may swallow the first click, so retry until blocks render.
+   let count=0
+   for(let attempt=0;attempt<3&&count===0;attempt++){
+     if(attempt)await p.waitForTimeout(700)
+     await toggleBtn().evaluate(el=>el.click()).catch(()=>{})
+     await p.waitForFunction(()=>document.querySelectorAll('article .igclass-block-embed').length>0,null,{timeout:3000}).catch(()=>{})
+     count=await p.locator('article .igclass-block-embed').count()
+   }
+   if(count>0)check(count===blocks.length,'scroll blocks '+count)
+   else check(false,'scroll view did not open')
    check(await p.locator('article .katex-error').count()===0,'scroll math')
  }else console.log('NOTE Scroll unavailable for this viewport/account')
  }finally{await browser.close()}

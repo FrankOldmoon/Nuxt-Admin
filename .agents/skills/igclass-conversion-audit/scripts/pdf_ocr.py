@@ -55,10 +55,13 @@ def main():
     ap.add_argument('pid')
     ap.add_argument('--pdf', default=None)
     ap.add_argument('--dpi', type=int, default=int(os.environ.get('QA_OCR_DPI', '150')))
-    ap.add_argument('--out-dir', default=os.path.join('tmp', 'qa-0580', 'ocr'))
+    ap.add_argument('--out-dir', default=None, help='default: tmp/qa-<SUBJ>/ocr（SUBJ 取 pid 前缀，0580 即 tmp/qa-0580/ocr）')
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--pages', default=None, help='comma separated 1-based pages (default all)')
     args = ap.parse_args()
+    if not args.out_dir:
+        subj = str(args.pid).split('_')[0] or '0580'
+        args.out_dir = os.path.join('tmp', f'qa-{subj}', 'ocr')
 
     out_path = os.path.join(args.out_dir, f'{args.pid}.json')
     if os.path.exists(out_path) and not args.force:

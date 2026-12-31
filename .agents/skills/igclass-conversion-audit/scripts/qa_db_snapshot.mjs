@@ -7,6 +7,7 @@
 //   node .workbuddy/skills/igclass-conversion-audit/scripts/qa_db_snapshot.mjs snapshot
 //   node .workbuddy/skills/igclass-conversion-audit/scripts/qa_db_snapshot.mjs restore
 //   node .workbuddy/skills/igclass-conversion-audit/scripts/qa_db_snapshot.mjs verify
+//   node .workbuddy/skills/igclass-conversion-audit/scripts/qa_db_snapshot.mjs clean
 //
 // Env:
 //   QA_USER_ID     admin user id used by the QA session cookie (default 1)
@@ -21,6 +22,10 @@ const { Client } = require('pg')
 
 const cmd = process.argv[2] || 'snapshot'
 const USER_ID = Number(process.env.QA_USER_ID || 1)
+if (cmd === 'clean' && !process.env.QA_USER_ID) {
+  console.error('clean 必须显式设置 QA_USER_ID（隔离账号 id），禁止使用默认账号')
+  process.exit(2)
+}
 const SNAP = process.env.QA_DB_SNAPSHOT || path.join(process.cwd(), 'tmp', 'qa-db-snapshot.json')
 
 function readEnv() {
@@ -126,6 +131,26 @@ async function restore(c) {
   await verify(c)
 }
 
+/** Remove every submission record of the QA account (mistakes / progress / attempts / exp / stats / mastery / quiz). */
+async function clean(c) {
+  const tables = ['igclass_mistakes', 'igclass_progress', 'igclass_attempts', 'igclass_exp_log',
+    'igclass_user_stats', 'igclass_mastery', 'igclass_quiz_records']
+  for (const t of tables) {
+    try {
+      const r = await c.query(`delete from ${t} where user_id = $1`, [USER_ID])
+      console.log(`clean ${t}: ${r.rowCount}`)
+    } catch (e) {
+      console.log(`clean ${t}: skipped (${String(e.message).slice(0, 50)})`)
+    }
+  }
+  for (const t of tables) {
+    try {
+      const r = await c.query(`select count(*)::int as n from ${t} where user_id = $1`, [USER_ID])
+      console.log(`after ${t}: ${r.rows[0].n}`)
+    } catch {}
+  }
+}
+
 async function verify(c) {
   const snap = fs.existsSync(SNAP) ? loadSnap() : null
   const cnt = await counts(c)
@@ -149,7 +174,8 @@ try {
   if (cmd === 'snapshot') await snapshot(c)
   else if (cmd === 'restore') await restore(c)
   else if (cmd === 'verify') await verify(c)
-  else { console.error('usage: qa_db_snapshot.mjs snapshot|restore|verify'); process.exitCode = 2 }
+  else if (cmd === 'clean') await clean(c)
+  else { console.error('usage: qa_db_snapshot.mjs snapshot|restore|verify|clean'); process.exitCode = 2 }
 } finally {
   await c.end()
 }

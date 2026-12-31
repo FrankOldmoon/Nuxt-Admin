@@ -67,7 +67,7 @@
 ## G. 题目、Quiz 与权限行为
 
 - [ ] `.igclass-question` 题卡数量与预期一致且无“加载失败”（topic 导览页可为 0）；`.doc-embed-quiz` 数量与预期一致。
-- [ ] 每个 `.doc-embed-quiz` 的 `data-question-codes` == 对应 `igcseQuiz.attrs.questions` 的完整有序题码。正文只有一个章末 Quiz。随堂、核心和选做题码互斥。
+- [ ] 每个 `.doc-embed-quiz` 的 `data-question-codes` == 对应 `igcseQuiz.attrs.questions` 的完整有序题码。正文只有一个章末 Quiz。随堂题与章末 Quiz 题码互斥。
 - [ ] 内嵌题提交：非 preview 锁定的题作答并 Submit 后结果区同时出现 **Correct answer** 与 **Explanation**。
 - [ ] Quiz 全流程：Start 后题号导航按钮数 == 期望题量；答第一题 → Submit → 确认弹窗 `Submit quiz` → `Quiz result` / `Try again` 正常出现，无 `undefined`/`NaN`；截图 `<sid>-quiz-result.png`。
 - [ ] 管理员/课程教师（`admin` / `course_teacher` / `course_editor`）额外可见 **Show answer**，点击后答案框填入正确值、显示判定与解析，且不产生 `/api/igclass/answer` 请求（`GET /api/igclass/scheme` 不提交）。
@@ -104,7 +104,7 @@
 
 ## L. 审核结论
 
-- [ ] `quiz-coverage-audit.cjs` 退出码 0（0 BUG）；每节 `tagged = taggedDirect + taggedQuiz + extra + skipped + needsReview`，`needsReview = 0` 或有明确说明。
+- [ ] `quiz-coverage-audit.cjs` 退出码 0（0 BUG）；每节 `tagged = taggedDirect + taggedQuiz + skipped + needsReview`，`needsReview = 0` 或有明确说明。
 - [ ] `chapter-walk.cjs` 退出码 0，`findings.txt` 无 `BUG`；剩余 `NOTE` 均说明为既定行为/已知遗留。
 - [ ] 存在视频时检查视频封面。无视频时记录不适用。
 - [ ] 本清单适用项已逐项核对；报告含范围、命令/退出码、统计、BUG/NOTE/NEEDS-REVIEW 明细与证据、跳过题码原因、未覆盖项/残余风险与结论。

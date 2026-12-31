@@ -11,7 +11,7 @@
 //   QA_COOKIE        Netscape cookie jar with an admin `session` cookie (required)
 //   QA_DATA          default modules/igclass/server/data/papers
 //   QA_WRONG=0       skip the wrong-answer pass (positive pass only)
-//   QA_SHOTS=0       skip per-part screenshots
+//   QA_SHOTS=1       enable per-part screenshots
 //   QA_DRY=1         derive every answer plan offline, no browser (value sampling self-test)
 //   QA_ONLY_Q        optional comma-separated question numbers (debug)
 //
@@ -51,10 +51,15 @@ const SLUG = process.env.QA_SUBJECT_SLUG || (PID.startsWith('0') ? `igcse-${PID.
 const DATA = process.env.QA_DATA || path.join(process.cwd(), 'modules/igclass/server/data/papers')
 const DRY = process.env.QA_DRY === '1'
 const DO_WRONG = process.env.QA_WRONG !== '0'
-const SHOTS = process.env.QA_SHOTS !== '0'
+const SHOTS = process.env.QA_SHOTS === '1'
 const ONLY_Q = (process.env.QA_ONLY_Q || '').split(',').map(s => s.trim()).filter(Boolean)
 const paper = JSON.parse(fs.readFileSync(path.join(DATA, `${PID}.json`), 'utf8'))
-const OUT = path.join(process.cwd(), 'tmp', `qa-${PID.slice(0, 4)}`, 'full-attempt')
+const PREVIEW = process.env.QA_PREVIEW === '1'
+const TOUCH = process.env.QA_TOUCH === '1'
+const LOCAL = process.env.QA_LOCAL_ITEMS
+const variant = [LOCAL && 'local', TOUCH && 'touch', PREVIEW && 'preview'].filter(Boolean).join('-')
+const OUT = path.join(process.cwd(), 'tmp', `qa-${PID.slice(0, 4)}`, 'full-attempt', variant,
+  ONLY_Q.length ? 'subset-' + ONLY_Q.map(n => Number(n)).join('-') : '')
 fs.mkdirSync(OUT, { recursive: true })
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -450,7 +455,7 @@ function assignTargets(start, expected) {
   return start.map((s, si) => expected[best.order[si]])
 }
 function gridPlan(part, wrong) {
-  const g = part.answerSpec.grid || {}
+  const g = part.answerSpec.grid ?? (part.answerSpec.drawing?.mode === 'grid' ? part.answerSpec.drawing.grid : undefined) ?? {}
   const mode = g.mode || 'shape'
   const fs_ = part.figureSpec || {}
   const xs = fs_.x || { min: 0, max: 10, step: 1 }
@@ -458,7 +463,10 @@ function gridPlan(part, wrong) {
   if(g.drawing){
     const strokes=g.expectedRegions.map(s=>JSON.parse(s))
     const d=g.drawing
-    const bad=d.column ? ['rect',d.column[0],0,d.column[1],1]
+    // Exact boundary taps may land outside the SVG on narrow screens.
+    const bad=d.kind==='prism' && xs.max-xs.min>=4 && ys.max-ys.min>=4
+      ? ['rect',xs.min+1,ys.min+1,xs.min+2,ys.min+2]
+      : d.column ? ['rect',d.column[0],0,d.column[1],1]
       : d.kind==='locate' ? ['R',1,1] : d.kind==='inequalities' ? ['R',4,5]
       : ['rect',xs.min,0,xs.min+xs.step,ys.step]
     return {ui:'grid',mode:'draw',strokes:wrong?(d.kind==='frequency'?[['scale',1],['rect',0,0,1,1]]:[bad]):strokes}
@@ -519,8 +527,17 @@ function gridPlan(part, wrong) {
   if (!wrong) {
     if (mode === 'shade') {
       const cells = (g.cells || []).map(c => [Number(c[0]), Number(c[1])])
-      if (!cells.length) throw new PlanSkip('shade-no-cells')
-      return { ui: 'grid', mode: 'shade', clicks: cells.map(([cx, cy]) => [cx + 0.5, cy + 0.5]) }
+      if (cells.length) return { ui: 'grid', mode: 'shade', clicks: cells.map(([cx, cy]) => [cx + 0.5, cy + 0.5]) }
+      // count-only 规则（cells 未固定，如 0580_s26_12 Q7(b)/Q21(a)）：任意 count 个合法格
+      if (Number(g.count) > 0) {
+        const blocked = new Set((g.blocked || []).map(c => `${c[0]},${c[1]}`))
+        const avail = []
+        for (let x = Math.ceil(xs.min); x < Math.floor(xs.max); x++) for (let y = Math.ceil(ys.min); y < Math.floor(ys.max); y++)
+          if (!blocked.has(`${x},${y}`)) avail.push([x, y])
+        if (avail.length < Number(g.count)) throw new PlanSkip('shade-count-too-few')
+        return { ui: 'grid', mode: 'shade', clicks: avail.slice(0, Number(g.count)).map(([x, y]) => [x + 0.5, y + 0.5]) }
+      }
+      throw new PlanSkip('shade-no-cells')
     }
     if (mode === 'region') {
       const regions = g.regions || []
@@ -534,7 +551,18 @@ function gridPlan(part, wrong) {
       return { ui: 'grid', mode: 'region', clicks }
     }
     if (mode === 'lines') {
-      const lines = g.lines || []
+      // Constraint-drawn answers (a radius / diameter / right triangle on a
+      // circle) have no fixed `lines` key: the answer is any segment that
+      // satisfies the geometric rule. Build the same one-click example the
+      // importer stores as `payload.answer` so the positive pass can draw it.
+      let lines = g.lines || []
+      if (!lines.length && g.onCircle) {
+        const [cx, cy] = g.onCircle.centre
+        const r = Number(g.onCircle.r) || 0
+        if (mode === 'lines' && g.radius) lines = [[[cx, cy], [cx + r, cy]]]
+        else if (mode === 'lines' && g.rightTriangle) lines = [[[cx - r, cy], [cx, cy + r]], [[cx, cy + r], [cx + r, cy]], [[cx + r, cy], [cx - r, cy]]]
+        else if (mode === 'lines' && g.through) lines = [[[cx - r, cy], [cx + r, cy]]]
+      }
       if (!lines.length) throw new PlanSkip('lines-empty')
       const clicks = []
       for (const [a, b] of lines) { clicks.push([Number(a[0]), Number(a[1])]); clicks.push([Number(b[0]), Number(b[1])]) }
@@ -550,8 +578,15 @@ function gridPlan(part, wrong) {
   }
   // wrong plans
   if (mode === 'shade') {
-    const have = new Set((g.cells || []).map(c => `${c[0]},${c[1]}`))
     const blocked = new Set((g.blocked || []).map(c => `${c[0]},${c[1]}`))
+    // count-only 规则：错例 = 涂 count-1 个合法格（不足提交门槛则退为一样多但类别错）
+    if (!(g.cells || []).length && Number(g.count) > 0) {
+      const avail = []
+      for (let x = Math.ceil(xs.min); x < Math.floor(xs.max); x++) for (let y = Math.ceil(ys.min); y < Math.floor(ys.max); y++)
+        if (!blocked.has(`${x},${y}`)) avail.push([x, y])
+      return { ui: 'grid', mode: 'shade', clicks: avail.slice(0, Math.max(1, Number(g.count) - 1)).map(([x, y]) => [x + 0.5, y + 0.5]) }
+    }
+    const have = new Set((g.cells || []).map(c => `${c[0]},${c[1]}`))
     for (let x = Math.ceil(xs.min); x < Math.floor(xs.max); x++) {
       for (let y = Math.ceil(ys.min); y < Math.floor(ys.max); y++) {
         if (have.has(`${x},${y}`) || blocked.has(`${x},${y}`)) continue
@@ -582,7 +617,15 @@ function gridPlan(part, wrong) {
     throw new PlanSkip('region-single-option')
   }
   if (mode === 'lines') {
-    const lines = (g.lines || []).map(([a, b]) => [[Number(a[0]), Number(a[1])], [Number(b[0]), Number(b[1])]])
+    let raw = g.lines || []
+    if (!raw.length && g.onCircle) {
+      const [cx, cy] = g.onCircle.centre
+      const r = Number(g.onCircle.r) || 0
+      if (g.radius) raw = [[[cx, cy], [cx + r, cy]]]
+      else if (g.rightTriangle) raw = [[[cx - r, cy], [cx, cy + r]], [[cx, cy + r], [cx + r, cy]], [[cx + r, cy], [cx - r, cy]]]
+      else if (g.through) raw = [[[cx - r, cy], [cx + r, cy]]]
+    }
+    const lines = raw.map(([a, b]) => [[Number(a[0]), Number(a[1])], [Number(b[0]), Number(b[1])]])
     if (!lines.length) throw new PlanSkip('lines-empty')
     const avoid = lines.flat()
     const tol = Number(g.tolerance) || 0
@@ -605,7 +648,19 @@ function gridPlan(part, wrong) {
     const start = g.start.map(p => [Number(p[0]), Number(p[1])])
     const targets = assignTargets(start, pts)
     const avoid = pts.concat(targets)
-    targets[0] = wrongPoint(targets[0], avoid)
+    let bad = null
+    try { bad = wrongPoint(targets[0], avoid) } catch {}
+    if (!bad) {
+      // 高密度/tolerance 大时找不到「够远」的点：任取网格内不在 avoid 的一个格点
+      outer: for (let dx = 1; dx <= 6; dx++) for (const dy of [-3, 3, -4, 4, -2, 2, -1, 1, 0]) {
+        const nx = targets[0][0] + dx, ny = targets[0][1] + dy
+        if (nx < xs.min || nx > xs.max || ny < ys.min || ny > ys.max) continue
+        if (avoid.some(p => p[0] === nx && p[1] === ny)) continue
+        bad = [nx, ny]; break outer
+      }
+    }
+    if (!bad) throw new PlanSkip('shape-no-wrong-target')
+    targets[0] = bad
     return { ui: 'grid', mode: 'shape-drag', start, targets }
   }
   if (!pts.length) throw new PlanSkip(`${mode}-no-points`)
@@ -665,8 +720,9 @@ function gridPlan(part, wrong) {
   return { ui: 'grid', mode: 'clicks', clicks: wrongPts }
 }
 
-function vennPlan(part, wrong) {
-  const want = (part.answerSpec.venn?.expected || []).map(String)
+function vennPlan(part, wrong, payload) {
+  const src = payload ?? part.answerSpec.venn ?? {}
+  const want = (src.expected || []).map(String)
   if (!want.length) throw new PlanSkip('venn-empty')
   const sets = part.figureSpec?.sets === 3 ? 3 : 2
   if (!wrong) return { ui: 'venn', sets, clicks: want }
@@ -674,7 +730,7 @@ function vennPlan(part, wrong) {
   // is a 3-set figure, so the old 2-set point table clicked the centre = 'abc'
   // instead of 'ab' and graded a perfect answer as 0)
   const order = sets === 3 ? ['ab', 'a', 'b', 'abc', 'ac', 'bc', 'c', 'out'] : ['ab', 'a', 'b', 'out']
-  if(part.answerSpec.venn?.captions)return {ui:'venn',sets,clicks:['0:out','1:out']}
+  if(src.captions)return {ui:'venn',sets,clicks:['0:out','1:out']}
   const w = order.find(k => !want.includes(k))
   if (!w) throw new PlanSkip('venn-all-regions-expected')
   return { ui: 'venn', sets, clicks: [w] }
@@ -724,8 +780,8 @@ function multipleChoicePlan(part, wrong) {
   return { ui: 'multipleChoice', picks: [idx] }
 }
 
-function dialPlan(part, wrong) {
-  const dl = part.answerSpec.dial || {}
+function dialPlan(part, wrong, payload) {
+  const dl = payload ?? part.answerSpec.dial ?? {}
   const expected = (dl.expected || []).map(Number)
   if (!expected.length) throw new PlanSkip('dial-empty')
   const base = { ui: 'dial', cx: Number(dl.cx), cy: Number(dl.cy), r: Number(dl.r), figureSpec: part.figureSpec }
@@ -742,8 +798,8 @@ function dialPlan(part, wrong) {
   return { ...base, angles: picked }
 }
 
-function hotspotPlan(part, wrong) {
-  const h = part.answerSpec.hotspot || {}
+function hotspotPlan(part, wrong, payload) {
+  const h = payload ?? part.answerSpec.hotspot ?? {}
   const regions = h.regions || []
   const variants = (h.anyOf?.length ? [h.expected || [], ...h.anyOf] : [h.expected || []]).filter(v => v.length)
   const pick = (h.expected && h.expected.length) ? h.expected : (h.anyOf?.[0] || [])
@@ -786,8 +842,8 @@ function hotspotPlan(part, wrong) {
   throw new PlanSkip('hotspot-all-complete-answers-correct')
 }
 
-function numberlinePlan(part, wrong) {
-  const n = part.answerSpec.numberline || {}
+function numberlinePlan(part, wrong, payload) {
+  const n = payload ?? part.answerSpec.numberline ?? {}
   const okOpts = { min: Number(n.min), max: Number(n.max), step: Number(n.step) || 1 }
   if (!wrong) return { ui: 'numberline', value: { from: Number(n.from), to: Number(n.to), left: n.left ?? 'closed', right: n.right ?? 'closed' }, opts: okOpts }
   const wantFrom = Number(n.from)
@@ -806,8 +862,17 @@ function numberlinePlan(part, wrong) {
   return { ui: 'numberline', value: { from: pair[0], to: pair[1], left: 'closed', right: 'closed' }, opts: okOpts }
 }
 
+// A flashcard drawing answer (`answerSpec.drawing`) keeps the old per-mode
+// payload under `drawing.<mode>`; lift it back so the plan helpers read one shape.
+function drawingSpec(part) {
+  const d = part.answerSpec?.drawing
+  if (!d?.mode) return null
+  return d[d.mode] || {}
+}
+
 function makePlan(q, part, wrong) {
   const spec = part.answerSpec || {}
+  const draw = drawingSpec(part)
   const isSelf = spec.self === true && !isAiPart(part)
   if (isSelf) {
     const text = wrong ? 'This is a deliberately incorrect answer 999991.' : (String(part.officialAnswer || '').trim() || 'Worked solution (self-assessment).')
@@ -817,7 +882,24 @@ function makePlan(q, part, wrong) {
   if (spec.select) return selectPlan(part, wrong)
   if (spec.multipleChoice) return multipleChoicePlan(part, wrong)
   if (spec.blanks || spec.kind) return fillPlan(q, part, wrong)
-  if (spec.grid) return gridPlan(part, wrong)
+  // 2026-12-31 统一 answerSpec.drawing：把 grid/venn/transform/... 子模式还原给 plan
+  if (spec.drawing && typeof spec.drawing === 'object') {
+    const d = spec.drawing
+    if (d.mode === 'grid' && d.grid) return gridPlan({ answerSpec: { drawing: { mode: 'grid', grid: d.grid } }, figureSpec: part.figureSpec, officialAnswer: part.officialAnswer }, wrong)
+    if (d.mode === 'venn' && d.venn) return vennPlan({ ...part, answerSpec: { venn: d.venn } }, wrong)
+    if (d.mode === 'dial' && d.dial) return dialPlan({ ...part, answerSpec: { dial: d.dial } }, wrong)
+    if (d.mode === 'hotspot' && d.hotspot) return hotspotPlan({ ...part, answerSpec: { hotspot: d.hotspot } }, wrong)
+    if (d.mode === 'numberline' && d.numberline) return numberlinePlan({ ...part, answerSpec: { numberline: d.numberline } }, wrong)
+    if (d.mode === 'transform' && d.transform) return transformPlan({ ...part, answerSpec: { transform: d.transform } }, wrong)
+  }
+  if (spec.grid || spec.drawing?.mode === 'grid') return gridPlan(part, wrong)
+  if (draw) {
+    const mode = spec.drawing.mode
+    if (mode === 'venn') return vennPlan(part, wrong, draw)
+    if (mode === 'dial') return dialPlan(part, wrong, draw)
+    if (mode === 'hotspot') return hotspotPlan(part, wrong, draw)
+    if (mode === 'numberline') return numberlinePlan(part, wrong, draw)
+  }
   if (spec.venn) return vennPlan(part, wrong)
   if (spec.transform) return transformPlan(part, wrong)
   if (spec.dial) return dialPlan(part, wrong)
@@ -869,7 +951,9 @@ const session = fs.readFileSync(COOKIE_FILE, 'utf8').split('\n').find(l => l.inc
 if (!session) { console.error('no session cookie in cookie jar'); process.exit(2) }
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 1200 } })
+const ctx = await browser.newContext(TOUCH
+  ? { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }
+  : { viewport: { width: 1440, height: 1200 } })
 await ctx.addCookies([{ name: 'session', value: session, url: BASE }])
 const page = await ctx.newPage()
 page.setDefaultTimeout(12000)
@@ -887,8 +971,21 @@ page.on('console', m => {
 page.on('pageerror', e => errors.push('pageerror:' + e.message.slice(0, 200)))
 page.on('response', r => { if (r.status() >= 400 && !isNoiseUrl(r.url())) errors.push(`http-${r.status()} ${r.url().replace(BASE, '').slice(0, 160)}`) })
 const responses = []
+const localGrade = LOCAL && (await import('./local_grade.mjs')).localGrade
+const items = LOCAL && JSON.parse(fs.readFileSync(LOCAL, 'utf8'))
 await page.route('**/api/igclass/answer', async route => {
   const reqBody = JSON.parse(route.request().postData() || '{}')
+  if (LOCAL) {
+    try {
+      const body = localGrade(items, reqBody)
+      responses.push({ reqBody, status: 200, body })
+      return await route.fulfill({ json: body })
+    } catch (error) {
+      errors.push(String(error))
+      responses.push({ reqBody, status: 422, body: {} })
+      return await route.fulfill({ status: 422, json: {} })
+    }
+  }
   const resp = await route.fetch()
   const text = await resp.text()
   let body = null
@@ -905,9 +1002,35 @@ await page.waitForFunction(() => {
 }, null, { timeout: 120000 })
 await page.waitForTimeout(600)
 
+// 2026-12-31：paper-check 现为单题视图（[data-active-question] + hash 切题），
+// 不再有 section#q-N。这里按 hash 切题，等 active。若页面仍是旧的滚动视图
+// （有 section#q-N），下面的 ensureQuestion 直接返回、走旧选择器。
+const SINGLE_VIEW = await page.locator('[data-active-question]').count() > 0
+async function ensureQuestion(qn) {
+  if (!SINGLE_VIEW) return
+  const cur = await page.evaluate(() => document.querySelector('[data-active-question]')?.getAttribute('data-active-question') ?? '')
+  if (String(cur) === String(qn)) return
+  await page.evaluate(n => { if (location.hash !== '#' + n) location.hash = '#' + n }, qn).catch(() => {})
+  const ok = await page.waitForFunction(n => document.querySelector('[data-active-question]')?.getAttribute('data-active-question') === String(n), qn, { timeout: 8000 }).then(() => true).catch(() => false)
+  if (!ok) {
+    await page.goto(`${url}#${qn}`, { waitUntil: 'domcontentloaded', timeout: 120000 }).catch(() => {})
+    await page.waitForFunction(n => document.querySelector('[data-active-question]')?.getAttribute('data-active-question') === String(n), qn, { timeout: 30000 }).catch(() => {})
+  }
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[data-active-question]')
+    if (!el) return false
+    if ((el.innerText || '').trim().length < 5) return false
+    if ([...el.querySelectorAll('img')].some(i => !i.complete || i.naturalWidth === 0)) return false
+    return true
+  }, null, { timeout: 20000 }).catch(() => {})
+  await page.waitForTimeout(250)
+}
+
+const activate = TOUCH ? 'tap' : 'click'
+const tapAt = (x, y) => TOUCH ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)
 async function clickFormula(mf, text, key) {
   await mf.scrollIntoViewIfNeeded()
-  await mf.click({ timeout: 5000 })
+  await mf[activate]({ timeout: 5000 })
   await page.waitForTimeout(100)
   // Simple calculator-style expressions can be typed on the keyboard; LaTeX
   // constructs (\frac, \sqrt, braces, multiple terms after a root) are
@@ -954,7 +1077,7 @@ async function clickGridPoint(grid, frame, x, y) {
   const box = await svg.boundingBox()
   if (!box) throw new Error('grid has no bbox')
   if (box.y + box.height < 0 || box.y > 1190) throw new Error(`grid off-screen after scroll (y=${Math.round(box.y)})`)
-  await page.mouse.click(box.x + frame.xOf(x) * box.width / frame.width, box.y + frame.yOf(y) * box.height / frame.height)
+  await tapAt(box.x + frame.xOf(x) * box.width / frame.width, box.y + frame.yOf(y) * box.height / frame.height)
   await page.waitForTimeout(70)
 }
 
@@ -984,17 +1107,32 @@ async function fillControls(card, q, part, plan) {
       const j = cur.indexOf(plan.order[i])
       if (j < 0 || j === i) continue
       const rows = card.locator('[data-orig]')
+      if (TOUCH) await centerScroll(rows.first().locator('..'))
       const sb = await rows.nth(j).boundingBox()
       const dbx = await rows.nth(i).boundingBox()
       if (!sb || !dbx) throw new Error(`timeline row missing ${q.number}${part.label}`)
       const sx = sb.x + sb.width / 2
       const sy = sb.y + sb.height * 0.4
       const ey = dbx.y + dbx.height * 0.4 + (j > i ? -2 : 2)
-      await page.mouse.move(sx, sy)
-      await page.mouse.down()
-      await page.mouse.move(sx, sy + (ey - sy) / 2, { steps: 4 })
-      await page.mouse.move(sx, ey, { steps: 4 })
-      await page.mouse.up()
+      if (TOUCH) {
+        const session = await ctx.newCDPSession(page)
+        try {
+          for (let step = 0; step <= 12; step++) {
+            await session.send('Input.dispatchTouchEvent', {
+              type: step ? 'touchMove' : 'touchStart',
+              touchPoints: [{ x: sx, y: sy + (ey - sy) * step / 12 }],
+            })
+            await page.waitForTimeout(28)
+          }
+          await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        } finally { await session.detach() }
+      } else {
+        await page.mouse.move(sx, sy)
+        await page.mouse.down()
+        await page.mouse.move(sx, sy + (ey - sy) / 2, { steps: 4 })
+        await page.mouse.move(sx, ey, { steps: 4 })
+        await page.mouse.up()
+      }
       await page.waitForTimeout(220)
     }
     return
@@ -1019,41 +1157,38 @@ async function fillControls(card, q, part, plan) {
         const p = new DOMPoint(x, -y).matrixTransform(m)
         return { x: p.x, y: p.y }
       }, [ac, bc, base])
-      await page.mouse.click(cx.x, cx.y)
+      await tapAt(cx.x, cx.y)
       await page.waitForTimeout(180)
       return
     }
-    const isFormula = i => !plan.slots && plan.kinds[i] === 'formula'
-    const plain = plan.values.map((v, i) => ({ v, i })).filter(x => !isFormula(x.i))
-    const formula = plan.values.map((v, i) => ({ v, i })).filter(x => isFormula(x.i))
-    const inputs = card.locator('input[type="text"], input:not([type])')
-    const nInputs = await inputs.count()
-    if (nInputs < plain.length) throw new Error(`only ${nInputs} inputs for ${plain.length} plain blanks`)
-    for (let k = 0; k < plain.length; k++) {
-      await inputs.nth(k).fill(String(plain[k].v))
-      await page.waitForTimeout(35)
+    // Math courses render numeric, regex and slot answers with MathLive too.
+    const fields = card.locator('math-field:visible, input[type="text"]:visible, input:not([type]):visible')
+    await fields.first().waitFor({ state: 'visible', timeout: 4000 })
+    const count = await fields.count()
+    if (count !== plan.values.length) throw new Error(`found ${count} fields for ${plan.values.length} blanks`)
+    for (const [i, value] of plan.values.entries()) {
+      const field = fields.nth(i)
+      if (await field.evaluate(el => el.localName === 'math-field'))
+        await clickFormula(field, String(value), `${q.number}${part.label}`)
+      else await field.fill(String(value))
     }
-    const mfs = card.locator('math-field')
-    const nMf = await mfs.count()
-    if (nMf < formula.length) throw new Error(`only ${nMf} math-fields for ${formula.length} formula blanks`)
-    for (let k = 0; k < formula.length; k++) await clickFormula(mfs.nth(k), String(formula[k].v), `${q.number}${part.label}`)
     return
   }
   if (plan.ui === 'select') {
     for (let i = 0; i < plan.picks.length; i++) {
       const rs = card.locator('.igclass-rselect')
       if ((await rs.count()) <= i) throw new Error(`select control ${i} missing`)
-      await rs.nth(i).click()
+      await rs.nth(i)[activate]()
       await page.waitForTimeout(120)
       const opt = page.locator('.igclass-rselect__option').nth(plan.picks[i])
       if (!(await opt.count())) throw new Error(`select option ${plan.picks[i]} missing`)
-      await opt.click()
+      await opt[activate]()
       await page.waitForTimeout(120)
     }
     return
   }
   if (plan.ui === 'grid') {
-    const g = spec.grid || {}
+    const g = spec.grid ?? (spec.drawing?.mode === 'grid' ? spec.drawing.grid : undefined) ?? {}
     const fs_ = part.figureSpec || {}
     const frame = gridFrame({ x: fs_.x, y: fs_.y, width: fs_.width, height: fs_.height, overlay: fs_.overlay })
     const grid = card.locator('.igclass-grid').first()
@@ -1067,13 +1202,22 @@ async function fillControls(card, q, part, plan) {
       for(const [tool,...coords] of plan.strokes){
         if(tool==='scale'){await grid.locator('select').selectOption(String(coords[0]));continue}
         const select=grid.locator('[data-tool="'+tool+'"]')
-        if(await select.count())await select.click()
+        if(await select.count())await select[activate]()
         if(g.drawing.column)coords.splice(0,4,(coords[0]+coords[2])/2,coords[3])
         while(coords.length)await clickGridPoint(grid,frame,...coords.splice(0,2))
       }
       return
     }
     for (const [x, y] of plan.clicks) await clickGridPoint(grid, frame, x, y)
+    if (g.mode === 'point' && g.labels?.length === plan.clicks.length) {
+      for (const [i, point] of plan.clicks.entries()) {
+        await grid.locator('.igclass-grid__bar button').first()[activate]()
+        await clickGridPoint(grid, frame, ...point)
+        const field = grid.locator('.igclass-grid__label-editor input')
+        await field.fill(g.labels[i])
+        await field.press('Enter')
+      }
+    }
     await page.waitForTimeout(100)
     return
   }
@@ -1086,7 +1230,7 @@ async function fillControls(card, q, part, plan) {
       const box = await stage.boundingBox()
       if (!box) throw new Error('venn stage missing')
       const pt = vg.pts[key] || [280, 168]
-      await page.mouse.click(box.x + pt[0] / vg.width * box.width, box.y + pt[1] / vg.height * box.height)
+      await tapAt(box.x + pt[0] / vg.width * box.width, box.y + pt[1] / vg.height * box.height)
       await page.waitForTimeout(160)
     }
     return
@@ -1123,7 +1267,7 @@ async function fillControls(card, q, part, plan) {
     const need = (spec.multipleChoice?.options || []).length
     if (n < need) throw new Error(`multipleChoice options ${n} < ${need}`)
     for (const i of plan.picks) {
-      await opts.nth(i).click()
+      await opts.nth(i)[activate]()
       await page.waitForTimeout(90)
     }
     return
@@ -1139,7 +1283,7 @@ async function fillControls(card, q, part, plan) {
       const rad = deg * Math.PI / 180
       const x = plan.cx + 0.8 * plan.r * Math.cos(rad)
       const y = plan.cy - 0.8 * plan.r * Math.sin(rad)
-      await page.mouse.click(box.x + x * scale, box.y + y * scale)
+      await tapAt(box.x + x * scale, box.y + y * scale)
       await page.waitForTimeout(110)
     }
     return
@@ -1155,7 +1299,7 @@ async function fillControls(card, q, part, plan) {
       const clamp01 = v => Math.min(0.985, Math.max(0.015, v))
       const cx = clamp01(r.points.reduce((s, p) => s + p[0], 0) / r.points.length)
       const cy = clamp01(r.points.reduce((s, p) => s + p[1], 0) / r.points.length)
-      await page.mouse.click(box.x + cx * box.width, box.y + cy * box.height)
+      await tapAt(box.x + cx * box.width, box.y + cy * box.height)
       await page.waitForTimeout(130)
     }
     return
@@ -1169,15 +1313,15 @@ async function fillControls(card, q, part, plan) {
     const left = 26, right = 560 - 30, axisY = 56
     const xOf = v => left + ((Number(v) - min) / (max - min)) * (right - left)
     const clickAt = async v => {
-      await page.mouse.click(box.x + xOf(v) * box.width / 560, box.y + (axisY - 20) * box.height / 96)
+      await tapAt(box.x + xOf(v) * box.width / 560, box.y + (axisY - 20) * box.height / 96)
       await page.waitForTimeout(150)
     }
     await clickAt(plan.value.from)
     await clickAt(plan.value.to)
     const endLoc = card.locator('.igclass-nline__end')
     if ((await endLoc.count()) >= 2) {
-      if (plan.value.left === 'open') { await endLoc.nth(0).click(); await page.waitForTimeout(100) }
-      if (plan.value.right === 'open') { await endLoc.nth(1).click(); await page.waitForTimeout(100) }
+      if (plan.value.left === 'open') { await endLoc.nth(0)[activate](); await page.waitForTimeout(100) }
+      if (plan.value.right === 'open') { await endLoc.nth(1)[activate](); await page.waitForTimeout(100) }
     }
     return
   }
@@ -1206,7 +1350,7 @@ async function submitCard(card) {
   if (!ok) throw new Error('submit-disabled (answer incomplete)')
   const before = responses.length
   await btn.scrollIntoViewIfNeeded().catch(() => {})
-  await btn.click({ timeout: 8000 })
+  await btn[activate]({ timeout: 8000 })
   for (let w = 0; w < 120 && responses.length === before; w++) await sleep(100)
   if (responses.length === before) throw new Error('no /api/igclass/answer response within 12s')
   return responses[responses.length - 1]
@@ -1214,7 +1358,7 @@ async function submitCard(card) {
 async function resetCard(card) {
   const btn = card.getByRole('button', { name: /^(Reset|重做|重新)$/ }).first()
   if (!(await btn.count())) throw new Error('Reset button missing')
-  await btn.click({ timeout: 6000 })
+  await btn[activate]({ timeout: 6000 })
   await page.waitForTimeout(240)
   await card.getByRole('button', { name: /^Submit$/ }).first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {})
   await page.waitForTimeout(100)
@@ -1304,9 +1448,16 @@ const results = []
 const flags = []
 for (const [qi, q] of paper.questions.entries()) {
   if (ONLY_Q.length && !ONLY_Q.includes(String(q.number))) continue
-  const sec = page.locator(`section#q-${qi + 1}`)
+  if (PREVIEW && q.parts.length === 1) continue
+  await ensureQuestion(q.number)
+  const sec = SINGLE_VIEW ? page.locator('[data-active-question]') : page.locator(`section#q-${qi + 1}`)
   const single = q.parts.length === 1
-  const cards = single
+  if (PREVIEW) {
+    const details = sec.locator('[data-composite-details]')
+    if (await details.count() && await details.getAttribute('open') === null)
+      await details.locator(':scope > summary')[activate]()
+  }
+  const cards = PREVIEW ? sec.locator('[data-composite-part]') : single
     ? sec.locator(':scope > div.igclass-question')
     : sec.locator('div.igclass-question > div > div.space-y-4 > div.rounded-xl.border:not([class*="bg-default/40"])')
   const n = await cards.count()
@@ -1426,7 +1577,8 @@ const autoParts = results.filter(r => !r.manual && !r.llm && r.pos).length
 const wrongChecked = results.filter(r => r.neg && !r.neg.skipped && !r.neg.error && !r.manual && !r.llm).length
 const wrongPassed = results.filter(r => r.neg && !r.manual && !r.llm && r.neg.correct !== true && r.neg.rate < 1).length
 const summary = {
-  pid: PID, parts: results.length,
+  pid: PID, parts: results.length, preview: PREVIEW, touch: TOUCH,
+  grading: LOCAL ? 'local-snapshot' : 'service',
   autoParts, manualParts, llmParts,
   positivePassed: passedPos,
   wrongChecked, wrongPassed,

@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""图文顺序自动判定（不消耗图片 token）。
+"""图文顺序自动判定（content 图文混排版，2026-12-30；只读）。
 
-原理：OCR 缓存的每一行文本带 pt 坐标（页顶为原点），内联 SVG 图片的
+原理：OCR 缓存的每一行文本带 pt 坐标（页顶为原点），content 里 SVG 的
 viewBox 也是同一套 pt 坐标系。把 viewBox 叠到该小问的 QP 裁图矩形上，
-看图片上方 / 下方各有哪些文字行，即可判定 figureFirst：
-  - top    : 图上无文字、图下有文字            -> figureFirst = true
-  - split  : 图上、图下都有文字                  -> figureFirst = 'split'
-  - bottom : 图上有文字、图下无文字（末段是答题空）-> figureFirst = 'split'
-  - manual : OCR 对不上 / 单段内联答题空 / 图旁双栏 -> 需人工看图
+看图片上方 / 下方各有哪些文字行，得到原卷位置；再对比 part.text 里
+Markdown 图的「段位置」（图在文字块前 / 两段之间 / 后）是否一致：
+  - figure 在文字块前 (content top)     <=> 原卷图上无文字、图下有文字
+  - figure 在文字块之间 (content split) <=> 原卷图上、图下都有文字
+  - figure 在文字块后 (content bottom)  <=> 原卷图上有文字、图下无文字/仅答题空
+  - ok               : content 顺序与原卷一致
+  - content-order-mismatch : 不一致，需人工看原卷/改 part.text 顺序
+  - manual           : OCR 对不上 / 图无 viewBox / 图外链位图 -> 人工看图
+不再有 figureFirst / stemFigure / figureFrom 不得写入；--apply 已移除。
+
 用法：
   python3 figure_order_audit.py 0580_s26_12 0580_s26_13 ...
   python3 figure_order_audit.py --all-s26
-  python3 figure_order_audit.py 0580_s26_12 --apply   # 写回 JSON（先备份）
-产物：tmp/qa-0580/figure-order/<pid>.json
+产物：tmp/qa-<SUBJ>/figure-order/<pid>.json（OCR 读 tmp/qa-<SUBJ>/ocr，可用 QA_OCR_DIR 覆盖）
 """
 import glob
 import json
@@ -23,9 +27,18 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../..'))
 PAPER_DIR = os.path.join(ROOT, 'modules/igclass/server/data/papers')
-OCR_DIR = os.path.join(ROOT, 'tmp/qa-0580/ocr')
 OVERLAY_DIR = os.path.join(ROOT, 'modules/igclass/papers')
-OUT_DIR = os.path.join(ROOT, 'tmp/qa-0580/figure-order')
+
+
+def qa_dir(pid, kind):
+    """按试卷学科分目录：tmp/qa-<SUBJ>/<kind>（0580 与历史 tmp/qa-0580 相同）。"""
+    subj = str(pid or '').split('_')[0] or '0580'
+    return os.path.join(ROOT, 'tmp', f'qa-{subj}', kind)
+
+
+def ocr_dir(pid=None):
+    return os.environ.get('QA_OCR_DIR') or qa_dir(pid, 'ocr')
+
 
 
 def load_overlay(pid):
@@ -56,12 +69,20 @@ def overlap(a0, a1, b0, b1):
     return max(a0, b0) < min(a1, b1)
 
 
+def drawing_mode(sp):
+    d = sp.get('drawing')
+    return d.get('mode') if isinstance(d, dict) else None
+
+
 def is_interactive(sp):
+    mode = drawing_mode(sp)
+    if mode in ('grid', 'dial', 'venn'):
+        return True
     return bool(sp.get('grid') or sp.get('dial') or sp.get('venn') or sp.get('slots') or sp.get('transform'))
 
 
 def is_hotspot(sp):
-    return bool(sp.get('hotspot'))
+    return bool(sp.get('hotspot')) or drawing_mode(sp) == 'hotspot'
 
 
 def resolve_svg_text(fig):
@@ -74,12 +95,63 @@ def resolve_svg_text(fig):
     src = m.group(1)
     rel = src.replace('/igclass-assets/', '').lstrip('/')
     fp = os.path.join(ROOT, 'modules/igclass/public', rel)
-    if os.path.isfile(fp):
-        try:
-            return open(fp, encoding='utf8').read(4000)
-        except OSError:
-            return ''
-    return ''
+    if not os.path.isfile(fp) or not fp.lower().endswith(('.svg', '.svgz')):
+        return ''
+    try:
+        return open(fp, encoding='utf8', errors='ignore').read(4000)
+    except OSError:
+        return ''
+
+
+CONTENT_IMG_RE = re.compile(r'<svg\b|<img\b|!\[[^\]\n]*\]\([^)\s]+', re.S)
+
+
+def content_blocks(text):
+    return [b for b in re.split(r'\n\s*\n', text or '') if b.strip()]
+
+
+def block_has_img(b):
+    return bool(CONTENT_IMG_RE.search(b or ''))
+
+
+def extract_content_images(text):
+    """返回 content 每张图的 {block, svg, src}；block 是按空行切块的序号。"""
+    out = []
+    for i, b in enumerate(content_blocks(text)):
+        if not block_has_img(b):
+            continue
+        for m in re.finditer(r'<svg\b.*?</svg>', b, re.S):
+            out.append({'block': i, 'svg': m.group(0), 'src': 'inline-svg'})
+        for m in re.finditer(r'<img\b[^>]*src="([^"]+)"', b):
+            out.append({'block': i, 'svg': _load_img_svg(m.group(1)), 'src': 'img'})
+        for m in re.finditer(r'!\[[^\]\n]*\]\(([^)\s]+)', b):
+            out.append({'block': i, 'svg': _load_img_svg(m.group(1)), 'src': 'md-img'})
+    return out
+
+
+def _load_img_svg(src):
+    if not src or '://' in src:
+        return ''
+    rel = src.replace('/igclass-assets/', '').lstrip('/')
+    fp = os.path.join(ROOT, 'modules/igclass/public', rel)
+    if not os.path.isfile(fp) or not fp.lower().endswith(('.svg', '.svgz')):
+        return ''
+    try:
+        return open(fp, encoding='utf8', errors='ignore').read(4000)
+    except OSError:
+        return ''
+
+
+def _viewbox_of(svg_text):
+    m = re.search(r'viewBox="([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)"', svg_text or '')
+    if not m:
+        return None
+    x, y, w, h = map(float, m.groups())
+    # PDF 裁图的 viewBox 是原页 pt 坐标（页面 612x792 内）；(0,0,420,408) 这类
+    # 自绘坐标/组件示例图无法与 OCR 坐标对照 → 视为不可定位，交人工看图。
+    if not (0 < w < 900 and 0 < h < 1000 and x + w <= 700 and y + h <= 900 and (x > 0 or y > 0)):
+        return None
+    return x, y, x + w, y + h
 
 
 def norm_words(t):
@@ -115,17 +187,25 @@ def audit_part(q, p, ocr_pages, overlay):
         return None
     if sp.get('construction'):
         return None
-    fig = p.get('figure')
-    if not fig:
-        return None  # parent stemFigure is handled at question level
+    text = p.get('text') or ''
+    imgs = extract_content_images(text)
+    if not imgs:
+        return None
     label = p.get('label', '')
     qn = str(q.get('number'))
-    res = {'q': qn, 'label': label, 'current': sp.get('figureFirst'), 'bbox': None,
-           'page': None, 'verdict': 'manual', 'lead': None, 'why': '', 'above': '', 'below': ''}
-    box = parse_viewbox(resolve_svg_text(fig))
-    if not box:
-        res['why'] = 'figure 非内联 viewBox（<img>/外链/无 viewBox），需人工看图'
+    res = {'q': qn, 'label': label, 'bbox': None,
+           'page': None, 'verdict': 'manual', 'why': '', 'above': '', 'below': ''}
+    fig = None
+    for im in imgs:
+        bb = _viewbox_of(im['svg'])
+        if bb:
+            fig = im
+            break
+    if not fig:
+        res['why'] = 'content 里的图无法用 viewBox 定位（外链位图/远程 URL）→ 人工看图'
         return res
+    box = _viewbox_of(fig['svg'])
+    img_block = fig['block']
     x0, y0, x1, y1 = box
     res['bbox'] = [round(v, 1) for v in box]
     rects = part_rects(overlay, qn, label)
@@ -190,104 +270,103 @@ def audit_part(q, p, ocr_pages, overlay):
     res['above'] = above[-1]['t'][:70] if above else ''
     res['below'] = below[0]['t'][:70] if below else ''
 
-    blocks = [b for b in re.split(r'\n\s*\n', p.get('text', '')) if b.strip()]
-
-    bw_list = [norm_words(b) for b in blocks]
+    blocks = content_blocks(text)
+    bw = [norm_words(b) for b in blocks]
 
     def match_block(line, blocks_words):
-        """把一条 OCR 行分配给词重合度最高的段落；重合占比 >=0.5 才认。"""
+        """把一条 OCR 行分配给词重合度最高的段落；行内词覆盖率 >=0.6 才认。"""
         lw = norm_words(line['t'])
         if not lw:
             return None
         best_i, best_score = None, 0.0
-        for i, bw in enumerate(blocks_words):
-            if not bw:
+        for i, bw_ in enumerate(blocks_words):
+            if not bw_:
                 continue
-            ov = len(bw & lw)
+            ov = len(bw_ & lw)
             if not ov:
                 continue
-            score = ov / min(len(bw), len(lw))
+            score = ov / len(lw)
             if score > best_score:
                 best_i, best_score = i, score
-        return best_i if best_score >= 0.5 else None
+        return best_i if best_score >= 0.6 else None
 
-    above_idx = sorted({i for l in above for i in [match_block(l, bw_list)] if i is not None})
-    below_idx = sorted({i for l in below for i in [match_block(l, bw_list)] if i is not None})
-    lead = 0
-    i = 0
-    while i in above_idx:
-        lead += 1
-        i += 1
-    res['lead'] = lead
+    above_idx = sorted({i for l in above for i in [match_block(l, bw)] if i is not None})
+    below_idx = sorted({i for l in below for i in [match_block(l, bw)] if i is not None})
+    # 同段既在上又在下时以上方为准
+    below_idx = [i for i in below_idx if i not in above_idx]
     res['above_idx'] = above_idx
     res['below_idx'] = below_idx
     has_below_block = bool(below_idx)
+    wordy = [i for i, bw_ in enumerate(bw) if bw_]
+    matched = set(above_idx) | set(below_idx)
+    unmatched = [i for i in wordy if i not in matched]
+    suspicious = []
+    for l in lines:
+        lw = norm_words(l['t'])
+        if not lw or len(lw) < 3:
+            continue
+        if match_block(l, bw) is None:
+            continue
+        in_y = not (l['y'] + l['h'] <= y0 + 2 or l['y'] >= y1 - 2)
+        in_x = overlap(l['x'], l['x'] + l['w'], x0 - 2, x1 + 2)
+        if in_y and in_x:
+            suspicious.append(l['t'][:40])
+    res['confident'] = (not unmatched) and (not suspicious)
+    res['unmatched'] = unmatched
+    res['suspicious'] = suspicious[:2]
 
-    def blank_only(b):
-        return '___' in b and len(re.sub(r'[_\s$\^]|cm|cm\$\^2\$', '', b).strip()) <= 16
+    # 原卷位置：图上/图下是否有文字
+    pdf_above = bool(above_idx)
+    pdf_below = bool(below_idx)
+    res['pdf_above'] = pdf_above
+    res['pdf_below'] = pdf_below
+    # content 位置：图块之前/之后是否有文字块
+    cb = any((not block_has_img(b)) and norm_words(b) for b in blocks[:img_block])
+    ca = any((not block_has_img(b)) and norm_words(b) for b in blocks[img_block + 1:])
+    res['content_before'] = cb
+    res['content_after'] = ca
+    actual = 'top' if (not cb and ca) else 'after' if (cb and not ca) else 'split' if (cb and ca) else 'figure-only'
+    res['actual'] = actual
 
-    if lead == 0 and has_below_block:
-        res['verdict'] = 'top'
-        res['why'] = '图在本题全部文字之前（图上无本题文字、图下有）'
-    elif lead >= 1 and has_below_block:
-        res['verdict'] = 'split'
-        res['why'] = f'图在第 {lead} 段之后、后续段之前' if lead == 1 else f'图在前 {lead} 段之后（需 split{lead}）'
-    elif lead >= 1 and not has_below_block:
-        tail = blocks[lead:]
-        if tail and all(blank_only(b) for b in tail):
-            res['verdict'] = 'split'
-            res['why'] = '图在文字之后、答题空之前（末段仅答题空）'
-        else:
-            res['verdict'] = 'manual'
-            res['why'] = '图上方有前导文字，但图下没有匹配到本题后续段（OCR 或排版待人工看）'
-    elif lead == 0 and not has_below_block:
-        # 术语匹配全失败：退回几何判断，全部标 manual 提醒看图
-        if above or below:
-            res['verdict'] = 'manual'
-            res['why'] = '本题文字未能按词匹配到 OCR 行（公式/OCR 乱码），需人工看图'
-        else:
-            res['verdict'] = 'manual'
-            res['why'] = '图上下都无 OCR 文字'
+    if not pdf_above and not pdf_below:
+        res['verdict'] = 'manual'
+        res['why'] = 'OCR 未能匹配到本题文字（公式/OCR 失败）→ 人工看图'
+        return res
+    if not pdf_above and pdf_below:
+        want = 'top'
+    elif pdf_above and not pdf_below:
+        want = 'after'
+    else:
+        want = 'split'
+    res['want'] = want
+    same = actual == want or (actual == 'figure-only' and want == 'top')
+    if same:
+        res['verdict'] = 'ok'
+        res['why'] = f'content 图位置 {actual} 与原卷 {want} 一致'
+    else:
+        res['verdict'] = 'content-order-mismatch'
+        res['why'] = f'content 图位置 {actual} 与原卷 {want} 不一致'
     return res
 
 
 def audit_paper(pid):
     f = os.path.join(PAPER_DIR, f'{pid}.json')
     d = json.load(open(f, encoding='utf8'))
-    ocr = json.load(open(os.path.join(OCR_DIR, f'{pid}.json'), encoding='utf8'))
+    ocr = json.load(open(os.path.join(ocr_dir(pid), f'{pid}.json'), encoding='utf8'))
     overlay = load_overlay(pid)
     rows = []
     for q in d.get('questions', []):
-        figcount = {}
-        for p in q.get('parts', []):
-            if p.get('figure'):
-                figcount[p['figure']] = figcount.get(p['figure'], 0) + 1
         for p in q.get('parts', []):
             r = audit_part(q, p, ocr['pages'], overlay)
             if r:
-                if figcount.get(p.get('figure')) and figcount[p['figure']] > 1:
-                    r['dupFigure'] = figcount[p['figure']]
-                    r['verdict'] = 'manual'
-                    r['why'] = f"同一图片在本卷 {r['q']} 的 {figcount[p['figure']]} 个小问重复出现，疑似应上提 stemFigure，先修结构"
                 rows.append(r)
     return d, rows
 
 
-def want_value(r):
-    if r['verdict'] == 'top':
-        return True
-    if r['verdict'] == 'split':
-        lead = r.get('lead') or 1
-        return 'split' if lead <= 1 else lead
-    return None
-
-
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    apply = '--apply' in sys.argv
     if '--all-s26' in sys.argv:
         args = sorted(os.path.basename(x)[:-5] for x in glob.glob(os.path.join(PAPER_DIR, '0580_s26_*.json')))
-    os.makedirs(OUT_DIR, exist_ok=True)
     summary = {}
     for pid in args:
         try:
@@ -295,37 +374,16 @@ def main():
         except Exception as e:  # noqa: BLE001
             print(f'{pid}: ERROR {e}')
             continue
-        json.dump(rows, open(os.path.join(OUT_DIR, f'{pid}.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
-        print(f'== {pid}: {len(rows)} 个带图小问')
-        changed = 0
+        out_dir = qa_dir(pid, 'figure-order')
+        os.makedirs(out_dir, exist_ok=True)
+        json.dump(rows, open(os.path.join(out_dir, f'{pid}.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+        print(f'== {pid}: {len(rows)} 个 content 带图小问')
         for r in rows:
-            cur = r['current']
-            want = want_value(r)
-            mark = ''
-            if want is not None and cur != want:
-                mark = f'  <-- 现={cur!r} 应改为 {want!r}'
-            print(f"  Q{r['q']}{r['label']} p{r['page']} {r['verdict']:6s} cur={cur!r:7} | 上:{r['above'][:34]:34s} | 下:{r['below'][:34]:34s} | {r['why']}{mark}")
-        if apply:
-            f = os.path.join(PAPER_DIR, f'{pid}.json')
-            backup = os.path.join(ROOT, 'tmp/qa-0580', f"backup-papers-{pid}-figorder.json")
-            if not os.path.exists(backup):
-                shutil.copy(f, backup)
-            want_map = {(r['q'], r['label']): want_value(r) for r in rows}
-            for q in d.get('questions', []):
-                for p in q.get('parts', []):
-                    key = (str(q.get('number')), p.get('label', ''))
-                    if key in want_map and want_map[key] is not None:
-                        sp = p.get('answerSpec')
-                        if isinstance(sp, dict) and sp.get('figureFirst') != want_map[key]:
-                            sp['figureFirst'] = want_map[key]
-                            changed += 1
-            if changed:
-                json.dump(d, open(f, 'w', encoding='utf8'), ensure_ascii=False, indent=2)
-                open(f, 'a', encoding='utf8').write('\n')
-            print(f'  applied: {changed} 处 figureFirst 变更 (backup: tmp/qa-0580/backup-papers-{pid}-figorder.json)')
+            conf = '' if r.get('verdict') == 'manual' else (' [conf]' if r.get('confident') else ' [low-conf]')
+            print(f"  Q{r['q']}{r['label']} p{r['page']} {r['verdict']:22s} | 上:{r['above'][:34]:34s} | 下:{r['below'][:34]:34s} | {r['why']}{conf}")
         summary[pid] = {
             'total': len(rows),
-            'change': sum(1 for r in rows if want_value(r) is not None and r['current'] != want_value(r)),
+            'mismatch': sum(1 for r in rows if r['verdict'] == 'content-order-mismatch'),
             'manual': sum(1 for r in rows if r['verdict'] == 'manual'),
         }
     print('SUMMARY', json.dumps(summary, ensure_ascii=False))

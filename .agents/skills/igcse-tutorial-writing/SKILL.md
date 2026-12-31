@@ -18,11 +18,11 @@ description: 编写、迁移和更新各科 IGCSE 章节教程，按考纲、平
 
 ## 练习分层和阅读模式
 
-新版优先按随堂题、核心 Quiz、More practice 分层。检索全量候选，按考纲相关性分类，并记录选入、扩展、跳过和待复核。按目标与难度选定恰好 10 道章末题，避免将所有标签题强塞入必修。已确认必选码写入 meta.lesson.requiredCodes，选做码写入 meta.lesson.morePractice。公开自主课允许自由 Scroll，保留非公开逐页解锁。课件使用稳定 ID 作为阅读凭据，实验应让输入产生可见结果。
+学生端练习只包含随堂题和一个章末 Quiz。检索全量候选，按考纲相关性分类，记录随堂题、章末题、跳过理由和待复核项。按目标与难度选定恰好 10 道章末题。已确认必选题码写入 `meta.lesson.requiredCodes`。未入选题仅保留在审核记录中。公开自主课允许自由 Scroll，保留非公开逐页解锁。课件使用稳定 ID 作为阅读凭据，实验应让输入产生可见结果。
 
 ## 教学顺序与练习梯度
 
-列出先修知识，例题不使用后续才教授的方法。识别、计算、迁移、解释逐步展开，增加反例和验证。按内容选择数轴、因数树、比较表、图解或逐步推导。steps 可设置 thinkMs 留出预测时间。每个实验给出可执行的预测、操作和解释任务，重复组件要有不同的学习目标。按题码、规范化题干和方法去重，近重复可转入扩展练习。
+列出先修知识，例题不使用后续才教授的方法。识别、计算、迁移、解释逐步展开，增加反例和验证。按内容选择数轴、因数树、比较表、图解或逐步推导。steps 可设置 thinkMs 留出预测时间。每个实验给出可执行的预测、操作和解释任务，重复组件要有不同的学习目标。按题码、规范化题干和方法去重，近重复题在审核记录中注明取舍理由。
 
 ## 分章配置和学习证据
 
@@ -79,7 +79,7 @@ description: 编写、迁移和更新各科 IGCSE 章节教程，按考纲、平
   - 题码形如 `0580-m25-12-q1`（年份、月份/session、paper、题号）。
   - 组合题子题用 `基础题码@(标签)`，如 `0580-m25-12-q4@(a)`、`0580-m25-32-q20@(b)(i)`；标签是 `payload.options.questions[].label`。
   - 题目的考纲归属在 `payload.meta.syllabusCodes`（如 `["C1.4"]`），选题时优先用包含当前 subtopic code 的题。
-  - 题型有 `fill`、`composite`、`venn`、`grid`、`transform`、`numberline`、`select`、`dial` 等；`fill` 题干常放在 `igclass_items.title` 列，`composite` 的子题题干在 `payload.options.questions[].title`。
+  - 题型有 `fill`、`composite`、`venn`、`grid`、`transform`、`numberline`、`select`、`dial` 等；题干在 `igclass_items.content` 列（原 `title` 列已改名为 `content`），`summary` 是卷别信息（如 `0580/41 · November 2023 · 15 marks · Algebra`）；`composite` 的子题各自成行（`基础题码@(标签)`，题干在该行 `content`），父行 `payload.options.questions[]` 提供 `code`/`label` 与子题 `id`，父题上下文在父行 `payload.stem`。
 - 只改写 `doc_sections` 的目标 section；**不要修改题库题目数据**。写前必须：
   - 备份原 `content` 到临时 JSON；
   - 校验每个 section 标题与数据库现有标题完全一致；
@@ -195,7 +195,7 @@ description: 编写、迁移和更新各科 IGCSE 章节教程，按考纲、平
   - 使用考纲原有术语（如 natural numbers、integers (positive, zero and negative)、prime/square/cube numbers、common factors、common multiples、rational and irrational numbers、reciprocals）；notes/examples 可用于把概括性 outcome 拆成可操作的学习目标（如 set-builder notation、n(A)、HCF/LCM using prime factorisation），但不能创造考纲没有的新要求；
   - 仅旧章的每条 goal 需通过关键词匹配到明确的知识 H2（3 星面板按 H2 分组统计阅读/互动/题目），不要把多个互不相关的知识 H2 都塞进一条 goal，也不要用过于泛化的词（如单独 `numbers`、`sets`）导致分组串台；
   - 例：C1.1New 将相关 outcome 拆成 13 条 goals；C1.2 的 1 条综合 outcome 拆成 4 条 goals（set language & notation / union, intersection & complement / Venn diagrams / counting elements with two sets）。
-- 新版按稳定 block ID 写入 `meta.lesson.pages[id].goals`，区分阅读和实验。所有核心题写入 `meta.quizGoalMap`，选做题单独放在 `meta.lesson.morePractice`，由目标面板按需加载，避免计入三星。
+- 新版按稳定 block ID 写入 `meta.lesson.pages[id].goals`，区分阅读和实验。`meta.quizGoalMap` 只映射全部随堂题和章末 Quiz 题码。
 - **旧版 3 星判定分组**：goal 文本的关键词需能匹配对应知识 H2 标题（`buildLearningGoals` 按 token 重合分组）；避免用过于泛化的词导致一条 goal 同时命中多个 H2，进而把阅读/互动/题目计数放大。
 - **题目归属显式映射 `meta.quizGoalMap`**：当多条 goal 共享同一知识 H2（例如 C1.1 的 natural numbers / integers / words 都落在 H2 1，HCF 与 LCM 都落在 H2 4）时，在 `doc_sections.meta.quizGoalMap` 写 `{ "<question-or-quiz-code>": [goalIndex, ...] }`（1-based）把每道题（正文 `igcseQuestion` 与 `igcseQuiz` 内题目都算）精确分配到目标。**被映射的题目只计入所列 goal，不再按 H2 自动共享**；仅旧章未映射的题目按所在 H2 归组。这样面板的 `Correct x/y` 才能区分共享 H2 的不同 goal（仅旧章阅读/互动按 H2 共享）。
 - 写库后检查：`GET /api/doc/doc/44/<sectionId>` 的 `section.meta.learningGoals` 覆盖官方全部 outcome 且多条目标分组合理（通常 3～6 条）；页面 `.igclass-learning-goals li` 数量一致、每条都能匹配到对应知识 H2；分页模式第 1 页为 Learning goals、后续页不再重复；如填写 `meta.quizGoalMap`，其 code 必须与正文 `igcseQuestion`/`igcseQuiz` 中的 code 完全一致且不遗漏。
@@ -387,8 +387,8 @@ description: 编写、迁移和更新各科 IGCSE 章节教程，按考纲、平
 - 选择真题时优先用 `venn` / `grid` / `numberline` / `transform` / `dial` / `hotspot` 等特殊互动题型；没有特殊题型时仍保留真实 past-paper 填空题，但**不要**在 `htmlBlock` 里再做一道传统选择题/填空题。
 - 真题按目标抽选，检索所有候选并单列核心、扩展、明确跳过与待复核。复合题核对上下文。不得将未复核标签题直接判为真实漏题。
   - **相关性复核（必须）**：按标签筛出叶子题后，逐题看题干确认它属于本节教学内容。有些子题因为父题整体标了本节 code 被连带筛出，但实际考的是其它小节（例如 0478 的 `1.1` 题里混有 packet switching、compression、storage、sensor、embedded system、ASCII、sound sampling 等）——这些**不要硬塞进本节 quiz**，在交接记录中列出题码与跳过原因；同一考法重复出现的题（如不同考季的相同转换题）仍按标签保留，不要因重复自行删除。
-  - **题单核对**：选题时统计「题库中带本节标签的叶子题总数 / 已纳入 / 跳过的非本节题（含原因）」，确保不是只沿用旧 section 的题单。在随堂独立练习与章末题合计范围内逐目标核对至少两道独立核心题，再按难度补足薄弱点。同考法重复题进入选做池或记录跳过理由。
-  - 旧章按能力覆盖、难度和考法去重选 10 题，保留入选题相对顺序、note、题目上下文与 quizGoalMap。多余题保留来源与备注移至 More practice 或候选记录，更新 requiredCodes、目标映射和讲解，核查无重复、无随堂重叠。复用首块 ID，清理废弃引用、讲解配置和分组文案。选做练习独立于章节正文。
+  - **题单核对**：选题时统计「题库中带本节标签的叶子题总数 / 已纳入 / 跳过的非本节题（含原因）」，确保不是只沿用旧 section 的题单。在随堂独立练习与章末题合计范围内逐目标核对至少两道独立核心题，再按难度补足薄弱点。同考法重复题记录跳过理由。
+  - 旧章按能力覆盖、难度和考法去重选 10 题，保留入选题相对顺序、note、题目上下文与 quizGoalMap。未入选题的来源与备注保留在审核记录中，更新 requiredCodes、目标映射和讲解，核查无重复、无随堂重叠。复用首块 ID，清理废弃引用、讲解配置和分组文案。
   - `igcseQuiz.questions[].note` 支持 inline Markdown + `$...$` LaTeX，必须写 `$63 = 3^2 \times 7$` 这类 LaTeX，不要写 Unicode 上标 `3²` 或 `√15`。
 - 不要改题目 payload/解析；题目解析规范遵循题库既有约定（单字段 `explanation`，不出现 A/B/C/D 选项序号）。
 - 题目渲染行为（代码契约，不是内容编辑）：任何人点击 Submit 后结果显示 **Correct answer** 和 **Explanation**；课程老师及以上角色（`admin` / `course_teacher` / `course_editor`）在章节里额外看到 **Show answer**，点击后会在不向服务器提交答题记录的情况下填充正确答案、显示判定与答案/解析（调用 `GET /api/igclass/scheme?code=...`）。

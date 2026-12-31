@@ -166,3 +166,22 @@ python3 .agents/skills/igclass-paper-overlay/scripts/verify_overlay.py
 ### 0580 跨页定位与复建
 
 QP 分值先读文字，再核对渲染字形和特殊位置。MS 的 OCR 空标签可能延续前页，核对题号、分项和替代方法，避免重复计分。文字重合低时对照原图、图注及新增作答指令。逐页核查错位和浮动，0580_s26_21 Q5 应在第 5 页。人工坐标存入 scripts/0580-anchors.json 并绑定 QP SHA，换版须重新核页。临时目录复建对照后，从仓库根执行 `python3 .agents/skills/igclass-paper-overlay/scripts/verify_overlay.py --subject igcse-0580`，确认卷数、锚点数、解析数与清单一致，空目录不能通过。
+
+## A-Level 九科 · 2026-12-30
+
+本批 9231、9618、9696、9700、9701、9702、9708、9709、9868 共 1,254 个卷号，1,252 套有配对 PDF。生成 1,252 份 answers.json，29,510 个小问，21,549 个非浮动锚点，20,844 项详细解析，18,052 页 QP 和 11,359 页 MS SVG。QP 按题覆盖 1,243 套，MS 覆盖 1,252 套、29,428 个小问。冲突为 128 卷 477 小问。两类批检均为 0 violations。383 套 PDF-only 只写 PDF 目录产物，题库及导航保持原样。分科数字、未匹配清单、52 张截图和脚本顺序见仓库根下 `tmp/qa-alevel/alevel-overlay-report.md`。
+
+- slug 如 `alevel-9709`，物理目录 `alevel_9709`。支持 `9231_s22_qp_13.pdf`、`970963_2022_June2022_qp.pdf` 和 session 后先写 component 的命名。用 `collect_papers` 及对应查找函数核对封面。9709 June 2024 的 970952 两文件错名，`alevel_sources.py` 以文件摘要限定映射，实际 62 有配对，52 及 9708_m21_22 只有 MS。不要按文件名把 52 评分标准当成 QP。原前端 PDF 索引没有使用此修正。9701_m24_32 两份封面为 33，本批沿用题库键。
+- 只处理指定学科时用显式 slug 列表。生成器的 `--subjects all` 可能改到 IGCSE。先导出解析，依次执行 build_overlay、build_ms_svg、build_qp_regions。重新生成前另存既有 JSON 和 SVG，基础生成器会覆盖人工校正。MS/QP 首次改写备份分别在 `tmp/qa-alevel-<code>/backup-answers-{ms,qp}-batch-20261230/`。批量日志在 `tmp/qa-alevel/logs/`，额外备份在 `tmp/qa-alevel/backup/`。
+- MS 表可能纵横混排，校验宽高取引用页。整题、续页、同题多个评分行、扫描表格按实际题号和标签复核，不能直接按行数猜配。参考 `tmp/qa-alevel/{cells,msplus,msmore}.py`。9618 旧式 CS code 无法定位时跳过并统计。原答案若仅指向评分标准，查看 MS 原图，不能将 answerSpec 的宽泛正则当答案。
+- QP 遇到 MCQ、混淆字体和扫描页，参考 `tmp/qa-alevel/{raster,repair,trim}.py` 的 2 倍页渲染、数字序列、墨迹与卷尾空白/附表检查。每个 rect 高度至少 8，禁止跨题重叠、越界或盖住页脚。非 fallback 且非 float 的锚点确实在本题区域外才写 `part.qp.anchorConflict = true`，保留原锚点。不要把该标记用作题区几何豁免。
+- 9868 Paper 1 的 Q7–12 共用选项，独立空在阅读插页，9 套暂缺整卷 QP 题区。Paper 2 和 3 按题库的章节分组并匹配 MS 共用量表，见 `tmp/qa-alevel/chinese.py`。混淆字体生成的 SVG 可能在 data-text 含 XML 非法控制字符引用，保留路径并清理该元数据，检查 gzip 解压和 XML 解析。
+- 下列为只读检查。两种批检的 `all` 包括 IGCSE 和 A-Level，也可指定 `all-alevel` 或按 slug 检查。浏览器验收还需点击首、中、末题，检查两类 crop、图片 naturalWidth 和 console/pageerror。
+
+```bash
+for c in 9868 9231 9709 9701 9696 9618 9708 9700 9702; do
+  python3 .agents/skills/igclass-paper-overlay/scripts/verify_overlay.py --subject "alevel-$c"
+done
+python3 tmp/qa-0580/verify_ms_batch.py --subjects all
+python3 tmp/qa-0580/verify_qp_regions_batch.py --subjects all
+```

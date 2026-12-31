@@ -136,6 +136,9 @@ def parse_paper_pdf_file_name(file_name):
 def find_qp_pdf(directory, paper_id):
     for f in sorted(glob.glob(os.path.join(directory, '*.pdf'))):
         parsed = parse_paper_pdf_file_name(f)
+        if paper_id.startswith('9709_s24_'):
+            from alevel_sources import verified_source
+            parsed = verified_source(f, parsed)
         if parsed and parsed[0].lower() == paper_id.lower() and parsed[1] == 'qp':
             return f
     return None
